@@ -2312,6 +2312,9 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 
 ### Changed
 
+- **Docs:** the *Unity* guide's *Graphics APIs* section no longer tells Vulkan users to avoid VSync:
+  it describes **Limit Vulkan Queued Frames Under Vsync**, which brings Vulkan under VSync to 90% of
+  the Direct3D 11 rate.
 - **Device apps:** a Quest player without the spatial data permission, which QR code scanning
   needs, asks for it at every start and every return to the app, and opens its permission
   settings when the Quest no longer prompts. A player the Visualizer installs or reinstalls gets
