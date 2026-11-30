@@ -9,7 +9,7 @@
 // checkout, and every released version from its `v<version>` tag, extracted with `git archive`,
 // so nothing generated is committed. A release whose tag has no Rust binding gets no reference.
 // The HTML is copied as is into static/api/qar-streaming-rust/<segment>/: the newest release at
-// the root, the working copy under next/ (at the root while nothing is released), older releases
+// the root, the working copy under dev/ (at the root while nothing is released), older releases
 // under their version. Every page carries a bar naming its version and linking the others.
 // rust-versions.json lists what was built; docusaurus.config.ts turns it into the navbar link.
 const fs = require("fs");
@@ -53,7 +53,24 @@ function urlOf(segment) {
 	return segment ? `${URL_BASE}/${segment}/` : `${URL_BASE}/`;
 }
 
-// The bar rustdoc puts above every page (`--html-before-content`).
+// The bar rustdoc puts above every page (`--html-before-content`). rustdoc inserts it as the
+// first child of <body class="rustdoc">, which on desktop is a flex row (sidebar | main): left
+// alone the bar becomes a third, empty-looking column. The style lets that row wrap, gives the
+// bar a full line of its own above sidebar and content, and keeps <main> from wrapping onto a
+// line of its own (its content width would otherwise be its flex basis). Below 700px rustdoc
+// lays the page out as blocks, where the bar simply sits on top. Colours come from rustdoc's
+// theme variables, so the bar follows its light, dark and ayu themes; the font is its sidebar
+// font. Source pages and a hidden sidebar show rustdoc's fixed sidebar button at the top left;
+// the bar's text starts after it.
+const VERSION_BAR_STYLE = `<style>
+body.rustdoc{flex-wrap:wrap}
+body.rustdoc>main{flex-basis:0}
+#qaros-version-bar{flex:0 0 100%;box-sizing:border-box;padding:6px 15px;font-family:"Fira Sans",Arial,NanumBarunGothic,sans-serif;font-size:0.875rem;
+background-color:var(--sidebar-background-color);color:var(--main-color);border-bottom:1px solid var(--sidebar-border-color)}
+#qaros-version-bar a{color:var(--link-color)}
+.hide-sidebar #qaros-version-bar,.src #qaros-version-bar{padding-left:48px}
+</style>`;
+
 function versionBar(build, builds) {
 	const links = builds
 		.map((other) =>
@@ -62,7 +79,7 @@ function versionBar(build, builds) {
 				: `<a href="${urlOf(other.segment)}qaros/index.html">${other.label}</a>`
 		)
 		.join(" · ");
-	return `<div style="padding:6px 12px;font-size:14px;border-bottom:1px solid #8884">QAROS Rust API ${build.label} · versions: ${links} · <a href="${build.guides}">Developer Guide</a></div>\n`;
+	return `${VERSION_BAR_STYLE}\n<div id="qaros-version-bar">QAROS Rust API ${build.label} · versions: ${links} · <a href="${build.guides}">Developer Guide</a></div>\n`;
 }
 
 function cargoDoc(rustDir, build, barFile) {
