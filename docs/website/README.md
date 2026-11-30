@@ -68,12 +68,14 @@ set `QAROS_DOXYGEN_BIN=/path/to/doxygen` before `npm run build`.
 - Versioned like the docs, but built, never committed (~14 MB per version): the working copy
   from this checkout, each released version from its `vX.Y.Z` tag (`git archive`), so a
   build needs the tags fetched (CI checks out with `fetch-depth: 0`). Paths: newest release at
-  `/api/qar-streaming-rust/`, the working copy at `.../next/` (at the root while nothing is
+  `/api/qar-streaming-rust/`, the working copy at `.../dev/` (at the root while nothing is
   released with a Rust binding, through a redirect), older releases at `.../X.Y.Z/`. A
   release whose tag has no Rust binding (0.9.0) gets none, and its pages link the working
   copy's reference.
 - Every rustdoc page carries a bar (`--html-before-content`) naming its version and linking
-  the other versions and the Developer Guide.
+  the other versions and the Developer Guide. rustdoc puts it inside its flex page layout, so
+  the bar brings its own CSS (`VERSION_BAR_STYLE` in `scripts/run-rustdoc.js`) to sit as a
+  full-width row above the sidebar instead of becoming an extra left column.
 
 ### Versioned docs
 
@@ -104,6 +106,12 @@ set `QAROS_DOXYGEN_BIN=/path/to/doxygen` before `npm run build`.
   to and makes that version preferred in the other one. Navbar links are `doc` /
   `docSidebar` items so they follow the browsed version; a plain `to:` (dropdown
   headers, redirects) always opens the newest release.
+- Version fallback on 404: a missing `/docs/...` or `/api/...` page opens the same page in
+  another version that has it (newest release, then `Dev (main)`, then older releases), keeping
+  `?query` and `#anchor` (`src/theme/NotFound/Content`, `src/components/VersionFallback`). So
+  share unversioned links (`/docs/<page>/`) even for pages only Dev has yet: they open Dev
+  now and the release once it ships. It runs in the browser on GitHub Pages' `404.html`, so
+  the HTTP status stays 404; it does not replace `plugin-client-redirects` for moved pages.
 - Page images are versioned with their pages: they live inside `docs/` and are referenced by
   relative path, so `docs:version` copies them into the snapshot. An absolute `/img/...` image in
   a page fails the build (`remarkVersionedImages`): `static/` is not versioned, so a release would
