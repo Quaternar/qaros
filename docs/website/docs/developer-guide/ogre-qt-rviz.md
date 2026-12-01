@@ -128,7 +128,7 @@ These parts live in `qar_rviz_streaming` (R3), except where a row says another l
 
 **The frames page.** A web panel of QAROS cannot be changed on show without risk, so the Topics panel serves one page that holds a frame for each of the 12 slots, and each tab's own tool page loads in its frame. A tab's content is a path of the page server; adding or removing a tab changes the document of the page and nothing else. The page asks the browser whether frames load (`frame_load=ok` in `AR BROWSER PROBE:`); when they do not, the plugin falls back to `buffer`.
 
-**The settings version 6.** Three of its keys are the saved counterparts of the variables `QAR_PANEL_MOTION`, `QAR_PANEL_SHUFFLE` and `QAR_PANEL_WEB_UPDATE`; the variable wins and is never written. A file of version 5 reads unchanged, and the keys that it lacks take their defaults.
+**The settings version 6.** Four of its five new keys are the saved counterparts of the variables `QAR_PANEL_MOTION`, `QAR_PANEL_SHUFFLE`, `QAR_PANEL_WEB_UPDATE` and `QAR_PANEL_PICK_AUTO_CONFIRM`, and `AR Auto Send` has no variable; the variable wins and is never written. A file of version 5 reads unchanged, and the keys that it lacks take their defaults.
 
 ## Environment variables of the libraries
 
