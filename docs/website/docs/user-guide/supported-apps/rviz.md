@@ -82,12 +82,12 @@ sequenceDiagram
    | In the room | Does |
    |---|---|
    | The RViz2 scene in a 10 m app volume *RViz Scene* | Follows your own pose, not the RViz camera |
-   | **QAR control** panel, about 1 m ahead | Pick mode (**Off** / **Point** / **Nav goal**), **Confirm pick**, **Cancel pick**, panel and tool switches |
+   | **QAR control** panel, about 1 m ahead | Tabs **Panels** (switches for the RViz docks), **Tools** (the pick tools with **Off** / **Armed**, **Confirm** and **Cancel**, and help for the other tools) and **Topics** (the topics of the ROS 2 graph, the TF tree and the **Topics** panel) |
    | **Displays (AR)** and other RViz docks | Real RViz widgets, drawn with enlarged controls: clicks in AR reach them. Add more on the **AR panels** tab: select a row, **Stream to AR**. |
    | Video panels | Image topics, up to 30 fps |
 
-4. **Pick.** Choose a mode, point in the headset, confirm. Points go to `/clicked_point`, goals to `/goal_pose`, initial poses to `/initialpose`.
-5. **AR tools.** **AR tools** tab > **Add from ROS graph...**. A tool publishes only if its type is `Bool`, `Twist` or `TwistStamped`, or after **Allow publishing** on the **AR tools** tab; **Publish** and **Send goal** need a second press.
+4. **Pick.** On **Tools**, open **Publish Point**, **2D Goal Pose** or **2D Pose Estimate**, tap **Armed**, point in the headset, press **Confirm**. Points go to `/clicked_point`, goals to `/goal_pose`, initial poses to `/initialpose`.
+5. **AR tools.** In AR, switch a topic on in the **Topics** tab: it becomes a tab of the **Topics** panel, which a tab can leave with **Pop out**. On the desktop use the **AR tools** tab > **Add from ROS graph...**. A tool can publish only if a person can set every field without a keyboard. It does so by default for `Bool`, `Empty`, `Twist` and `TwistStamped`; for another type that passes, switch **Writable** on in AR or **Allow publishing** on the **AR tools** tab. **Publish** and **Send goal** need a second press.
 6. **Move and scale** the scene with the usual app volume gestures ([Moving and scaling app volumes](../working-in-a-session.md#moving-and-scaling-app-volumes)).
 
 ## Tips and limits
