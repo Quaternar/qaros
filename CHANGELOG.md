@@ -3403,6 +3403,9 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 - **Docs:** the documentation site opens the newest release by default and offers **Dev (main)** in
   the version dropdown: the unreleased docs as they are on `main` now, under `/docs/dev/` and
   `/api/dev/`. The former `/next/` addresses redirect there.
+- **Docs:** the *Blender* guide no longer says textures do not stream: a new *Image textures*
+  section lists the inputs, nodes and image kinds the add-on streams from 0.9.0 and what each
+  renderer draws, and the limits and troubleshooting rows match.
 
 ### Deprecated
 
