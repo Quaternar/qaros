@@ -228,7 +228,7 @@ The stream follows Blender's selection and the selected object's own settings.
    ![Material Properties of the selected part: accent-yellow, Principled BSDF with Base Color, Metallic, Roughness, IOR, Alpha](../../img/supported-apps/blender-tutorial/selected-object-material.webp)
 
    - Streamed: **Base Color**, **Metallic**, **Roughness**, **Alpha**, **Emission Color** and **Strength**. In **Solid** shading, the material's **Viewport Display > Color**.
-   - Use constant values. An input linked to a texture or node streams the material's viewport colour.
+   - Constant values stream, and **Image Texture** nodes on these inputs and on **Normal** ([Image textures](#image-textures)). An input linked through another node (a ramp, math, a procedural texture) keeps its constant value, and **Diagnostics** names the node.
    - The turbine's materials are shared by several parts: a change recolours all of them.
 
 **Leave a part out of the stream:** click the eye beside the object's name in **Active Object**. The part stays in Blender and leaves the headset at once; the line below reads **Left out of the stream**. Click the eye again to bring it back. The choice is saved with the `.blend` file.
@@ -312,6 +312,25 @@ The headset picture does not come from Blender's viewport: a renderer inside Ble
 - The line below the drop-down says which renderer runs and what it can show of your materials.
 - The selection is outlined in orange in the headset on VisRTX, OSPRay and Helide. VisGL draws no outline.
 
+## Image textures
+
+From add-on **0.8.0**, an **Image Texture** node on a **Principled BSDF** input shows its image in the headset. The turbine has none; any textured model, for example a glTF import, shows it.
+
+| Input | Connect | VisGL | VisRTX | Helide | OSPRay |
+|---|---|---|---|---|---|
+| **Base Color** | image **Color** | yes | yes | yes | not checked |
+| **Metallic**, **Roughness** | image **Color**, or one channel through **Separate Color** (as glTF imports make) | yes | yes | no | no |
+| **Alpha** | image **Alpha** (cut-outs, leaves) | yes | yes | no | not checked |
+| **Emission Color** | image **Color**; **Emission Strength** multiplies it | yes | yes | no | no |
+| **Normal** | image **Color** (Non-Color) > **Normal Map** (Tangent Space) | yes, QAROS 0.10.0 or newer | yes | no | no |
+
+- **Between the image and the input,** these carry over: reroutes, **Separate Color** (RGB), a **Mix** (Mix or Multiply) with a constant factor and colour, and **Mapping** on the image's **Vector** (tiling, offset, rotation). Other nodes are not followed: the input keeps its constant value, and **Diagnostics** names the node.
+- **UVs:** the map a **UV Map** node names, else the mesh's active render UV map. One UV map per material.
+- **Where it shows:** **Material Preview** and **Rendered** shading, and **Solid** with **Color: Texture** (Base Color only).
+- **Painting** an image updates the stream within a moment.
+- **Where a renderer cannot draw an input's image,** it shows the image's average colour, and **Diagnostics** says so. A normal map is then left out: the surface shows without relief.
+- **Size:** an image is averaged down to at most 4096 pixels a side. Each image takes 4 bytes a pixel of GPU memory (64 MB at 4096 × 4096).
+
 ## Step 10: Stop
 
 - **Stop** in the QAROS tab. The app volume closes; Blender stays open.
@@ -326,7 +345,7 @@ The headset picture does not come from Blender's viewport: a renderer inside Ble
 | **Units** | **Unit Scale** 1 (metres), or a press of **Fit Scene to Volume** after import | the stream ignores **Unit Scale**: a scene in millimetres streams 1000 times too large |
 | **Objects** | up to about 10,000 objects on VisGL (an RTX 3070 Ti holds 30 fps for two users there); few materials | objects that do not move are merged per material, so objects sharing a material cost little; an object you move streams on its own until it settles |
 | **Triangles** | up to a few hundred thousand (the turbine has 236,000) | **Diagnostics** counts what is streamed |
-| **Materials** | constant **Principled BSDF** values; one material shared by many parts | textures and node inputs stream the material's viewport colour |
+| **Materials** | **Principled BSDF** values and images on its inputs; one material shared by many parts | other nodes between an image and its input are not followed ([Image textures](#image-textures)) |
 | **Lights** | a sun or a few lamps, or the World; on VisGL metal reflects the World or the studio light | without them, surfaces look flat and metal looks dull |
 | **Edits** | moving, turning and scaling objects | changing a mesh's shape (Edit Mode, an animated modifier) sends the whole mesh again, which takes longer on a large mesh |
 
@@ -341,7 +360,8 @@ The headset picture does not come from Blender's viewport: a renderer inside Ble
 
 ## Limits
 
-- **Materials:** only constant **Principled BSDF** values stream (base colour, metallic, roughness, alpha, emission). Not textures, vertex colours, normal maps, glass, coat, sheen or subsurface.
+- **Materials:** **Principled BSDF** values stream (base colour, metallic, roughness, alpha, emission), with images on those inputs and tangent-space normal maps ([Image textures](#image-textures)). Not procedural textures, vertex colours, bump or displacement, glass, coat, sheen or subsurface.
+- **Images:** HDR images are clamped to the 0 to 1 range; the **Clip** extension shows as **Extend**; **Cubic** and **Smart** interpolation show as **Linear**; projections other than **Flat** show as **Flat**; texture coordinates other than UV maps are not streamed.
 - **Lights:** a sun stays a sun; point, spot and area lamps become point lights. The World streams in **Rendered** shading or with Material Preview's **Scene World** option; otherwise Material Preview streams the viewport's studio light. Reflections of either need VisGL and QAROS 0.10.0 or newer.
 - **Not streamed:** Gaussian splats, point clouds, meshes without faces, objects hidden in the viewport, and objects completely outside the app volume.
 - **One app volume per Blender.** A second Blender streams into *Blender 2*.
@@ -378,8 +398,9 @@ The headset picture does not come from Blender's viewport: a renderer inside Ble
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| A colour change does nothing | the edited node does not feed **Material Output**, or the input is linked to a texture or node | Edit the **Principled BSDF** that feeds **Material Output**, with a constant value; in **Solid** shading, edit **Viewport Display > Color** |
-| A part shows its viewport colour instead of its texture | textures do not stream | Set a constant **Base Color** |
+| A colour change does nothing | the edited node does not feed **Material Output**, or the input is linked to an image or node | Edit the **Principled BSDF** that feeds **Material Output**; in **Solid** shading, edit **Viewport Display > Color** |
+| A textured part shows one flat colour | add-on older than 0.8.0, **Solid** shading without **Color: Texture**, a node between image and input the stream does not follow, a missing image file, or no UV map | Update the add-on; use **Material Preview** or **Rendered**; **Diagnostics** names the node or image |
+| A normal map shows no relief | Helide or OSPRay, VisGL with QAROS older than 0.10.0 (**Diagnostics** says so), or a **Normal Map** node not in Tangent Space | Choose VisGL or VisRTX, update QAROS, set the node to Tangent Space |
 | Alpha stays opaque | the renderer cannot blend (**Diagnostics** says so) | Choose VisGL |
 | Glass, transmission, coat or sheen have no effect | they do not stream | Use **Alpha** for see-through parts |
 

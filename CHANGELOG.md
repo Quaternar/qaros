@@ -2255,6 +2255,10 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 
 ### Changed
 
+- **Docs:** the *Blender* page no longer says textures do not stream. A new *Image textures*
+  section lists the Principled inputs an Image Texture streams on from add-on 0.8.0, what each
+  renderer draws, the nodes followed between image and input, and the limits; normal maps on VisGL
+  need QAROS 0.10.0 or newer. *Limits* and *If something is off* match.
 - **Docs:** the *Unity* guide's *Graphics APIs* section no longer tells Vulkan users to avoid VSync:
   it describes **Limit Vulkan Queued Frames Under Vsync**, which brings Vulkan under VSync to 90% of
   the Direct3D 11 rate.
