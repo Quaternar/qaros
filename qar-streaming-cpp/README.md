@@ -1,7 +1,8 @@
 # qar-streaming-cpp
 
 A header-only C++17 wrapper over the QAROS C API (`qar-streaming-c/include/qar_streaming.h`):
-owning handles, result types, builders and optional asio completion tokens. It has no binding of
+owning handles, result types, builders and async calls that complete into a `std::future` or a
+callback. It has no binding of
 its own: it only calls the `qar_*` functions of the C header, so it works with the dynamic loader
 and with a static link alike.
 
@@ -23,8 +24,6 @@ target_link_libraries(my_app PRIVATE qar-streaming-cpp)
 - The C examples build only when qaros is the top-level project. `QAROS_BUILD_EXAMPLES` turns them
   on or off; the earlier variable `BUILD_CORE_EXAMPLES`, when set before the first configure, still
   decides its default.
-- Asio completion tokens: define `QAR_STREAMING_CPP_WITH_ASIO` (standalone asio) or
-  `QAR_STREAMING_CPP_WITH_BOOST_ASIO` on the consuming target and link asio.
 - `QAR_STREAMING_CPP_C_HEADER` names another C header to include instead of `<qar_streaming.h>`.
 
 ## Compilers

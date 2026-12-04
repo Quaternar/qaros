@@ -11,6 +11,3 @@ target_include_directories(
 
 target_link_libraries(qar-streaming-cpp INTERFACE qar-streaming-c-headers)
 target_compile_features(qar-streaming-cpp INTERFACE cxx_std_17)
-
-# Asio completion tokens: define QAR_STREAMING_CPP_WITH_ASIO (standalone asio)
-# or QAR_STREAMING_CPP_WITH_BOOST_ASIO on the consuming target and link asio.
