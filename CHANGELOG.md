@@ -3457,6 +3457,10 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 
 ### Fixed
 
+- **Docs:** the *HoloLens 2* installation page names the process that connects to the player:
+  QAROS's OpenXR desktop process on the PC (`qar-openxr-desktop`), not a `qar-hololens-desktop`
+  service.
+
 - **Docs:** the *Unity* guide lists the MRTK packages `com.quaternar.streaming.mrtk` depends on:
   MRTK Core, Input, UX Core and Standard Assets. MRTK UX Components and Extended Assets are no
   longer needed, the MRTK sample scene included.
