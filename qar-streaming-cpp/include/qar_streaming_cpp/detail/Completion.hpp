@@ -178,134 +178,6 @@ StartWithFuture(Start& start, CallOptions options, std::shared_ptr<void> context
 	return future;
 }
 
-#if QAR_STREAMING_CPP_HAS_ASIO
-
-struct CancelOnSignal
-{
-	CancelTokenHandle* Token;
-
-	void operator()(net::cancellation_type type) const
-	{
-		if((type & net::cancellation_type::all) == net::cancellation_type::none)
-		{
-			return;
-		}
-		Status(qar_cancel_token_cancel(Token)).LogIfError();
-	}
-};
-
-template<typename V, typename Handler>
-class AsioCompletion final : public Completion<V>
-{
-public:
-	using Executor = net::associated_executor_t<Handler>;
-
-	AsioCompletion(
-		Handler handler,
-		CancelToken own_token,
-		ProgressHandler progress,
-		std::shared_ptr<void> context
-	)
-		: Completion<V>(std::move(progress), std::move(context))
-		, m_work(net::make_work_guard(net::get_associated_executor(handler)))
-		, m_handler(std::move(handler))
-		, m_ownToken(std::move(own_token))
-	{
-	}
-
-	/// Asio forbids running the handler inside the initiating function.
-	void MarkStartFailed() noexcept { m_startFailed = true; }
-
-	void Complete(Result<V> result) noexcept override
-	{
-		Deliver deliver{ std::unique_ptr<AsioCompletion>(this), std::move(result) };
-		Executor executor = m_work.get_executor();
-		if(m_startFailed)
-		{
-			net::post(executor, std::move(deliver));
-			return;
-		}
-		net::dispatch(executor, std::move(deliver));
-	}
-
-private:
-	struct Deliver
-	{
-		std::unique_ptr<AsioCompletion> Self;
-		Result<V> Value;
-
-		void operator()() { Self->Finish(std::move(Value)); }
-	};
-
-	/// On the handler's executor, where the cancellation slot may be touched.
-	void Finish(Result<V> result)
-	{
-		net::get_associated_cancellation_slot(m_handler).clear();
-		m_ownToken.Reset();
-		Handler handler = std::move(m_handler);
-		m_work.reset();
-		std::move(handler)(std::move(result));
-	}
-
-	net::executor_work_guard<Executor> m_work;
-	Handler m_handler;
-	CancelToken m_ownToken;
-	bool m_startFailed = false;
-};
-
-template<typename V, typename Start>
-struct AsioInitiation
-{
-	Start StartCall;
-	CallOptions Options;
-	std::shared_ptr<void> Context;
-
-	template<typename Handler>
-	void operator()(Handler&& handler)
-	{
-		using State = AsioCompletion<V, std::decay_t<Handler>>;
-		auto slot = net::get_associated_cancellation_slot(handler);
-		CancelTokenHandle* cancel = Options.Cancel;
-		CancelToken own_token;
-		Status token_status;
-		// The caller's token may own other operations: an asio signal cancels a
-		// token of this operation's own.
-		if(cancel == nullptr && slot.is_connected())
-		{
-			Result<CancelToken> created = CancelToken::Create();
-			token_status = created.GetStatus();
-			own_token = std::move(created).Value();
-			cancel = own_token.Get();
-		}
-		const bool cancel_on_signal = static_cast<bool>(own_token);
-		auto state = std::make_unique<State>(
-			std::forward<Handler>(handler),
-			std::move(own_token),
-			std::move(Options.OnProgress),
-			std::move(Context)
-		);
-		if(!token_status.Ok())
-		{
-			state->MarkStartFailed();
-			state.release()->Complete(Result<V>(token_status));
-			return;
-		}
-		if(cancel_on_signal)
-		{
-			slot.template emplace<CancelOnSignal>(CancelOnSignal{ cancel });
-		}
-		const Status started(StartCall(static_cast<Completion<V>*>(state.get()), cancel));
-		State* owned = state.release();
-		if(!started.Ok())
-		{
-			owned->MarkStartFailed();
-			owned->Complete(Result<V>(started));
-		}
-	}
-};
-
-#endif
-
 /// Dispatches on the completion token. `start(Completion<V>*, CancelTokenHandle*)`
 /// makes the C call with the given user_state and token.
 template<typename V, typename Start, typename Token>
@@ -316,27 +188,16 @@ Initiate(Start start, CallOptions options, std::shared_ptr<void> context, Token&
 	{
 		return StartWithFuture<V>(start, std::move(options), std::move(context));
 	}
-#if QAR_STREAMING_CPP_HAS_ASIO
-	else
-	{
-		return net::async_initiate<Token, void(Result<V>)>(
-			AsioInitiation<V, Start>{ std::move(start), std::move(options), std::move(context) },
-			token
-		);
-	}
-#else
 	else
 	{
 		static_assert(
 			std::is_invocable_v<std::decay_t<Token>&, Result<V>>,
-			"completion must be qaros::UseFuture or callable with qaros::Result<V> "
-			"(define QAR_STREAMING_CPP_WITH_ASIO for asio completion tokens)"
+			"completion must be qaros::UseFuture or callable with qaros::Result<V>"
 		);
 		StartWithHandler<V>(
 			start, std::move(options), std::move(context), std::forward<Token>(token)
 		);
 	}
-#endif
 }
 
 } // namespace detail
