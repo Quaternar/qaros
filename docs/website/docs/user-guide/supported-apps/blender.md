@@ -227,7 +227,7 @@ The stream follows Blender's selection and the selected object's own settings.
 
    ![Material Properties of the selected part: accent-yellow, Principled BSDF with Base Color, Metallic, Roughness, IOR, Alpha](../../img/supported-apps/blender-tutorial/selected-object-material.webp)
 
-   - Streamed: **Base Color**, **Metallic**, **Roughness**, **Alpha**, **Emission Color** and **Strength**. In **Solid** shading, the material's **Viewport Display > Color**.
+   - Streamed: **Base Color**, **Metallic**, **Roughness**, **Alpha**, **Emission Color** and **Strength**, **IOR**, and the **Specular** panel's **IOR Level** and **Tint**; on VisGL and VisRTX also **Coat**, **Sheen** (add-on 0.11.0), **Transmission** (glass) and **Thin Film** (add-on 0.12.0) ([Limits](#limits)). In **Solid** shading, the material's **Viewport Display > Color**.
    - Use constant values or an **Image Texture**, also through colour ramps and similar nodes ([Image textures](#image-textures)). Procedural textures stream once baked ([Baked inputs](#baked-inputs)). **Diagnostics** names any node that does not stream.
    - The turbine's materials are shared by several parts: a change recolours all of them.
 
@@ -341,6 +341,8 @@ From add-on **0.9.0**, an **Image Texture** node on a **Principled BSDF** input 
 | **Alpha** (cut-outs) | yes | yes | yes | no |
 | **Emission Color** (EXR values above 1 glow) | yes | yes | no | no |
 | **Normal** through a **Normal Map** node in Tangent space, with its **Strength** | yes, QAROS 0.10.0 or newer | yes | no | no |
+| **Coat Weight**, **Coat Roughness**, **Sheen Tint**, **Sheen Roughness** (add-on 0.11.0) | yes, QAROS 0.10.0 or newer | yes | no | no |
+| **Transmission Weight** (add-on 0.12.0) | yes, QAROS 0.10.0 or newer | yes | no | no |
 
 - **Between the image and the input,** these carry over: **Mapping** (tiling, offset, rotation), **UV Map**, **Separate Color**, and **Mix**, **Invert**, **Bright/Contrast** and **Math** with constant settings, as long as they do not cut the image's values at 0 or 1.
 - **Nodes that change the image** (add-on 0.13.0): **Color Ramp**, **Hue/Saturation**, **Gamma**, **RGB Curves**, **Float Curve**, **Math**, **Mix** (also with a linked factor or of two images), **Clamp**, **Map Range**, **Separate** and **Combine Color**, **RGB to BW**, and node groups of these. The add-on works the result out on the image's pixels as Cycles would and streams it as an image of its own. Every image in the nodes must use the same UV map, **Mapping** and extension.
@@ -380,7 +382,8 @@ From add-on **0.13.0**, Blender can bake an input the stream cannot follow into 
 
 ## Limits
 
-- **Materials:** constant **Principled BSDF** values stream (base colour, metallic, roughness, alpha, emission, IOR) and, from add-on 0.9.0, image textures on base colour, metallic, roughness, alpha, emission and normal ([Image textures](#image-textures)). Procedural textures and vertex colours only when baked ([Baked inputs](#baked-inputs)); not bump or displacement, glass, coat, sheen or subsurface. Textures use UV maps only, not Box, Sphere or Tube projection.
+- **Materials:** constant **Principled BSDF** values stream (base colour, metallic, roughness, alpha, emission, IOR, specular) and, from add-on 0.9.0, image textures on base colour, metallic, roughness, alpha, emission and normal ([Image textures](#image-textures)). Procedural textures and vertex colours only when baked ([Baked inputs](#baked-inputs)); not bump or displacement, subsurface or anisotropy. Textures use UV maps only, not Box, Sphere or Tube projection.
+- **Coat, sheen, glass and thin film** (add-on 0.11.0 and 0.12.0) are drawn by VisGL (QAROS 0.10.0 or newer) and VisRTX, not by OSPRay or Helide; **Diagnostics** says when they are not drawn. The coat is clear at IOR 1.5: **Coat Tint** and **Coat IOR** do not stream. VisGL draws glass as a thin wall: glass behind glass shows only the opaque scene, and glass casts a full shadow.
 - **Lights:** a sun stays a sun; point, spot and area lamps become point lights. The World streams in **Rendered** shading or with Material Preview's **Scene World** option; otherwise Material Preview streams the viewport's studio light. Reflections of either need VisGL and QAROS 0.10.0 or newer.
 - **Not streamed:** Gaussian splats, point clouds, meshes without faces, objects hidden in the viewport, and objects completely outside the app volume.
 - **One app volume per Blender.** A second Blender streams into *Blender 2*.
@@ -422,7 +425,7 @@ From add-on **0.13.0**, Blender can bake an input the stream cannot follow into 
 | Blender pauses for a moment after each material edit | that material has **Bake Unsupported Inputs** on: each bake makes Blender wait | Lower the add-on's **Bake size**, or turn the option off while you edit |
 | A normal map shows no relief | VisGL with QAROS older than 0.10.0, or OSPRay or Helide | Update QAROS, or choose VisGL or VisRTX |
 | Alpha stays opaque | the renderer cannot blend (**Diagnostics** says so) | Choose VisGL |
-| Glass, transmission, coat or sheen have no effect | they do not stream | Use **Alpha** for see-through parts |
+| Glass, transmission, coat or sheen have no effect | an add-on older than 0.11.0 (coat, sheen) or 0.12.0 (glass, thin film), OSPRay or Helide, VisGL of a QAROS older than 0.10.0, or **VisRTX materials** set to Matte (**Diagnostics** says which) | Update the add-on and QAROS; pick VisGL or VisRTX in **Renderer**; on OSPRay and Helide use **Alpha** for see-through parts |
 
 **Speed**
 
