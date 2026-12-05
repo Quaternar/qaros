@@ -559,6 +559,9 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 
 ### Added
 
+- **Docs:** a missing page opens the same page in another docs version that has it: a link to
+  `/docs/<page>/` or `/api/<page>/` written while the page is only in *Dev (main)* opens Dev, and
+  the release once it ships, so links shared today keep working after the next release.
 - **Device apps:** the Android player (0.10.1) keeps its log in a file on the headset, one file
   per app start, so the log of the last session can always be fetched, release builds included:
   `adb pull /sdcard/Android/data/com.quaternar.qaros.player/files/logs` (METALENSE:
@@ -3393,6 +3396,9 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 - **Docs:** the documentation site opens the newest release by default and offers **Dev (main)** in
   the version dropdown: the unreleased docs as they are on `main` now, under `/docs/dev/` and
   `/api/dev/`. The former `/next/` addresses redirect there.
+- **Docs:** the *Blender* guide no longer says textures do not stream: a new *Image textures*
+  section lists the inputs, nodes and image kinds the add-on streams from 0.9.0 and what each
+  renderer draws, and the limits and troubleshooting rows match.
 
 ### Deprecated
 
@@ -3460,7 +3466,8 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 - **Docs:** the *HoloLens 2* installation page names the process that connects to the player:
   QAROS's OpenXR desktop process on the PC (`qar-openxr-desktop`), not a `qar-hololens-desktop`
   service.
-
+- **Docs:** the *Rust API* reference shows its version bar as a line above the page, not as an empty
+  column left of rustdoc's sidebar.
 - **Docs:** the *Unity* guide lists the MRTK packages `com.quaternar.streaming.mrtk` depends on:
   MRTK Core, Input, UX Core and Standard Assets. MRTK UX Components and Extended Assets are no
   longer needed, the MRTK sample scene included.
