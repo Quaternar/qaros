@@ -228,7 +228,7 @@ The stream follows Blender's selection and the selected object's own settings.
    ![Material Properties of the selected part: accent-yellow, Principled BSDF with Base Color, Metallic, Roughness, IOR, Alpha](../../img/supported-apps/blender-tutorial/selected-object-material.webp)
 
    - Streamed: **Base Color**, **Metallic**, **Roughness**, **Alpha**, **Emission Color** and **Strength**. In **Solid** shading, the material's **Viewport Display > Color**.
-   - Use constant values, or from add-on 0.9.0 an **Image Texture** ([Image textures](#image-textures)). Other nodes on an input do not stream; **Diagnostics** names them.
+   - Use constant values or an **Image Texture**, also through colour ramps and similar nodes ([Image textures](#image-textures)). Procedural textures stream once baked ([Baked inputs](#baked-inputs)). **Diagnostics** names any node that does not stream.
    - The turbine's materials are shared by several parts: a change recolours all of them.
 
 **Leave a part out of the stream:** click the eye beside the object's name in **Active Object**. The part stays in Blender and leaves the headset at once; the line below reads **Left out of the stream**. Click the eye again to bring it back. The choice is saved with the `.blend` file.
@@ -326,7 +326,7 @@ The headset picture does not come from Blender's viewport: a renderer inside Ble
 | **Units** | **Unit Scale** 1 (metres), or a press of **Fit Scene to Volume** after import | the stream ignores **Unit Scale**: a scene in millimetres streams 1000 times too large |
 | **Objects** | up to about 10,000 objects on VisGL (an RTX 3070 Ti holds 30 fps for two users there); few materials | objects that do not move are merged per material, so objects sharing a material cost little; an object you move streams on its own until it settles |
 | **Triangles** | up to a few hundred thousand (the turbine has 236,000) | **Diagnostics** counts what is streamed |
-| **Materials** | constant **Principled BSDF** values or image textures (add-on 0.9.0); one material shared by many parts | procedural textures and most other nodes do not stream ([Image textures](#image-textures)) |
+| **Materials** | constant **Principled BSDF** values or image textures (add-on 0.9.0); one material shared by many parts | procedural textures stream only when baked, and each bake makes Blender wait a moment ([Baked inputs](#baked-inputs)) |
 | **Lights** | a sun or a few lamps, or the World; on VisGL metal reflects the World or the studio light | without them, surfaces look flat and metal looks dull |
 | **Edits** | moving, turning and scaling objects | changing a mesh's shape (Edit Mode, an animated modifier) sends the whole mesh again, which takes longer on a large mesh |
 
@@ -342,7 +342,10 @@ From add-on **0.9.0**, an **Image Texture** node on a **Principled BSDF** input 
 | **Emission Color** (EXR values above 1 glow) | yes | yes | no | no |
 | **Normal** through a **Normal Map** node in Tangent space, with its **Strength** | yes, QAROS 0.10.0 or newer | yes | no | no |
 
-- **Between the image and the input,** these carry over: **Mapping** (tiling, offset, rotation), **UV Map**, **Separate Color**, and **Mix**, **Invert**, **Bright/Contrast** and **Math** with constant settings, as long as they do not cut the image's values at 0 or 1. Anything else (colour ramps, Hue/Saturation, procedural textures, node groups) keeps the input's constant value, and **Diagnostics** names the node.
+- **Between the image and the input,** these carry over: **Mapping** (tiling, offset, rotation), **UV Map**, **Separate Color**, and **Mix**, **Invert**, **Bright/Contrast** and **Math** with constant settings, as long as they do not cut the image's values at 0 or 1.
+- **Nodes that change the image** (add-on 0.13.0): **Color Ramp**, **Hue/Saturation**, **Gamma**, **RGB Curves**, **Float Curve**, **Math**, **Mix** (also with a linked factor or of two images), **Clamp**, **Map Range**, **Separate** and **Combine Color**, **RGB to BW**, and node groups of these. The add-on works the result out on the image's pixels as Cycles would and streams it as an image of its own. Every image in the nodes must use the same UV map, **Mapping** and extension.
+  - An edit shows in the headset after a moment: about 1.5 s for a 2048 × 2048 image, 6 s for 4096 × 4096. Until then the headset keeps the previous look; Blender keeps working.
+  - Procedural textures and other nodes keep the input's constant value, and **Diagnostics** names the node; most of them stream once baked ([Baked inputs](#baked-inputs)).
 - **Interpolation and extension:** **Closest**, **Extend**, **Mirror** and **Clip** carry over; **Cubic** and **Smart** are drawn as **Linear**.
 - **Image kinds:** files, packed images, 16-bit PNG and EXR stream. A UDIM image shows its first tile, a movie its first frame; an image sequence does not stream.
 - **Size:** each image is averaged down to the add-on's **Texture size** preference (4096 pixels a side by default; 1024 or 2048 save graphics memory with many large images). A 4096 × 4096 image takes 64 MB on the graphics card.
@@ -350,6 +353,19 @@ From add-on **0.9.0**, an **Image Texture** node on a **Principled BSDF** input 
 - Where a renderer cannot draw an input's image, **Diagnostics** says so.
 
 Every input, node and image kind in detail: the add-on's [image textures guide](https://github.com/Quaternar/qaros-blender/blob/main/docs/user-guide.md#image-textures).
+
+## Baked inputs
+
+From add-on **0.13.0**, Blender can bake an input the stream cannot follow into an image with Cycles: procedural textures (Noise, Voronoi, Wave, ...), texture coordinates other than a UV map (**Generated**, **Object**), vertex colours, attributes and geometry.
+
+1. Select the part.
+2. In **Material Properties > QAROS**, or under the material in the **QAROS** tab, tick **Bake Unsupported Inputs** (off by default).
+3. Wait a moment: the input shows its constant value until the bake is done, and **Diagnostics** says it is being baked.
+
+- **Blender waits during each bake:** about a second at the default **Bake size** (add-on preference: 512, 1024 or 2048 pixels a side). A bake runs again 1 s after you stop editing the material's nodes, and after a change to the mesh when the result depends on it.
+- **Needs a UV map** on the mesh. Your `.blend` file is left alone: the bake works on a copy and removes it again.
+- **A material on several parts** is baked once when its nodes read only UVs. When they depend on the part (Generated or Object coordinates, attributes, geometry), it is not baked, and **Diagnostics** says why.
+- **Never baked:** nodes that depend on the view or the lights (**Fresnel**, **Layer Weight**, **Light Path**), and the **Normal** input. They keep the constant value.
 
 ## Performance
 
@@ -359,11 +375,12 @@ Every input, node and image kind in detail: the add-on's [image textures guide](
 - **Users:** each device that watches gets its own picture. Untick the ones you do not need under **Streams To**. The add-on's **Users** preference (2 by default) caps how many are served at once.
 - **Scene:** leave out what you do not need in the headset (eye in **Active Object**), and share materials between parts where you can.
 - **Textures:** many large images fill the graphics card's memory and take longer to start; lower the add-on's **Texture size** preference.
+- **Baked inputs:** each bake makes Blender wait; turn **Bake Unsupported Inputs** on only for the materials that need it, and keep **Bake size** at 1024 or lower.
 - **Shading:** a change of viewport shading rebuilds the stream's scene. On a large scene, fix the stream's shading in **View** while you switch the viewport around.
 
 ## Limits
 
-- **Materials:** constant **Principled BSDF** values stream (base colour, metallic, roughness, alpha, emission, IOR) and, from add-on 0.9.0, image textures on base colour, metallic, roughness, alpha, emission and normal ([Image textures](#image-textures)). Not procedural textures, vertex colours, bump or displacement, glass, coat, sheen or subsurface. Textures use UV maps only, not Box, Sphere or Tube projection.
+- **Materials:** constant **Principled BSDF** values stream (base colour, metallic, roughness, alpha, emission, IOR) and, from add-on 0.9.0, image textures on base colour, metallic, roughness, alpha, emission and normal ([Image textures](#image-textures)). Procedural textures and vertex colours only when baked ([Baked inputs](#baked-inputs)); not bump or displacement, glass, coat, sheen or subsurface. Textures use UV maps only, not Box, Sphere or Tube projection.
 - **Lights:** a sun stays a sun; point, spot and area lamps become point lights. The World streams in **Rendered** shading or with Material Preview's **Scene World** option; otherwise Material Preview streams the viewport's studio light. Reflections of either need VisGL and QAROS 0.10.0 or newer.
 - **Not streamed:** Gaussian splats, point clouds, meshes without faces, objects hidden in the viewport, and objects completely outside the app volume.
 - **One app volume per Blender.** A second Blender streams into *Blender 2*.
@@ -401,7 +418,8 @@ Every input, node and image kind in detail: the add-on's [image textures guide](
 | Symptom | Cause | Fix |
 |---|---|---|
 | A colour change does nothing | the edited node does not feed **Material Output**, or the input is linked to a texture or node | Edit the **Principled BSDF** that feeds **Material Output**, with a constant value; in **Solid** shading, edit **Viewport Display > Color** |
-| A part shows its viewport colour or a plain colour instead of its texture | an add-on older than 0.9.0, or a node between the image and the input that does not stream (**Diagnostics** names it) | Update the add-on; connect the image directly or through the nodes under [Image textures](#image-textures) |
+| A part shows its viewport colour or a plain colour instead of its texture | an add-on older than 0.9.0, a node between the image and the input that does not stream, or a bake still running or failed (**Diagnostics** says which) | Update the add-on; connect the image directly or through the nodes under [Image textures](#image-textures); for a procedural texture turn on **Bake Unsupported Inputs** and give the mesh a UV map ([Baked inputs](#baked-inputs)) |
+| Blender pauses for a moment after each material edit | that material has **Bake Unsupported Inputs** on: each bake makes Blender wait | Lower the add-on's **Bake size**, or turn the option off while you edit |
 | A normal map shows no relief | VisGL with QAROS older than 0.10.0, or OSPRay or Helide | Update QAROS, or choose VisGL or VisRTX |
 | Alpha stays opaque | the renderer cannot blend (**Diagnostics** says so) | Choose VisGL |
 | Glass, transmission, coat or sheen have no effect | they do not stream | Use **Alpha** for see-through parts |
