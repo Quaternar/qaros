@@ -3399,6 +3399,10 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 - **Docs:** the *Blender* guide no longer says textures do not stream: a new *Image textures*
   section lists the inputs, nodes and image kinds the add-on streams from 0.9.0 and what each
   renderer draws, and the limits and troubleshooting rows match.
+- **Docs:** the *Blender* guide lists the nodes on images that stream from add-on 0.13.0 (Color
+  Ramp, Hue/Saturation, Curves, Math, Map Range and others), and a new *Baked inputs* section shows
+  how **Bake Unsupported Inputs** bakes procedural textures with Cycles, what it costs and what is
+  never baked.
 
 ### Deprecated
 
