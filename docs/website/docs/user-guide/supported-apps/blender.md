@@ -346,7 +346,7 @@ From add-on **0.9.0**, an **Image Texture** node on a **Principled BSDF** input 
 
 - **Between the image and the input,** these carry over: **Mapping** (tiling, offset, rotation), **UV Map**, **Separate Color**, and **Mix**, **Invert**, **Bright/Contrast** and **Math** with constant settings, as long as they do not cut the image's values at 0 or 1.
 - **Nodes that change the image** (add-on 0.13.0): **Color Ramp**, **Hue/Saturation**, **Gamma**, **RGB Curves**, **Float Curve**, **Math**, **Mix** (also with a linked factor or of two images), **Clamp**, **Map Range**, **Separate** and **Combine Color**, **RGB to BW**, and node groups of these. The add-on works the result out on the image's pixels as Cycles would and streams it as an image of its own. Every image in the nodes must use the same UV map, **Mapping** and extension.
-  - An edit shows in the headset after a moment: about 1.5 s for a 2048 × 2048 image, 6 s for 4096 × 4096. Until then the headset keeps the previous look; Blender keeps working.
+  - An edit shows in the headset after a moment: about 0.4 s for a 2048 × 2048 image, 2 s for 4096 × 4096 (add-on 0.13.1; 0.13.0 took about 1.5 s and 6 s). Until then the headset keeps the previous look; Blender keeps working.
   - Procedural textures and other nodes keep the input's constant value, and **Diagnostics** names the node; most of them stream once baked ([Baked inputs](#baked-inputs)).
 - **Interpolation and extension:** **Closest**, **Extend**, **Mirror** and **Clip** carry over; **Cubic** and **Smart** are drawn as **Linear**.
 - **Image kinds:** files, packed images, 16-bit PNG and EXR stream. A UDIM image shows its first tile, a movie its first frame; an image sequence does not stream.
