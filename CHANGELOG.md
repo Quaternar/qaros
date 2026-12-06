@@ -2246,6 +2246,11 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 
 ### Changed
 
+- **Docs:** the operator guide's *Security deep dive* now says how a primary Hub connects to your
+  own certificate authority's EST server: TLS 1.3, or TLS 1.2 with ECDHE key exchange and AES-GCM
+  or ChaCha20-Poly1305, over X25519, P-384 or P-256, with the server's certificate and host name
+  verified. CBC, static-RSA and finite-field DHE suites are not offered, so the EST server must
+  support one of these.
 - **C API:** `qar_session_kill_target_app` (C# `KillTargetApp`) stops any target app: a HoloLens's OpenXR desktop app, a headset player and its relay, or a Visualizer receiver (kept). Nothing is remembered.
 - **Docs:** *TerraExplorer* in the User Guide's *Supported Apps*
   (https://docs.quaternar.com/docs/dev/user-guide/supported-apps/terraexplorer) matches the HoloLens

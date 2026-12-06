@@ -149,6 +149,7 @@ Every decision is written to the gateway audit log.
 - Bootstrap is crash-safe (staged, then renamed into place); a damaged CA is reported, never silently replaced.
 - Certificate lifetime: the Hub requests the configured lifetime (`certLifetimeHours`). The gateway caps it at **24 h** for devices and **1 h** for local apps, and the CA caps it again.
 - A headset player paired with **Pair headset**, a QR code or the code it shows always gets **30 days**. The Hub alone decides it is one: from its own record of the invitation the headset paired with, or, on renewal, from the `qar://device-class/headset` name its CA put in the certificate being renewed; that name reaching the gateway any other way is dropped. No other certificate is signed for longer than 24 h.
+- The Hub reaches the EST server over TLS 1.3, or TLS 1.2 with ECDHE key exchange and AES-GCM or ChaCha20-Poly1305 (groups X25519, P-384, P-256), and verifies its certificate and host name. CBC, static-RSA and finite-field DHE suites are not offered, so the server must support one of the above.
 - An EST server must allow 30-day certificates and issue the headset URI name the request carries. A certificate longer than the gateway authorized is refused; a shorter one is accepted, and the headset renews sooner.
 
 ### Certificate URI SANs
