@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import unittest
 
-from .helpers import KIT, NODE, Scratch, run_cli
+from .helpers import KIT, NEEDS_SIGNING, NODE, Scratch, run_cli
 
 from qaros_adaptation import kit as kitlib  # noqa: E402
 from qaros_adaptation import qarapp  # noqa: E402
@@ -27,9 +27,6 @@ class TemplateTests(Scratch):
 
     def test_init_check_test_package(self) -> None:
         kit = kitlib.load_kit(KIT)
-        key = qarapp.keygen()  # a throwaway key for this run
-        key_pem = self.dir / "key.pem"
-        key_pem.write_text(qarapp.private_key_pem(key.scalar), encoding="ascii")
         for template in TEMPLATES:
             with self.subTest(template):
                 folder = self.dir / f"my-{template}"
@@ -53,13 +50,23 @@ class TemplateTests(Scratch):
                 libraries = [script["Library"] for script in contents.profile["Scripts"] if "Library" in script]
                 self.assertTrue(libraries and all("@" in library for library in libraries))
 
-                self.assertRuns(run_cli("package", folder, "--out", self.dir / "signed", "--sign", key_pem))
-                signed = qarapp.read_package(self.dir / "signed" / package.name, [("Quaternar", key.public_der)])
-                self.assertTrue(signed.verification.signed)
-
                 unpacked = self.dir / "unpacked" / template
                 self.assertRuns(run_cli("package", folder, "--unpacked", "--out", unpacked, "--version", "0.11.0"))
                 self.assertEqual(qarapp.verify_folder(unpacked, None).version, "0.11.0")
+
+    @NEEDS_SIGNING
+    def test_every_template_packages_signed(self) -> None:
+        key = qarapp.keygen()  # a throwaway key for this run
+        key_pem = self.dir / "key.pem"
+        key_pem.write_text(qarapp.private_key_pem(key), encoding="ascii")
+        for template in TEMPLATES:
+            with self.subTest(template):
+                folder = self.dir / f"my-{template}"
+                self.assertRuns(run_cli("init", template, folder, "--address", f"https://example.com/{template}/viewer.html", "--id", f"com.example.{template}"))
+                self.assertRuns(run_cli("package", folder, "--out", self.dir / "signed", "--sign", key_pem))
+                package = self.dir / "signed" / f"com.example.{template}-1.0.0.qarapp"
+                signed = qarapp.read_package(package, [("Quaternar", key.public_der)])
+                self.assertTrue(signed.verification.signed)
 
     @unittest.skipIf(NODE is None, "Node.js is not on PATH")
     def test_template_tests_run_in_place(self) -> None:

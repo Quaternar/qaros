@@ -1,4 +1,4 @@
-"""QAROS web app adaptation packages (`.qarapp`): build, sign and verify, standard library only.
+"""QAROS web app adaptation packages (`.qarapp`): build, sign and verify.
 
 Part of the QAROS adaptation kit (`qaros-adaptation package` uses it). Other tools import it as
 `qaros_adaptation.qarapp`; its names and behaviour are kept stable for them.
@@ -10,12 +10,23 @@ A package is a ZIP holding
     adaptation/...           exactly the files `Files` lists
 
 `Files` lists every file of the adaptation folder except profile.json, sorted by path, each with its
-lower-case hex SHA-256. `Signature` is an ECDSA P-256 / SHA-256 signature over
+lower-case hex SHA-256. `Signature` signs the bytes
 
-    SHA-256("QAROS-ADAPTATION-SIGNATURE-V1" NUL canonical(profile.json without "Signature"))
+    "QAROS-ADAPTATION-SIGNATURE-V1" NUL canonical(profile.json without "Signature")
 
-where canonical() is JSON with sorted keys and no whitespace. The signature value is base64 DER, the
-public key base64 DER SubjectPublicKeyInfo, and the key id the lower-case hex SHA-256 of that DER.
+where canonical() is JSON with sorted keys and no whitespace. Its `Algorithm` is
+
+    ES384      ECDSA P-384 over SHA-384 of those bytes, base64 DER signature: the only algorithm a
+               release produces (the QAROS release key in Azure Key Vault signs the SHA-384 digest,
+               `az keyvault key sign --algorithm ES384`)
+    ML-DSA-87  pure ML-DSA-87 (FIPS 204, empty context) over the bytes themselves: verified, and made
+               by local keys only until the signing service supports it
+
+ECDSA P-256 (ES256) keys and signatures are refused. The public key is base64 DER
+SubjectPublicKeyInfo, and the key id the lower-case hex SHA-256 of that DER.
+
+Signing and verifying need the `cryptography` package (47 or newer, for ML-DSA-87); building and
+checking an unsigned package needs only the standard library.
 
 The format follows the QAROS reader (`qar-adaptation-tool`); this module writes the same ZIP layout
 (deflated entries in manifest order, fixed 1980-01-01 timestamps, UTF-8 names) and checks a package
@@ -23,9 +34,10 @@ the way QAROS does on import.
 
 Command line (mirrors qar-adaptation-tool), `python -I -m qaros_adaptation.qarapp <command>`:
 
-    qarapp.py keygen <private.pem> <public.pem>            test key pair (never for releases)
+    qarapp.py keygen <private.pem> <public.pem> [--alg es384|ml-dsa-87]
+                                                           test key pair, PKCS #8 (never for releases)
     qarapp.py key-id <public.pem>
-    qarapp.py digest <folder>                              base64 digest for `az keyvault key sign`
+    qarapp.py digest <folder>                              base64 SHA-384 for `az keyvault key sign --algorithm ES384`
     qarapp.py attach <folder> <public.pem> <signature> [signer]
     qarapp.py sign <folder> <private.pem> [signer]         local PEM key (tests only)
     qarapp.py export <folder> <package.qarapp>
@@ -37,10 +49,8 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
-import hmac
 import json
 import re
-import secrets
 import struct
 import subprocess
 import sys
@@ -54,7 +64,13 @@ CONTENT_FOLDER = "adaptation"
 MANIFEST_NAME = "package.json"
 PROFILE_NAME = "profile.json"
 EXTENSION = ".qarapp"
-SIGNATURE_ALGORITHM = "ECDSA-P256-SHA256"
+ALGORITHM_ES384 = "ES384"
+ALGORITHM_ML_DSA_87 = "ML-DSA-87"
+# The algorithm a signature block names by default: the only one produced for releases.
+SIGNATURE_ALGORITHM = ALGORITHM_ES384
+ACCEPTED_ALGORITHMS = (ALGORITHM_ES384, ALGORITHM_ML_DSA_87)
+ES384_RAW_SIGNATURE_SIZE = 96
+CRYPTOGRAPHY_HINT = "signing and verifying need the 'cryptography' package (47 or newer): pip install 'cryptography>=47'"
 SIGNING_DOMAIN_TAG = b"QAROS-ADAPTATION-SIGNATURE-V1"
 DEFAULT_SIGNER = "Quaternar"
 
@@ -171,96 +187,76 @@ def sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def signing_digest(profile: dict) -> bytes:
+def signing_input(profile: dict) -> bytes:
+    """The bytes a signature covers: the domain tag, a NUL and the canonical profile without `Signature`."""
     canonical = {key: value for key, value in profile.items() if key != "Signature"}
-    return hashlib.sha256(SIGNING_DOMAIN_TAG + b"\0" + canonical_json(canonical)).digest()
+    return SIGNING_DOMAIN_TAG + b"\0" + canonical_json(canonical)
+
+
+def signing_digest(profile: dict) -> bytes:
+    """SHA-384 of `signing_input`: what an external ES384 signer (Azure Key Vault) signs."""
+    return hashlib.sha384(signing_input(profile)).digest()
 
 
 # --------------------------------------------------------------------------------------------------
-# ECDSA P-256
+# Signature algorithms (the `cryptography` package)
 # --------------------------------------------------------------------------------------------------
 
-_P = 0xFFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFF
-_A = _P - 3
-_B = 0x5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604B
-_N = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
-_G = (
-    0x6B17D1F2E12C4247F8BCE6E563A440F277037D812DEB33A0F4A13945D898C296,
-    0x4FE342E2FE1A7F9B8EE7EB4A7C0F9E162BCE33576B315ECECBB6406837BF51F5,
-)
-# SubjectPublicKeyInfo of an uncompressed P-256 point, everything but the 65 point bytes.
-_SPKI_PREFIX = bytes.fromhex("3059301306072a8648ce3d020106082a8648ce3d030107034200")
-_OID_EC_PUBLIC_KEY = bytes.fromhex("2a8648ce3d0201")
-_OID_P256 = bytes.fromhex("2a8648ce3d030107")
+
+def _crypto():
+    """The `cryptography` modules, imported on first use so unsigned work needs none."""
+    try:
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import ec, mldsa
+    except ImportError as error:
+        raise PackageError(CRYPTOGRAPHY_HINT) from error
+    return InvalidSignature, hashes, serialization, ec, mldsa
 
 
-def _point_add(a, b):
-    if a is None:
-        return b
-    if b is None:
-        return a
-    if a[0] == b[0]:
-        if (a[1] + b[1]) % _P == 0:
-            return None
-        slope = (3 * a[0] * a[0] + _A) * pow(2 * a[1], -1, _P) % _P
-    else:
-        slope = (b[1] - a[1]) * pow(b[0] - a[0], -1, _P) % _P
-    x = (slope * slope - a[0] - b[0]) % _P
-    return (x, (slope * (a[0] - x) - a[1]) % _P)
+def _algorithm_of_key(key) -> str:
+    """ES384 for a P-384 key (public or private), ML-DSA-87 for an ML-DSA-87 key; anything else,
+    P-256 included, is refused."""
+    _, _, _, ec, mldsa = _crypto()
+    if isinstance(key, (ec.EllipticCurvePublicKey, ec.EllipticCurvePrivateKey)):
+        if isinstance(key.curve, ec.SECP384R1):
+            return ALGORITHM_ES384
+        raise PackageError(f"the key is ECDSA {key.curve.name}; adaptations are signed with P-384 (ES384) or ML-DSA-87, P-256 is refused")
+    if isinstance(key, (mldsa.MLDSA87PublicKey, mldsa.MLDSA87PrivateKey)):
+        return ALGORITHM_ML_DSA_87
+    raise PackageError("the key is neither ECDSA P-384 nor ML-DSA-87")
 
 
-def _point_multiply(scalar: int, point):
-    result = None
-    addend = point
-    while scalar:
-        if scalar & 1:
-            result = _point_add(result, addend)
-        addend = _point_add(addend, addend)
-        scalar >>= 1
-    return result
+def _load_public_der(public_der: bytes):
+    _, _, serialization, _, _ = _crypto()
+    try:
+        return serialization.load_der_public_key(public_der)
+    except (ValueError, TypeError) as error:
+        raise PackageError(f"not a DER SubjectPublicKeyInfo this tool reads: {error}") from error
 
 
-def _on_curve(point) -> bool:
-    x, y = point
-    return 0 <= x < _P and 0 <= y < _P and (y * y - (x * x * x + _A * x + _B)) % _P == 0
+def algorithm_of_public_key(public_der: bytes) -> str:
+    """The signature algorithm a DER SubjectPublicKeyInfo signs with: ES384 or ML-DSA-87."""
+    return _algorithm_of_key(_load_public_der(public_der))
 
 
-def _rfc6979_nonce(private: int, digest: bytes) -> int:
-    """Deterministic nonce (RFC 6979, HMAC-SHA256)."""
-    x = private.to_bytes(32, "big")
-    h = (int.from_bytes(digest, "big") % _N).to_bytes(32, "big")
-    v = b"\x01" * 32
-    k = b"\x00" * 32
-    k = hmac.new(k, v + b"\x00" + x + h, hashlib.sha256).digest()
-    v = hmac.new(k, v, hashlib.sha256).digest()
-    k = hmac.new(k, v + b"\x01" + x + h, hashlib.sha256).digest()
-    v = hmac.new(k, v, hashlib.sha256).digest()
-    while True:
-        v = hmac.new(k, v, hashlib.sha256).digest()
-        candidate = int.from_bytes(v, "big")
-        if 1 <= candidate < _N:
-            return candidate
-        k = hmac.new(k, v + b"\x00", hashlib.sha256).digest()
-        v = hmac.new(k, v, hashlib.sha256).digest()
-
-
-def ecdsa_sign(private: int, digest: bytes) -> tuple[int, int]:
-    e = int.from_bytes(digest, "big")
-    while True:
-        k = _rfc6979_nonce(private, digest)
-        r = _point_multiply(k, _G)[0] % _N
-        s = pow(k, -1, _N) * (e + r * private) % _N
-        if r and s:
-            return r, s
-
-
-def ecdsa_verify(public_point, digest: bytes, r: int, s: int) -> bool:
-    if not (1 <= r < _N and 1 <= s < _N):
+def verify_signature_value(algorithm: str, public_der: bytes, message: bytes, value: bytes) -> bool:
+    """Whether `value` is a signature over `message` (the signed bytes, not a digest) by
+    `public_der` with `algorithm`. An unknown algorithm or a key of another type does not verify."""
+    if algorithm not in ACCEPTED_ALGORITHMS:
         return False
-    e = int.from_bytes(digest, "big")
-    w = pow(s, -1, _N)
-    point = _point_add(_point_multiply(e * w % _N, _G), _point_multiply(r * w % _N, public_point))
-    return point is not None and point[0] % _N == r
+    invalid_signature, hashes, _, ec, _ = _crypto()
+    try:
+        key = _load_public_der(public_der)
+        if _algorithm_of_key(key) != algorithm:
+            return False
+        if algorithm == ALGORITHM_ES384:
+            key.verify(value, message, ec.ECDSA(hashes.SHA384()))
+        else:
+            key.verify(value, message)
+    except (invalid_signature, PackageError, ValueError):
+        return False
+    return True
 
 
 # --------------------------------------------------------------------------------------------------
@@ -316,11 +312,15 @@ def signature_from_der(der: bytes) -> tuple[int, int]:
 
 
 def raw_signature_to_der(signature: bytes) -> bytes:
-    """A key vault ES256 signature is raw r||s (64 bytes); a package stores DER. DER passes through."""
-    if len(signature) == 64:
-        return signature_to_der(int.from_bytes(signature[:32], "big"), int.from_bytes(signature[32:], "big"))
-    signature_from_der(signature)
-    return signature
+    """A key vault ES384 signature is raw r||s (96 bytes); a package stores DER. DER passes through."""
+    try:
+        signature_from_der(signature)
+        return signature
+    except PackageError:
+        if len(signature) != ES384_RAW_SIGNATURE_SIZE:
+            raise
+    half = ES384_RAW_SIGNATURE_SIZE // 2
+    return signature_to_der(int.from_bytes(signature[:half], "big"), int.from_bytes(signature[half:], "big"))
 
 
 def pem_body(text: str, label: str) -> bytes:
@@ -331,8 +331,9 @@ def pem_body(text: str, label: str) -> bytes:
 
 
 def public_key_der_from_pem(text: str) -> bytes:
+    """The DER SubjectPublicKeyInfo of a PEM public key: ECDSA P-384 or ML-DSA-87."""
     der = pem_body(text, "PUBLIC KEY")
-    public_point_from_der(der)
+    algorithm_of_public_key(der)
     return der
 
 
@@ -342,113 +343,87 @@ def public_key_pem(der: bytes) -> str:
     return "-----BEGIN PUBLIC KEY-----\n" + "\n".join(lines) + "\n-----END PUBLIC KEY-----\n"
 
 
-def public_point_from_der(der: bytes):
-    """The P-256 point of a DER SubjectPublicKeyInfo; refuses any other key type."""
-    tag, content, end = _der_read(der, 0)
-    children = _der_children(content) if tag == 0x30 else []
-    if end != len(der) or len(children) != 2 or children[0][0] != 0x30 or children[1][0] != 0x03:
-        raise PackageError("not a DER SubjectPublicKeyInfo")
-    algorithm = _der_children(children[0][1])
-    if len(algorithm) != 2 or algorithm[0] != (0x06, _OID_EC_PUBLIC_KEY) or algorithm[1] != (0x06, _OID_P256):
-        raise PackageError("the public key is not an ECDSA P-256 key")
-    bits = children[1][1]
-    if len(bits) != 66 or bits[0] != 0 or bits[1] != 4:
-        raise PackageError("the public key is not an uncompressed P-256 point")
-    point = (int.from_bytes(bits[2:34], "big"), int.from_bytes(bits[34:], "big"))
-    if not _on_curve(point):
-        raise PackageError("the public key is not on P-256")
-    return point
-
-
-def public_key_der(point) -> bytes:
-    return _SPKI_PREFIX + b"\x04" + point[0].to_bytes(32, "big") + point[1].to_bytes(32, "big")
-
-
 def key_id(public_der: bytes) -> str:
     return sha256_hex(public_der)
 
 
-def private_key_from_pem(text: str) -> int:
-    """The scalar of a P-256 private key PEM: SEC 1 `EC PRIVATE KEY` or PKCS #8 `PRIVATE KEY`."""
-    if "BEGIN EC PRIVATE KEY" in text:
-        sec1 = pem_body(text, "EC PRIVATE KEY")
-    else:
-        pkcs8 = pem_body(text, "PRIVATE KEY")
-        _, content, _ = _der_read(pkcs8, 0)
-        children = _der_children(content)
-        if len(children) < 3 or children[1][0] != 0x30 or children[2][0] != 0x04:
-            raise PackageError("not a PKCS #8 private key")
-        algorithm = _der_children(children[1][1])
-        if len(algorithm) != 2 or algorithm[0] != (0x06, _OID_EC_PUBLIC_KEY) or algorithm[1] != (0x06, _OID_P256):
-            raise PackageError("the private key is not an ECDSA P-256 key")
-        sec1 = children[2][1]
-    _, content, _ = _der_read(sec1, 0)
-    children = _der_children(content)
-    if len(children) < 2 or children[1][0] != 0x04:
-        raise PackageError("not a SEC 1 EC private key")
-    scalar = int.from_bytes(children[1][1], "big")
-    if not 1 <= scalar < _N:
-        raise PackageError("the private key is out of range")
-    return scalar
-
-
-def private_key_pem(scalar: int) -> str:
-    """SEC 1 `EC PRIVATE KEY` PEM with the curve and public key."""
-    point = _point_multiply(scalar, _G)
-    public_bits = b"\x00\x04" + point[0].to_bytes(32, "big") + point[1].to_bytes(32, "big")
-    body = (
-        b"\x02\x01\x01"
-        + b"\x04\x20" + scalar.to_bytes(32, "big")
-        + b"\xa0\x0a\x06\x08" + _OID_P256
-        + b"\xa1\x44\x03\x42" + public_bits
-    )
-    der = b"\x30" + bytes([len(body)]) + body
-    encoded = base64.b64encode(der).decode("ascii")
-    lines = [encoded[index : index + 64] for index in range(0, len(encoded), 64)]
-    return "-----BEGIN EC PRIVATE KEY-----\n" + "\n".join(lines) + "\n-----END EC PRIVATE KEY-----\n"
-
-
 @dataclass(frozen=True)
 class SigningKey:
-    """A local PEM key, for tests and local runs only: release keys stay in the key vault."""
+    """A local private key (ECDSA P-384 or ML-DSA-87), for tests and local runs only: release keys
+    stay in the key vault."""
 
-    scalar: int
+    key: object = field(repr=False)
+
+    @staticmethod
+    def from_pem(text: str) -> "SigningKey":
+        """PKCS #8 `PRIVATE KEY` (P-384 or ML-DSA-87) or SEC 1 `EC PRIVATE KEY` (P-384)."""
+        _, _, serialization, _, _ = _crypto()
+        try:
+            key = serialization.load_pem_private_key(text.encode("ascii"), password=None)
+        except (ValueError, TypeError) as error:
+            raise PackageError(f"not an unencrypted PEM private key: {error}") from error
+        _algorithm_of_key(key)
+        return SigningKey(key)
 
     @staticmethod
     def load(path: Path) -> "SigningKey":
-        return SigningKey(private_key_from_pem(path.read_text(encoding="ascii")))
+        return SigningKey.from_pem(path.read_text(encoding="ascii"))
+
+    @property
+    def algorithm(self) -> str:
+        return _algorithm_of_key(self.key)
 
     @property
     def public_der(self) -> bytes:
-        return public_key_der(_point_multiply(self.scalar, _G))
+        _, _, serialization, _, _ = _crypto()
+        return self.key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
 
-    def sign(self, digest: bytes) -> bytes:
-        return signature_to_der(*ecdsa_sign(self.scalar, digest))
+    def private_pem(self) -> str:
+        """Unencrypted PKCS #8 PEM (an ML-DSA-87 key in its seed form)."""
+        _, _, serialization, _, _ = _crypto()
+        return self.key.private_bytes(
+            serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+        ).decode("ascii")
+
+    def sign(self, message: bytes) -> bytes:
+        """The signature over `message` (the signed bytes): ES384 DER (deterministic, RFC 6979) or
+        ML-DSA-87."""
+        _, hashes, _, ec, _ = _crypto()
+        if self.algorithm == ALGORITHM_ES384:
+            return self.key.sign(message, ec.ECDSA(hashes.SHA384(), deterministic_signing=True))
+        return self.key.sign(message)
 
 
-def keygen() -> SigningKey:
-    return SigningKey(secrets.randbelow(_N - 1) + 1)
+def keygen(algorithm: str = ALGORITHM_ES384) -> SigningKey:
+    """A fresh key: ECDSA P-384 (ES384) or ML-DSA-87."""
+    _, _, _, ec, mldsa = _crypto()
+    if algorithm == ALGORITHM_ES384:
+        return SigningKey(ec.generate_private_key(ec.SECP384R1()))
+    if algorithm == ALGORITHM_ML_DSA_87:
+        return SigningKey(mldsa.MLDSA87PrivateKey.generate())
+    raise PackageError(f"'{algorithm}' is not {ALGORITHM_ES384} or {ALGORITHM_ML_DSA_87}")
 
 
-def verify_signature_value(public_der: bytes, digest: bytes, value_der: bytes) -> bool:
-    try:
-        r, s = signature_from_der(value_der)
-    except PackageError:
-        return False
-    return ecdsa_verify(public_point_from_der(public_der), digest, r, s)
+def private_key_pem(key: SigningKey) -> str:
+    """Unencrypted PKCS #8 PEM of a local key."""
+    return key.private_pem()
 
 
 @dataclass(frozen=True)
 class KeyVaultKey:
+    """An ECDSA P-384 key in Azure Key Vault (`az keyvault key sign --algorithm ES384`)."""
+
     vault: str
     name: str
 
-    def sign(self, digest: bytes) -> bytes:
-        """ES256 signature of `digest` by the key in Azure Key Vault (`az keyvault key sign`), as DER."""
+    def sign_digest(self, digest: bytes) -> bytes:
+        """ES384 signature of a SHA-384 `digest` by the key in Azure Key Vault, as DER."""
+        if len(digest) != hashlib.sha384().digest_size:
+            raise PackageError(f"an ES384 digest has 48 bytes, not {len(digest)}")
         command = [
             "az", "keyvault", "key", "sign",
             "--vault-name", self.vault, "--name", self.name,
-            "--algorithm", "ES256", "--digest", base64.b64encode(digest).decode("ascii"),
+            "--algorithm", "ES384", "--digest", base64.b64encode(digest).decode("ascii"),
             "--output", "json",
         ]
         completed = subprocess.run(command, capture_output=True, text=True, check=False, shell=sys.platform == "win32")
@@ -460,6 +435,10 @@ class KeyVaultKey:
             raise PackageError(f"az keyvault key sign answered no signature: {completed.stdout.strip()}")
         return raw_signature_to_der(decode_base64(signature))
 
+    def sign(self, message: bytes) -> bytes:
+        """ES384 signature over `message` (the signed bytes): their SHA-384, signed in the vault."""
+        return self.sign_digest(hashlib.sha384(message).digest())
+
 
 def decode_base64(value: str) -> bytes:
     """Standard or URL-safe base64, padding optional (Key Vault answers base64url without padding)."""
@@ -467,9 +446,9 @@ def decode_base64(value: str) -> bytes:
     return base64.b64decode(value + "=" * (-len(value) % 4), validate=True)
 
 
-def signature_block(signer: str, public_der: bytes, value_der: bytes) -> dict:
+def signature_block(signer: str, public_der: bytes, value_der: bytes, algorithm: str = SIGNATURE_ALGORITHM) -> dict:
     return {
-        "Algorithm": SIGNATURE_ALGORITHM,
+        "Algorithm": algorithm,
         "KeyId": key_id(public_der),
         "PublicKey": base64.b64encode(public_der).decode("ascii"),
         "Signer": signer,
@@ -558,8 +537,11 @@ def verify_profile_and_files(profile: dict, actual: list[dict], trusted: list[tu
         return Verification(profile["Id"], profile["Version"])
     if not isinstance(block, dict):
         raise PackageError(f"Adaptation '{label}': the signature block is not an object")
-    if block.get("Algorithm") != SIGNATURE_ALGORITHM:
-        raise PackageError(f"Adaptation '{label}': unsupported signature algorithm '{block.get('Algorithm')}'")
+    algorithm = block.get("Algorithm")
+    if algorithm not in ACCEPTED_ALGORITHMS:
+        raise PackageError(
+            f"Adaptation '{label}': unsupported signature algorithm '{algorithm}' (QAROS verifies {', '.join(ACCEPTED_ALGORITHMS)})"
+        )
     try:
         public_der = base64.b64decode(block.get("PublicKey", ""), validate=True)
         value = base64.b64decode(block.get("Value", ""), validate=True)
@@ -574,8 +556,11 @@ def verify_profile_and_files(profile: dict, actual: list[dict], trusted: list[tu
             raise PackageError(f"Adaptation '{label}': signed by '{signer}' with key {block.get('KeyId')}, which is not trusted")
         if names[0] != signer:
             raise PackageError(f"Adaptation '{label}': the signature names '{signer}' but its key belongs to '{names[0]}'")
-    if not verify_signature_value(public_der, signing_digest(profile), value):
-        raise PackageError(f"Adaptation '{label}': its signature does not verify: profile.json or its file manifest was changed")
+    if not verify_signature_value(algorithm, public_der, signing_input(profile), value):
+        raise PackageError(
+            f"Adaptation '{label}': its signature does not verify: profile.json or its file manifest was changed, "
+            f"or the key is not a {algorithm} key"
+        )
     return Verification(profile["Id"], profile["Version"], signer, block["KeyId"])
 
 
@@ -584,7 +569,8 @@ def verify_folder(folder: Path, trusted: list[tuple[str, bytes]] | None) -> Veri
 
 
 def prepare_signing(folder: Path) -> tuple[dict, bytes]:
-    """The profile with `Files` recomputed and no `Signature`, and the digest a signer signs."""
+    """The profile with `Files` recomputed and no `Signature`, and the bytes a signature covers
+    (`signing_input`; an external ES384 signer signs their SHA-384, `signing_digest`)."""
     profile = read_profile(folder)
     files = file_manifest(folder)
     check_profile(profile, {entry["Path"] for entry in files})
@@ -593,7 +579,7 @@ def prepare_signing(folder: Path) -> tuple[dict, bytes]:
         profile["Files"] = files
     else:
         profile.pop("Files", None)
-    return profile, signing_digest(profile)
+    return profile, signing_input(profile)
 
 
 def write_manifest(folder: Path) -> dict:
@@ -603,20 +589,24 @@ def write_manifest(folder: Path) -> dict:
     return profile
 
 
-def attach_signature(folder: Path, signer: str, public_der: bytes, value_der: bytes) -> Verification:
-    """Writes `Files` and a `Signature` made over `digest(folder)` elsewhere, then verifies."""
-    profile, digest = prepare_signing(folder)
-    if not verify_signature_value(public_der, digest, value_der):
+def attach_signature(folder: Path, signer: str, public_der: bytes, value: bytes) -> Verification:
+    """Writes `Files` and a `Signature` made elsewhere over the folder as it is now (an ES384
+    signature over `digest(folder)` from a key vault, or a signature over the signed bytes), then
+    verifies. The algorithm is the key's: ES384 for P-384, ML-DSA-87."""
+    profile, message = prepare_signing(folder)
+    algorithm = algorithm_of_public_key(public_der)
+    if not verify_signature_value(algorithm, public_der, message, value):
         raise PackageError(f"{folder}: the signature does not match the folder's digest (did a file change?)")
-    profile["Signature"] = signature_block(signer, public_der, value_der)
+    profile["Signature"] = signature_block(signer, public_der, value, algorithm)
     (folder / PROFILE_NAME).write_bytes(pretty_json(profile))
     return verify_folder(folder, [(signer, public_der)])
 
 
 def sign_folder(folder: Path, signer: str, sign, public_der: bytes) -> Verification:
-    """`sign(digest) -> DER signature` from a local key or a key vault."""
-    _, digest = prepare_signing(folder)
-    return attach_signature(folder, signer, public_der, sign(digest))
+    """`sign(message) -> signature` over the signed bytes: `SigningKey.sign` (ES384 or ML-DSA-87)
+    or `KeyVaultKey.sign` (ES384, the vault signs their SHA-384)."""
+    _, message = prepare_signing(folder)
+    return attach_signature(folder, signer, public_der, sign(message))
 
 
 # --------------------------------------------------------------------------------------------------
@@ -815,6 +805,7 @@ def _main(argv: list[str]) -> int:
     command = commands.add_parser("keygen", help="test key pair (never for releases)")
     command.add_argument("private_pem", type=Path)
     command.add_argument("public_pem", type=Path)
+    command.add_argument("--alg", choices=("es384", "ml-dsa-87"), default="es384", help="ECDSA P-384 (default) or ML-DSA-87")
     command = commands.add_parser("key-id")
     command.add_argument("public_pem", type=Path)
     command = commands.add_parser("digest")
@@ -822,7 +813,7 @@ def _main(argv: list[str]) -> int:
     command = commands.add_parser("attach")
     command.add_argument("folder", type=Path)
     command.add_argument("public_pem", type=Path)
-    command.add_argument("signature", help="base64 (or base64url) signature, raw r||s or DER")
+    command.add_argument("signature", help="base64 (or base64url) ES384 signature, raw r||s or DER")
     command.add_argument("signer", nargs="?", default=DEFAULT_SIGNER)
     command = commands.add_parser("sign", help="sign with a local PEM key (tests only)")
     command.add_argument("folder", type=Path)
@@ -838,14 +829,14 @@ def _main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "keygen":
-        key = keygen()
-        args.private_pem.write_text(private_key_pem(key.scalar), encoding="ascii")
+        key = keygen(ALGORITHM_ES384 if args.alg == "es384" else ALGORITHM_ML_DSA_87)
+        args.private_pem.write_text(private_key_pem(key), encoding="ascii")
         args.public_pem.write_text(public_key_pem(key.public_der), encoding="ascii")
-        print(f"key id {key_id(key.public_der)}")
+        print(f"key id {key_id(key.public_der)} ({key.algorithm})")
     elif args.command == "key-id":
         print(key_id(public_key_der_from_pem(args.public_pem.read_text(encoding="ascii"))))
     elif args.command == "digest":
-        print(base64.b64encode(prepare_signing(args.folder)[1]).decode("ascii"))
+        print(base64.b64encode(hashlib.sha384(prepare_signing(args.folder)[1]).digest()).decode("ascii"))
     elif args.command == "attach":
         public_der = public_key_der_from_pem(args.public_pem.read_text(encoding="ascii"))
         attach_signature(args.folder, args.signer, public_der, raw_signature_to_der(decode_base64(args.signature)))

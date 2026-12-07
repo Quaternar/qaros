@@ -87,7 +87,8 @@ qaros-adaptation package my-viewer --out dist --sign key.pem --signer "Example L
 ```
 
 - Writes `<id>-<version>.qarapp`: the folder, a manifest of every file's SHA-256, and with
-  `--sign` an ECDSA P-256 signature. The package is verified the way QAROS imports it.
+  `--sign` an ES384 signature (ECDSA P-384 over SHA-384). The package is verified the way QAROS
+  imports it. Signing modes and keys: [Sign a package](#sign-a-package).
 - `Library` references stay references. `__PAGE_REGION_WIDTH__` / `__PAGE_REGION_HEIGHT__` in your
   own scripts are replaced from `PageRegion`.
 - `--unpacked` writes the folder instead; `--version` sets `Version`.
@@ -96,6 +97,39 @@ qaros-adaptation package my-viewer --out dist --sign key.pem --signer "Example L
   An unsigned package or one from a publisher the hub does not trust asks first.
 
 ![The Add source app dialog with the Import app package card](../../img/web-app-adaptations/import-app-package.png)
+
+### Sign a package
+
+QAROS accepts `ES384` (ECDSA P-384 / SHA-384) and `ML-DSA-87` signatures. ECDSA P-256 keys and
+signatures are refused. Signing needs the Python package `cryptography`, 47 or newer:
+
+```
+python -m pip install "cryptography>=47"
+```
+
+**With a key file** (your own key; keep it out of the repository):
+
+```
+python <kit>/tools/qaros_adaptation/qarapp.py keygen key.pem key.pub.pem
+qaros-adaptation package my-viewer --out dist --sign key.pem --signer "Example Ltd"
+```
+
+- `keygen` writes a P-384 key (PKCS #8) and its public half, and prints the key id.
+  `keygen key.pem key.pub.pem --alg ml-dsa-87` writes an ML-DSA-87 key instead.
+- Give the public half (`key.pub.pem`) to the hub operators who should trust you, or to Quaternar
+  for a publisher certificate.
+
+**With a key in Azure Key Vault** (the key never leaves the vault):
+
+```
+az keyvault key create --vault-name <vault> --name <key> --kty EC-HSM --curve P-384 --ops sign verify
+az keyvault key download --vault-name <vault> --name <key> --encoding PEM --file key.pub.pem
+qaros-adaptation package my-viewer --out dist --key-vault <vault> --key-name <key> --public-key key.pub.pem --signer "Example Ltd"
+```
+
+- The kit hands the vault only the SHA-384 digest (`az keyvault key sign --algorithm ES384`) and
+  stores its answer in the package. Sign in first with `az login`.
+- Azure Key Vault has no ML-DSA keys yet: ML-DSA-87 signatures come from key files only.
 
 ## 5. Verify
 
