@@ -2075,6 +2075,19 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
   - `qaros-sys` ports the remaining `qar_*_default()` initializers: the planned peer id, member-hub
     invitation, remote-app grant, join-as-member, device identity, target-app invite, video
     sender, GUI panel stream and URL, and gesture allowed-peers structures.
+- **Docs:** a new *Cryptography and Compliance* page in the operator guide
+  (https://docs.quaternar.com/docs/dev/operator-guide/cryptography-and-compliance) lists, for QAROS
+  0.10.0, the algorithms each part of QAROS uses: session traffic, certificates, Hub CA keys,
+  device and app keys, pairing, the secure channel, certificate renewal, member Hub join, the EST
+  client, secrets at rest, the Hub storage database, signed content, licences, crash dumps,
+  STUN/TURN, the embedded browser and downloads. For each it names the library or hardware that
+  does the work and the FIPS 140-3 and CNSA status. It also says how data at rest is protected and
+  what is not encrypted, gives the post-quantum roadmap, and states the limits of each claim
+  (Android and Debug builds are not FIPS, the PAKE is not FIPS-approved, session traffic is not yet
+  on the validated module). *Security Deep Dive*, *Security Model* and *Networking & Federation*
+  link to it and now describe pairing as SPAKE2 combined with ML-KEM-1024 (was EC-JPAKE), ECDSA
+  P-384 device keys and CA keys (P-256 only for a TPM without P-384), HKDF-SHA384 key schedules,
+  and the ML-KEM-1024 exchange on the provisioned-key channel and the renewal channel.
 - **Docs:** a new *Before You Start: Start QAROS and Add a Receiver* page in the User Guide's *Supported Apps*
   (https://docs.quaternar.com/docs/dev/user-guide/supported-apps/start-qaros-and-add-a-receiver)
   starts QAROS, opens the Visualizer, adds a Display Receiver from the **Stream Graph**'s
@@ -2247,10 +2260,11 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 ### Changed
 
 - **Docs:** the operator guide's *Security deep dive* now says how a primary Hub connects to your
-  own certificate authority's EST server: TLS 1.3, or TLS 1.2 with ECDHE key exchange and AES-GCM
-  or ChaCha20-Poly1305, over X25519, P-384 or P-256, with the server's certificate and host name
-  verified. CBC, static-RSA and finite-field DHE suites are not offered, so the EST server must
-  support one of these.
+  own certificate authority's EST server: TLS 1.3 (preferred, with AES-256-GCM), or TLS 1.2 with
+  ECDHE key exchange and AEAD ciphers, offering ML-KEM-1024 and the hybrid ML-KEM groups first,
+  then P-384, X25519 or P-256, with the server's certificate and host name verified. CBC,
+  static-RSA and finite-field DHE suites are not offered, so the EST server must support one of
+  these.
 - **C API:** `qar_session_kill_target_app` (C# `KillTargetApp`) stops any target app: a HoloLens's OpenXR desktop app, a headset player and its relay, or a Visualizer receiver (kept). Nothing is remembered.
 - **Docs:** *TerraExplorer* in the User Guide's *Supported Apps*
   (https://docs.quaternar.com/docs/dev/user-guide/supported-apps/terraexplorer) matches the HoloLens

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7.5
 title: Security Deep Dive
-description: Auditor-level reference for QAROS onboarding and certificates - layer protocols, EC-JPAKE transcript binding, the secure-channel nonce scheme, CA gateway policy, certificate SANs, storage, renewal, revocation, member Hubs, the audit log, and known limitations.
+description: Auditor-level reference for QAROS onboarding and certificates - layer protocols, PAKE transcript binding, the secure-channel nonce scheme, CA gateway policy, certificate SANs, storage, renewal, revocation, member Hubs, the audit log, and known limitations.
 ---
 
 # Security Deep Dive
@@ -9,7 +9,7 @@ description: Auditor-level reference for QAROS onboarding and certificates - lay
 This page is for security reviewers and auditors. It states what each layer does, what it assumes, and where today's implementation falls short of the design. For the operator-level summary read [Security Model](./security-model.md) first.
 
 :::caution Read the limitations
-The cryptographic core (EC-JPAKE, the AES-256-GCM secure channel, CSR-based enrolment) is sound. Secrets at rest are encrypted under a key of the signed-in user (TPM-backed where the PC has one), which stops other users and disk copies but not malware running as that user; this and the other gaps are listed in [Limitations](#limitations). Do not assume any guarantee this page does not state.
+The cryptographic core (SPAKE2 + ML-KEM-1024 pairing, the AES-256-GCM secure channel, CSR-based enrolment) is sound. Algorithms, FIPS 140-3 and CNSA status per use are in [Cryptography and Compliance](./cryptography-and-compliance.md). Secrets at rest are encrypted under a key of the signed-in user (TPM-backed where the PC has one), which stops other users and disk copies but not malware running as that user; this and the other gaps are listed in [Limitations](#limitations). Do not assume any guarantee this page does not state.
 :::
 
 ## Layers at a glance
@@ -18,11 +18,13 @@ The cryptographic core (EC-JPAKE, the AES-256-GCM secure channel, CSR-based enro
 |---|---|---|---|---|
 | 0a Beacon | UDP multicast `239.77.77.77:7445`, every 5 s for a Hub | Announce a Hub on the LAN | None | No |
 | 0b Discovery | Framed TCP, the Hub's onboarding port (claimed from 19120-19199) | Return the invitation metadata (no code) | Hub signature for a device that knows the Hub, none on first contact | No |
-| 1 Pairing | Framed TCP, same onboarding port (same listener) | EC-JPAKE - prove knowledge of the code | Pairing code | Handshake only |
+| 1 Pairing | Framed TCP, same onboarding port (same listener) | PAKE (SPAKE2 + ML-KEM-1024) - prove knowledge of the code | Pairing code | Handshake only |
 | 2 Enrolment | Secure channel over the pairing connection | Issue the device certificate | Key from layer 1 (or a provisioned key) | Yes (AES-256-GCM) |
 | 3 Session | Zenoh over TLS, TCP `19120-19200` | All session traffic | Mutual TLS, Hub-CA certificates | Yes |
 
 The Hub's TCP listener reads the first frame of each connection and dispatches it to discovery, pairing or provisioned-key onboarding.
+
+Which algorithm protects each layer, and its FIPS 140-3 and CNSA status, is in [Cryptography and Compliance](./cryptography-and-compliance.md).
 
 ## Layer 0 - Discovery
 
@@ -40,11 +42,12 @@ The Hub's TCP listener reads the first frame of each connection and dispatches i
 | On-path observer of the invitation id | Can burn the single-use invitation (denial of service), cannot pair |
 | Off-LAN attacker | Multicast does not cross routers; TCP ports are not meant to be internet-exposed |
 
-## Layer 1 - EC-JPAKE pairing
+## Layer 1 - PAKE pairing
 
 | Property | Value |
 |---|---|
-| Primitive | EC-JPAKE (RFC 8236) on P-256 / SHA-256, Mbed TLS |
+| Primitive | Negotiated PAKE suite; this release runs one: SPAKE2 over Curve25519 combined with a fresh ML-KEM-1024 exchange, SHA-384 / HKDF-SHA384, AWS-LC |
+| Suite floor | Each side refuses a suite weaker than its floor; an out-of-band invitation can raise the device's floor, never lower it |
 | Code | 8 digits, uniform (rejection sampling), CSPRNG-generated |
 | Code lifetime | 10 s; a fresh invitation is minted every few seconds |
 | Use | Single-use - consumed on success **and** on failure |
@@ -54,17 +57,20 @@ The Hub's TCP listener reads the first frame of each connection and dispatches i
 Wire sequence (length-prefixed frames on one TCP connection):
 
 1. Client hello (invitation id) → server public invitation (id, server id, host, port, expiry - no code).
-2. EC-JPAKE round 1 and round 2, each direction.
-3. Server confirmation, then client confirmation: `HMAC-SHA256(confirmKey, "server-confirm" | "client-confirm" ‖ transcriptHash)`.
+2. Client offers the suites it runs; the server picks one at or above its floor.
+3. Suite messages: client SPAKE2 message and a fresh ML-KEM-1024 encapsulation key; server SPAKE2 message and the ML-KEM-1024 ciphertext.
+4. Server confirmation, then client confirmation: `HMAC-SHA384(confirmKey, "server-confirm" | "client-confirm" ‖ transcriptHash)`.
 
 **Transcript binding.**
 
-- The transcript is the SHA-256 over every type-tagged, length-prefixed frame: client hello, public invitation (including the **server id**), and both rounds in both directions.
-- Keys: `HKDF-SHA256(salt = transcriptHash, ikm = EC-JPAKE secret, info = "qar-pake-v1 strong key")` → 32-byte strong key + 32-byte confirmation key. Intermediate key material is zeroized.
+- The transcript is the SHA-384 over every type-tagged, length-prefixed frame: client hello, public invitation (including the **server id**), and every suite message in both directions.
+- Keys: `HKDF-SHA384(salt = transcriptHash, ikm = SPAKE2 key ‖ ML-KEM-1024 secret, info = "qar-pake-v2|" ‖ suite id)` → strong key + confirmation key. Intermediate key material is zeroized.
+- The ML-KEM-1024 key pair is fresh per run: a recorded pairing stays confidential even to an attacker who later breaks Curve25519. The KEM exchange is authenticated by the key confirmation over the transcript, which holds both messages.
+- Once the client has committed its guess, any abort burns the invitation, so a dropped connection cannot be used for a free second guess.
 - The client rejects a public invitation whose id or server id differs from the one it was given, so a code for one Hub cannot be used against another.
 - A wrong code fails key confirmation; the invitation is then discarded.
 
-**Code entropy.** 8 digits is about 2^26.6. That is acceptable only because EC-JPAKE gives no offline-guessing foothold: each guess costs a live handshake against one invitation that allows one failure and lives at most 60 s. The TTL and the one-failure rule are load-bearing.
+**Code entropy.** 8 digits is about 2^26.6. That is acceptable only because the PAKE gives no offline-guessing foothold: each guess costs a live handshake against one invitation that allows one failure and lives at most 60 s. The TTL and the one-failure rule are load-bearing.
 
 ## Layer 2 - Secure channel
 
@@ -73,8 +79,8 @@ The Hub upgrades the pairing connection in place (one port). The same channel ty
 | Aspect | Scheme |
 |---|---|
 | Cipher | AES-256-GCM, separate key per direction |
-| Key derivation (on the pairing connection) | `HKDF-SHA256(salt = pairing transcriptHash, ikm = strong key, info = "qar-sec-v1 aes-256-gcm keys")` → client-write key, server-write key, confirmation key |
-| Key derivation (provisioned key, new connection) | Both sides first exchange fresh 32-byte random nonces; the nonces join the transcript; same HKDF; mutual HMAC confirmation (`sc-server-confirm` / `sc-client-confirm`) |
+| Key derivation (on the pairing connection) | `HKDF-SHA384(salt = pairing transcriptHash, ikm = strong key, info = "qar-pake-v2 same-port aes-256-gcm keys")` → client-write key, server-write key, confirmation key |
+| Key derivation (provisioned key, new connection) | Both sides exchange fresh 32-byte nonces and run a fresh ML-KEM-1024 exchange (forward secrecy); both join the SHA-384 transcript; `HKDF-SHA384(ikm = key ‖ ML-KEM secret)`; mutual HMAC-SHA384 confirmation (`sc-server-confirm` / `sc-client-confirm`) |
 | Per-frame nonce (96-bit) | 1-byte direction tag (`S` / `C`) ‖ zero padding ‖ 64-bit big-endian frame counter |
 | Nonce uniqueness | Counter is strictly monotonic per direction; the direction tag and per-direction keys separate the two streams; fresh keys per connection |
 | Frame limit | 16 KiB, checked before allocation |
@@ -109,7 +115,7 @@ The Hub holds many pairing codes at once, each its own single-use PAKE invitatio
 
 ```text
 Hub    -> device : EnrollmentOffer { assigned common name, CA bundle, session id, requested lifetime }
-device           : generate P-256 key pair locally; build CSR (CN, qar://peer/<id>, qar://session/<id>)
+device           : generate P-384 key pair locally; build CSR (CN, qar://peer/<id>, qar://session/<id>)
 device -> Hub    : CsrRequest { request id, nonce, claimed peer id, requested CN/SANs, session id, CSR }
 Hub gateway      : replay + channel-binding checks, policy checks, sign via the local CA
 Hub    -> device : CsrReply { certificate chain, CA bundle }
@@ -144,12 +150,12 @@ Every decision is written to the gateway audit log.
 
 ### Signing
 
-- Backend: the in-process CA (root and intermediate, P-256, under `caDir/ca/`), or an administrator's EST server that the primary reaches as a registration authority. A member Hub has no CA; it relays to its primary.
+- Backend: the in-process CA (root and intermediate, ECDSA P-384, under `caDir/ca/`; P-256 when the key lives in a TPM without P-384), or an administrator's EST server that the primary reaches as a registration authority. A member Hub has no CA; it relays to its primary.
 - The CA takes the certificate's names from the gateway's decision, never from the CSR; the CSR contributes only the public key.
 - Bootstrap is crash-safe (staged, then renamed into place); a damaged CA is reported, never silently replaced.
 - Certificate lifetime: the Hub requests the configured lifetime (`certLifetimeHours`). The gateway caps it at **24 h** for devices and **1 h** for local apps, and the CA caps it again.
 - A headset player paired with **Pair headset**, a QR code or the code it shows always gets **30 days**. The Hub alone decides it is one: from its own record of the invitation the headset paired with, or, on renewal, from the `qar://device-class/headset` name its CA put in the certificate being renewed; that name reaching the gateway any other way is dropped. No other certificate is signed for longer than 24 h.
-- The Hub reaches the EST server over TLS 1.3, or TLS 1.2 with ECDHE key exchange and AES-GCM or ChaCha20-Poly1305 (groups X25519, P-384, P-256), and verifies its certificate and host name. CBC, static-RSA and finite-field DHE suites are not offered, so the server must support one of the above.
+- The Hub reaches the EST server over TLS 1.3, or TLS 1.2 with ECDHE key exchange and AES-GCM or ChaCha20-Poly1305, and verifies its certificate and host name. It offers ML-KEM-1024, SecP384r1MLKEM1024 and X25519MLKEM768 first, then P-384, X25519 and P-256, and AES-256-GCM-SHA384 first among the TLS 1.3 suites. CBC, static-RSA and finite-field DHE suites are not offered, so the server must support one of the above.
 - An EST server must allow 30-day certificates and issue the headset URI name the request carries. A certificate longer than the gateway authorized is refused; a shorter one is accepted, and the headset renews sooner.
 
 ### Certificate URI SANs
@@ -199,7 +205,7 @@ Every secret is in an encrypted store; the rest are plain files. An **installed*
 
 ## Renewal
 
-- A device renews online, with a new key, over a channel on the Hub's onboarding port where both ends prove the certificates they hold. No code is needed.
+- A device renews online, with a new key, over a channel on the Hub's onboarding port where both ends prove the certificates they hold. No code is needed. The channel's keys come from ephemeral ECDH P-384 and ML-KEM-1024 together, both in the transcript each side signs (HKDF-SHA384, AES-256-GCM).
 - It renews during the session before expiry, and on joining after a long time offline.
 - After a session rotation, a certificate of one of the two previous sessions renews into the current one; it is admitted for nothing else.
 - Every renewal proves possession: a signature by the certificate's current key over the new request, verified by every hub path before it signs. A renewal without it (an SDK older than the hub) is refused with `renewal_possession_unproven` and the device cannot renew until it is updated ([Maintenance & Updates](./maintenance-and-updates.md#certificate-renewal-needs-the-current-sdk)).
