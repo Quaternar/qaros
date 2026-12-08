@@ -2082,9 +2082,11 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
   client, secrets at rest, the Hub storage database, signed content, licences, crash dumps,
   STUN/TURN, the embedded browser and downloads. For each it names the library or hardware that
   does the work and the FIPS 140-3 and CNSA status. It also says how data at rest is protected and
-  what is not encrypted, gives the post-quantum roadmap, and states the limits of each claim
-  (Android and Debug builds are not FIPS, the PAKE is not FIPS-approved, session traffic is not yet
-  on the validated module). *Security Deep Dive*, *Security Model* and *Networking & Federation*
+  what is not encrypted, gives the post-quantum roadmap, and states the limits of each claim. It
+  states that QAROS claims no FIPS 140-3 validation: one AWS-LC library is shared by the C++ code
+  and the Rust parts (Zenoh QUIC, the Hub storage database), and the validated AWS-LC line is too
+  old for that. The PAKE is not FIPS-approved. *Security Deep Dive*, *Security Model* and
+  *Networking & Federation*
   link to it and now describe pairing as SPAKE2 combined with ML-KEM-1024 (was EC-JPAKE), ECDSA
   P-384 device keys and CA keys (P-256 only for a TPM without P-384), HKDF-SHA384 key schedules,
   and the ML-KEM-1024 exchange on the provisioned-key channel and the renewal channel.
