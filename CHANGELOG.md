@@ -559,6 +559,9 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 
 ### Added
 
+- **Docs:** a missing page opens the same page in another docs version that has it: a link to
+  `/docs/<page>/` or `/api/<page>/` written while the page is only in *Dev (main)* opens Dev, and
+  the release once it ships, so links shared today keep working after the next release.
 - **Device apps:** the Android player (0.10.1) keeps its log in a file on the headset, one file
   per app start, so the log of the last session can always be fetched, release builds included:
   `adb pull /sdcard/Android/data/com.quaternar.qaros.player/files/logs` (METALENSE:
@@ -2097,6 +2100,12 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
   step 1 of the *Rerun* and *Blender* tutorials (whose later steps move down by one), and *RViz*
   *(ROS 2)*, *3D Slicer* and *Supported Apps* link it before their install steps. It is the first
   page of *Supported Apps* and *Getting Started* links it.
+- **Docs:** the *Unity* guide has a *Naming a panel* section: a GUI panel's display name is set in
+  code through `GuiPanelOptions.DisplayName` and `GuiPanels.ChangeDisplayName` (no panel component
+  or Inspector field), counts Unicode code points rather than C# `char`s, is refused with
+  `StatusCode.GuiPanelDisplayNameInvalid` when it breaks a rule, and turns a lone surrogate into
+  U+FFFD. *Custom GUI Panels* names the C# rename call and no longer calls a non-empty display
+  name required: an empty one is accepted and shows no label.
 - **Docs:** a new *Compatibility* page in the developer guide says which QAROS builds work
   together from 0.10.0, what that means for C API, C#, Rust and Unity apps, and how an app uses a
   function a runtime may not have yet. *API conventions* and *Getting started* link to it.
@@ -2276,6 +2285,9 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
   then P-384, X25519 or P-256, with the server's certificate and host name verified. CBC,
   static-RSA and finite-field DHE suites are not offered, so the EST server must support one of
   these.
+- **Docs:** the *Unity* guide's *Graphics APIs* section no longer tells Vulkan users to avoid VSync:
+  it describes **Limit Vulkan Queued Frames Under Vsync**, which brings Vulkan under VSync to 90% of
+  the Direct3D 11 rate.
 - **C API:** `qar_session_kill_target_app` (C# `KillTargetApp`) stops any target app: a HoloLens's OpenXR desktop app, a headset player and its relay, or a Visualizer receiver (kept). Nothing is remembered.
 - **Docs:** *TerraExplorer* in the User Guide's *Supported Apps*
   (https://docs.quaternar.com/docs/dev/user-guide/supported-apps/terraexplorer) matches the HoloLens
@@ -3191,6 +3203,14 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
   **Active Object** eye that leaves a part out of the stream, the stream following the viewport
   shading, and the **Renderer** drop-down, with new screenshots. *Blender* and *Source
   Applications* say the same where they overlap.
+- **Docs:** *Blender* follows add-on 0.6.4: a double tap in the headset selects the whole model,
+  **Active Object** reads **Streamed, outlined in the headset** for the selection (on VisGL, which
+  draws no outline, **Streamed, selected**), metal reflects the World or the studio light on VisGL (QAROS 0.10.0 or newer), VisRTX's first
+  start takes a few minutes in the background, and the stream ignores the scene's **Unit Scale**.
+  It gains a five-step quick start, *What streams well*, *Performance*, and a troubleshooting table
+  by symptom, cause and fix for setup, the headset, materials and speed. Its pictures show add-on
+  0.6.2 in Blender 5.2 and today's **Sources** dialogs (the add-on section first), and step 2 says
+  a Blender the add-on does not support yet, such as 5.3, shows **Not available**.
 - **Docs:** a build that is neither a release nor a release candidate is versioned
   `X.Y.Z-<commits>+<sha>` (was `X.Y.Z-dev.<commits>+<sha>`); decision record ADR-0003 and the
   *Compatibility* page say so.
@@ -3405,6 +3425,16 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 - **Docs:** the documentation site opens the newest release by default and offers **Dev (main)** in
   the version dropdown: the unreleased docs as they are on `main` now, under `/docs/dev/` and
   `/api/dev/`. The former `/next/` addresses redirect there.
+- **Docs:** the *Blender* guide no longer says textures do not stream: a new *Image textures*
+  section lists the inputs, nodes and image kinds the add-on streams from 0.9.0 and what each
+  renderer draws, and the limits and troubleshooting rows match.
+- **Docs:** the *Blender* guide lists the nodes on images that stream from add-on 0.13.0 (Color
+  Ramp, Hue/Saturation, Curves, Math, Map Range and others), and a new *Baked inputs* section shows
+  how **Bake Unsupported Inputs** bakes procedural textures with Cycles, what it costs and what is
+  never baked.
+- **Docs:** the *Blender* guide no longer says glass, coat and sheen do not stream: it lists coat and
+  sheen (add-on 0.11.0), transmission and thin film (add-on 0.12.0), which renderers draw them, and
+  their limits.
 
 ### Deprecated
 
@@ -3469,7 +3499,18 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 
 ### Fixed
 
+- **Docs:** the *HoloLens 2* installation page names the process that connects to the player:
+  QAROS's OpenXR desktop process on the PC (`qar-openxr-desktop`), not a `qar-hololens-desktop`
+  service.
+- **Docs:** the *Rust API* reference shows its version bar as a line above the page, not as an empty
+  column left of rustdoc's sidebar.
+- **Docs:** the *Unity* guide lists the MRTK packages `com.quaternar.streaming.mrtk` depends on:
+  MRTK Core, Input, UX Core and Standard Assets. MRTK UX Components and Extended Assets are no
+  longer needed, the MRTK sample scene included.
 - **Docs:** the Blender page names the supported Blender versions, 4.5 LTS to 5.2, and says Blender 5.3 is not supported yet.
+- **Docs:** *Stream to a 3D Monitor* identifies the interlaced output's calibration-pattern
+  checkbox and directs two-screen rigs to the calibration wizard.
+
 - **Visualizer:** **Launch** works right after **Install** in an app's dialog (Rerun, ROS 2 Rviz,
   the Blender add-on, web app adaptations). Before, **Executable** stayed empty until the dialog
   was closed and reopened. **+** > **Open QAROS supported app** with a `qaros-rerun.exe` no longer

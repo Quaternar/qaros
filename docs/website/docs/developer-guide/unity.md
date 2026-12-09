@@ -13,7 +13,7 @@ player load the runtime of the QAROS installed on the PC, like any other source 
 | Package | Folder | Install when | Depends on |
 |---|---|---|---|
 | `com.quaternar.streaming` | `QarStreaming` | Always | Unity Input System `1.7.0`, Unity UI `1.0.0` |
-| `com.quaternar.streaming.mrtk` | `QarStreamingMRTK` | Only in MRTK 3 projects | `com.quaternar.streaming`, Unity Input System `1.7.0`, XR Core Utils `2.2.3`, MRTK Core `4.0.0-pre.1`, MRTK Input `4.0.0-pre.1`, MRTK UX Components `4.0.0-pre.1`, MRTK Extended Assets `3.0.3` |
+| `com.quaternar.streaming.mrtk` | `QarStreamingMRTK` | Only in MRTK 3 projects | `com.quaternar.streaming`, Unity Input System `1.7.0`, XR Core Utils `2.2.3`, MRTK Core `4.0.0-pre.1`, MRTK Input `4.0.0-pre.1`, MRTK UX Core `4.0.0-pre.1`, MRTK Standard Assets `3.1.0` |
 
 - **`QarStreaming`** is the integration: the `QarStreaming` and `QarDevice` prefabs, stereo
   camera capture for the built-in render pipeline and URP, a sample scene and the C# binding in
@@ -178,6 +178,35 @@ var bundle = session.PanelContent.PublishDirectory("ui", Application.streamingAs
   described in [Custom GUI Panels](/docs/developer-guide/gui-panels#serving-panel-content-from-your-app).
 - Put panel pages under `StreamingAssets` so a player build ships them as plain files.
 
+### Naming a panel
+
+There is no panel component, so a panel's name is set in code, not in the Inspector. The display
+name is the label the mixer shows above the panel; the common name is its stable identity.
+
+```csharp
+var options = new GuiPanelOptions("inspector.myapp.example.com") // stable identity, ASCII
+{
+    DisplayName = "🎬 Inspector", // label shown above the panel, emoji allowed
+};
+GuiPanelId panelId = session.GuiPanels.GetOrCreate(options).ValueOrThrow();
+
+Result<Unit> renamed = session.GuiPanels.ChangeDisplayName(panelId, "Settings");
+if (renamed.Info.StatusCode == StatusCode.GuiPanelDisplayNameInvalid)
+    Debug.LogWarning("Panel name refused: " + renamed.Info.Message);
+```
+
+- The name follows the [display name rules](/docs/developer-guide/gui-panels#creating-a-panel-idempotent):
+  one line of at most 64 characters, counted as Unicode code points, not C# `char`s (one emoji is
+  two `char`s but one character).
+- Line breaks, other control characters and bidirectional formatting characters are refused with
+  `StatusCode.GuiPanelDisplayNameInvalid`, both on create and on rename. A refused name is never
+  shortened, and a refused rename keeps the previous name.
+- A C# string can hold a lone surrogate (half of an emoji), which has no UTF-8 form. It reaches
+  QAROS as U+FFFD (�) and is accepted, so cut a name only at whole characters, for example with
+  `StringInfo`.
+- Show the name in your own Unity UI from `GuiPanel.DisplayName` in the panel updates, never from
+  the common name.
+
 ## Coordinate spaces
 
 The views and hands a target's device receives are in its app volume's
@@ -219,9 +248,9 @@ hands become MRTK hands.
 - **It uses the first streamed target only.** To keep a hand from being handled twice, by MRTK and
   by QAROS app volume gestures, it turns gestures off for that target's device at runtime. The
   **Enable Gestures** value in the Inspector does not change. Further targets stream as usual.
-- **The MRTK sample scene** `QarSampleSceneMrtk` has a debug **Connect** button built with MRTK UX
-  Components and MRTK Extended Assets. The integration itself does not use those two packages;
-  only that button does.
+- **The MRTK sample scene** `QarSampleSceneMrtk` needs no MRTK package beyond the four the
+  package depends on: its **Connect** button is Unity UI, and its pressable cylinder is built from
+  MRTK UX Core and MRTK Standard Assets.
 
 ## Player builds
 
@@ -243,13 +272,19 @@ The package streams under Direct3D 11 and under Vulkan, in the Editor and in pla
   for sharing frames. Keep **Load on startup** set in its import settings. Without it a Vulkan
   player cannot stream, and the runtime refuses to start with a `NotSupportedException` that says
   why.
-- **Under Vulkan, cap the frame rate instead of using VSync.** A Vulkan frame is shown only after
-  Unity's render thread has handed it over. **Show Vulkan Frames On Worker**, on `QarDevice` and
-  on by default, waits for that hand-off on a worker thread instead of the next frame.
-  - In our measurements a Vulkan player capped at 60 fps with `Application.targetFrameRate` streamed
-    at the Direct3D 11 rate, with frames within 2 ms as fresh.
-  - Under VSync it streamed a little over half the Direct3D 11 rate (46 against 79 per second on a
-    165 Hz display), so set `QualitySettings.vSyncCount` to 0 and cap with `targetFrameRate`.
+- **Vulkan streams fastest with a frame-rate cap; VSync costs about a tenth.** A Vulkan frame is
+  shown only after Unity's render thread has handed it over. **Show Vulkan Frames On Worker**, on
+  `QarDevice` and on by default, waits for that hand-off on a worker thread instead of the next
+  frame.
+  - In our measurements a Vulkan player capped with `Application.targetFrameRate` streamed at the
+    Direct3D 11 rate, with frames as fresh.
+  - Under VSync, Unity's queued frames wait for the display and hold each streamed frame back. While
+    an endpoint streams under Vulkan with VSync, the package therefore sets
+    `QualitySettings.maxQueuedFrames` to 1 and restores your value when streaming stops; that
+    reached 90% of the Direct3D 11 rate, against about 60% without it.
+  - **Limit Vulkan Queued Frames Under Vsync**, on `QarDevice` and on by default, controls this.
+    Turn it off to keep your project's value, for example in a GPU-bound application that needs
+    more frames queued.
   - Turning the option off shows every frame from the main thread, which streams about half as many
     frames at a cap. Leave it on unless you need that fallback.
   - With the option on, the package can move the eye cameras, hands and headset model just before

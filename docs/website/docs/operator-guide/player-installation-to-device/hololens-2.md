@@ -5,7 +5,7 @@ description: Install the QAROS HoloLens Player app onto HoloLens 2 from the Visu
 
 # HoloLens 2
 
-HoloLens 2 runs the **QAROS Player** app (package `com.quaternar.qaros.player`). You sideload this app onto the device, then the Hub-side `qar-hololens-desktop` service connects to it over the network, streams the mixed view to it, and reads back head pose and hands.
+HoloLens 2 runs the **QAROS Player** app (package `com.quaternar.qaros.player`). You sideload this app onto the device, then QAROS's OpenXR desktop process on the PC (`qar-openxr-desktop`) connects to it over the network, streams the mixed view to it, and reads back head pose and hands.
 
 We support only the sideloaded Quaternar player app on HoloLens. The Microsoft Holographic Remoting Player is not part of this setup.
 
