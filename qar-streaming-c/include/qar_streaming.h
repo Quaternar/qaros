@@ -592,13 +592,7 @@ typedef enum QarStatusCode
 	/// Member-hub invitation: this PC's member-invitation policy (registry key
 	/// or file) can be written by a non-administrator, so every invitation is
 	/// refused until an administrator fixes its permissions.
-	QAR_STATUS_MEMBER_INVITATION_POLICY_NOT_PROTECTED = 3605,
-	/// Every session is encrypted and mutually authenticated: a create, join,
-	/// rejoin or onboarding without the session's certificate material was
-	/// refused. A rejoin of a stored session that has none also drops that
-	/// stored session, so the next onboard pairs again. qar_result_message says
-	/// which material is missing.
-	QAR_STATUS_SESSION_REQUIRES_TLS = 202
+	QAR_STATUS_MEMBER_INVITATION_POLICY_NOT_PROTECTED = 3605
 } QarStatusCode;
 
 /**
@@ -3418,9 +3412,6 @@ static inline QarForgetInit qar_forget_init_default(void);
  * @retval QAR_STATUS_ARGUMENT_NOT_SUPPORTED init->onboarding_id is zero.
  * @retval QAR_STATUS_ONBOARDING_SESSION_NOT_FOUND no persisted slot for the
  *   id — fall back to qar_runtime_onboard.
- * @retval QAR_STATUS_SESSION_REQUIRES_TLS the stored session has no
- *   certificate material (stored by a build that allowed unsecured
- *   sessions); it is dropped — fall back to qar_runtime_onboard.
  *
  * @deprecated Join with QarOnboardLocalAppExt (a source app on the QAROS
  * PC), as a co-process with QarOnboardInviteExt and the invite of
