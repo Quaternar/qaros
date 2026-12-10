@@ -201,7 +201,8 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
   the QAROS data it left. The
   installation is recorded in `HKLM\SOFTWARE\Quaternar\QAROS` (`InstallFolder`, `Version`, `Flavor`,
   `Scope`, `CApi`). It installs `bin/`, `include/` and `devices/` (the device player APKs and the
-  HoloLens 2 package), `CHANGELOG.md`, `third_party_licenses.md` and `README-Licensing.md` (how to
+  HoloLens 2 package), `CHANGELOG.md` (the release's short text: highlights and short lines,
+  linking every change in full), `third_party_licenses.md` and `README-Licensing.md` (how to
   replace a library in an installed QAROS). Uninstalling removes everything but the QAROS data,
   which it offers to delete (silent: `/PurgeData`).
 - **Packaging:** the C# NuGet is one binding-only package, `Quaternar.Qaros`, for both flavors;
@@ -2315,6 +2316,15 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 - **Docs:** the *Unity* guide's *Graphics APIs* section no longer tells Vulkan users to avoid VSync:
   it describes **Limit Vulkan Queued Frames Under Vsync**, which brings Vulkan under VSync to 90% of
   the Direct3D 11 rate.
+- **Mixer:** what the mixer draws itself (panel frames, title bars, rays, hands) is anti-aliased
+  with 2x multisampling, and a stream panel drawn smaller than its stream is sampled from mipmaps,
+  so text in a small panel (a Rerun text view, for example) no longer breaks up and shimmers.
+  Streamed content keeps the edges its source drew. A GPU without `VK_KHR_depth_stencil_resolve`
+  renders at 1x as before, and the mixer log says why. `QAR_MIXER_MSAA` (1, 2 or 4) sets the
+  sample count.
+- **Visualizer:** (Demo) the demo runs two targets at once: two Visualizer receivers, or one
+  receiver and one headset. A second receiver gives its place to a connected headset, and the Add
+  receiver card says so; a second headset is refused.
 - **Device apps:** a Quest player without the spatial data permission, which QR code scanning
   needs, asks for it at every start and every return to the app, and opens its permission
   settings when the Quest no longer prompts. A player the Visualizer installs or reinstalls gets
@@ -3124,8 +3134,9 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
     reliable traffic keeps a few milliseconds of latency where it reached hundreds.
   - Every session, hub and relay stores the statistics of its zenoh links once a second (RTT,
     congestion window, loss, throughput per priority), stamped and aged on the session clock, so a
-    headset whose own clock runs off still sees fresh links. `IMessaging::LinkHistory` returns at
-    most the last 24 h.
+    headset whose own clock runs off still sees fresh links. `IMessaging::LinkHistory` returns the
+    last hour by the minute; `LinkHistoryWindows` and `ReceiveLinkHistory` return each link's
+    history, the last hour by the minute and the last day by the hour.
   - Several hubs of one session converge: a network split leaves each side editing shared objects,
     and after it heals every field shows its last edit, also when the network splits and heals
     several times within seconds. A hub deletes a removed shared object from its storage 24 h after
@@ -3567,6 +3578,34 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 
 ### Fixed
 
+- **Mixer:** a mixer that shut down cleanly, for example because its headset left, no longer
+  crashes during process exit.
+- **Runtime:** a QAROS program that crashes while QAROS stops it (a mixer whose headset left, for
+  example) gets the time to write its whole crash dump and is reported as crashed. QAROS killed it
+  after its stop timeout, so its dump stayed empty (0 bytes) and the crash went unreported.
+- **Runtime:** an OpenXR app QAROS starts for a headset waits until its QAROS OpenXR runtime is
+  ready, at most 15 s. It started together with the runtime, could fail to create its OpenXR
+  instance, and its exit then took the runtime down.
+- **Runtime:** an OpenXR app QAROS started for a HoloLens stops when the HoloLens disconnects.
+  When the HoloLens' pipeline was already gone, stopping it failed ("its target pipeline is
+  gone") and the app kept running.
+- **Runtime:** a long-running session's storage on the hub no longer grows by the minute: each
+  network link keeps one stored history (the last hour by the minute, the last day by the hour)
+  instead of a record per minute, and records of deleted objects are dropped after 7 days. On a
+  session that had run for days, stored reads slowed until a headset or app joining could time
+  out before it loaded its app volumes and panels.
+- **Visualizer:** a link selected in the Stream Graph's **Links** section keeps its charts current
+  while it stays selected, and **24 h** charts the day by the hour.
+- **Device apps:** (Demo) a Meta Quest, METALENSE or Android XR headset streams in the demo. Its
+  relay on the PC refused to start ("Configuration validation failed"), so the headset never got
+  a stream.
+- **Visualizer:** removing a receiver while a frame is still being copied into it no longer
+  crashes the Visualizer in the graphics driver (`nvoglv64.dll`).
+- **Mixer:** a mixer that drops a source's stream while a frame is still being copied into it no
+  longer crashes in the graphics driver (`nvoglv64.dll`).
+- **Mixer:** after a mixer restart, each app volume gets its own source's stream back. With two
+  app volumes, one volume's receiver could take over the other volume's reconnecting source, and
+  both stayed empty. Update every PC of the session: with an older build the fix does not apply.
 - **Mixer:** on Windows with an NVIDIA GPU, the mixer no longer loses its GPU device and restarts
   about two seconds after a second source starts streaming into it (crash report reason
   `VulkanDeviceLost`, NVIDIA event 153 in the System log); every stream on the mixer dropped and
@@ -4065,8 +4104,9 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
   `alert` is acknowledged, `confirm` and `prompt` are cancelled and `beforeunload` no longer blocks
   a reload; each dialog is reported as a page event. A page's file chooser is cancelled and no
   right-click menu is shown.
-- **Runtime:** OpenXR applications started through the QAROS OpenXR runtime now stream every frame
-  they render (about 60 frames/s) instead of every other one (30 frames/s). Nothing to do.
+- **Runtime:** OpenXR applications started through the QAROS OpenXR runtime stream at their own
+  frame rate (about 60 frames/s into the mixer) instead of waiting for a render request per frame
+  (20 to 30 frames/s); a frame the stream is not ready for is skipped. Nothing to do.
 - **Runtime:** the tray's **Start QAROS at login** check mark shows whether QAROS really starts at
   sign-in.
 - **Visualizer:** stopping a device's app (**Stop** in Devices, or the C API kill) now also stops
@@ -4253,9 +4293,13 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 - **Mixer:** no longer crashes when an app that shows a website panel (the RViz plugin, for
   one) restarts and creates its panels again. The mixer restarted and the headset lost its view
   for a moment.
+- **SDK:** a session no longer hangs for good when a stored read (app volumes, GUI panels, rooms,
+  peers) ends before its last reply arrives; every later call on the session waited forever.
+  Nothing to change in the application.
 - **SDK:** an application that exits on Windows with a session still open (it never destroyed its
   session or, as ParaView, never released its ANARI device) no longer crashes with an access
-  violation during process exit. Destroying the session before exit is still the supported path.
+  violation during process exit, also when it ends through `std::exit`. Destroying the session
+  before exit is still the supported path.
 - **SDK:** after a hub start with several apps and devices connecting at once, a client loads the
   app volumes, GUI panels, rooms and peers stored on the hub. A read the hub's storage did not
   answer within the query timeout counted as "nothing stored", so a client could stay without them
@@ -4291,7 +4335,7 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
   two timeout tokens sharing one could deadlock the threads creating them.
 - **C API:** progress callbacks of target-app invite and kill (and other calls that report progress) now get the messages reported before the result; on a slow host they could be dropped.
 - **SDK:** a receiver paused while a frame was outstanding no longer leaves a restarted sender without a destination: after a reconnect the frame is handed to the new connection before the pause is re-applied.
-- **C API:** `qar_session_kill_target_app` and `qar_session_kill_target_app_async` return the new `QAR_STATUS_HUB_TARGET_APP_NOT_HOSTED` (3103) when this machine's hub has no way to stop the target app: another hub's, one launched outside QAROS that is neither a headset player nor a Visualizer receiver, or one already stopped. Nothing is stopped, and the message names the peer. Before, such a kill ended in `QAR_STATUS_UNCLASSIFIED` with an empty message (the hub's silent reply made the retry hit its replay check). A hub on another machine still never answers, so that call times out as before. The C# `StatusCode` enum gains `HubTargetAppNotHosted = 3103`.
+- **C API:** `qar_session_kill_target_app` and `qar_session_kill_target_app_async` return the new `QAR_STATUS_HUB_TARGET_APP_NOT_HOSTED` (3103) when this machine's hub has no way to stop the target app: another hub's, one launched outside QAROS that is neither a headset player nor a Visualizer receiver, or one already stopped. Nothing is stopped, and the message names the peer. Before, such a kill ended in `QAR_STATUS_UNCLASSIFIED` with an empty message (the hub's silent reply made the retry hit its replay check). A hub on another machine still never answers, so that call times out as before. The C# `StatusCode` enum gains `HubTargetAppNotHosted = 3103`, and the Rust `qaros-sys` constant follows.
 - **SDK:** joining sessions retry missing peer and partially received shared-object state after
   lost startup reads, so source apps can find connected targets without an application restart.
 - **SDK:** a render sender finds a request's own pose when the device sends its tracking poses
