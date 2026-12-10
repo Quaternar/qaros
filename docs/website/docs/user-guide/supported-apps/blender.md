@@ -37,7 +37,7 @@ The rest of this page does the same step by step with a turbine, and then covers
 | | Needed |
 |---|---|
 | **QAROS ANARI Streaming** add-on | 0.6.4, the latest (step 3 installs it) |
-| QAROS | installed and running on this PC, with the **ANARI device** component (default from 0.10.0). 0.9.0 or newer for the add-on; the Visualizer installs it from 0.10.0. Metal reflecting its surroundings ([Step 9](#step-9-shading-and-renderer)) needs QAROS 0.10.0 or newer |
+| QAROS | installed and running on this PC, with the **ANARI device** component (default from 0.10.0). 0.10.0 or newer; the Visualizer installs the add-on. Metal reflecting its surroundings ([Step 9](#step-9-shading-and-renderer)) needs QAROS 0.10.0 or newer |
 | Blender | **4.5 LTS to 5.2**, on the same PC (Windows). Older versions and Blender 5.3 are not supported yet |
 | GPU | OpenGL 4.3 for the VisGL renderer (any recent NVIDIA, AMD or Intel GPU). OSPRay and Helide run on the CPU; VisRTX needs an NVIDIA RTX GPU and is optional |
 | Viewer | a Display Receiver in the Visualizer, or a headset paired with this QAROS ([Before You Start](./start-qaros-and-add-a-receiver.md)) |

@@ -2045,8 +2045,9 @@ typedef struct QarRuntimeInfo
 } QarRuntimeInfo;
 
 /**
- * @brief Mint a co-process invite: a one-time invite for a process this app
- * starts on the same PC (a companion in another language, a helper process).
+ * @brief Mint a co-process invite: an invite for a process this app starts on
+ * the same PC (a companion in another language, a helper process), good for
+ * every start of that process while this session lives.
  *
  * The hub binds the invite to the peer id it remembers for this session's
  * approval and app_tag (see QarOnboardLocalAppTagExt), so the co-process joins
@@ -3517,7 +3518,8 @@ static inline QarResult qar_runtime_onboard_async(
 
 /**
  * @brief Ask the hub this session onboarded through for a co-process invite:
- * a one-time invite for a process this app starts on the same PC.
+ * an invite for a process this app starts on the same PC, good for every start
+ * of that process while this session lives.
  *
  * See QarRequestInviteInit for who may ask, what the hub binds the invite to
  * and how long it lasts. The hub peer is resolved internally from the

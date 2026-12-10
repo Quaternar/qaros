@@ -33,8 +33,8 @@
 //! use qaros::{BlockingOptions, Library, LibraryConfig, OnboardMethod, PeerPresentation, RuntimeConfig};
 //!
 //! # fn main() -> qaros::Result<()> {
-//! // SAFETY: the runtime found (the installed QAROS, or that of the instance QAR_INSTANCE
-//! // names) matches these bindings.
+//! // SAFETY: the runtime the lookup finds (normally the installed QAROS) matches these
+//! // bindings.
 //! let library = unsafe { Library::load_default(&LibraryConfig::default())? };
 //! let runtime = library.create_runtime(&RuntimeConfig::default())?;
 //! // An app on the hub's PC joins as a local app: the first start waits for Allow in QAROS.

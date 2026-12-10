@@ -8,7 +8,7 @@ items here instead of leaving `:::note TODO` admonitions in the pages.
 
 Status legend: TODO · BLOCKED(reason) · NEEDS-INPUT(who).
 
-Last swept: 2026-10-06 (synced with internal docs; done items removed).
+Last swept: 2026-10-06 (done items removed).
 
 ---
 
@@ -30,7 +30,7 @@ Last swept: 2026-10-06 (synced with internal docs; done items removed).
   `operator-guide/running-the-hub` document this workaround. When a local
   "show my code" screen exists, update both and add the click path.
 
-- **Per-machine installer** (Quaternar #223) — documented as `QAROS-Setup-<version>.exe`.
+- **Per-machine installer** — documented as `QAROS-Setup-<version>.exe`.
   Verify against the first release-signed RC: setup file name and download location, tray
   autostart default, the uninstaller's user-data prompt, the demo setup's name, and whether the
   NuGet and Unity ZIP still bundle the runtime. Add Visualizer screenshots of the approval prompt
@@ -122,7 +122,7 @@ guarantees in the meantime):
   also merges Hub A's root (page only describes A merging B's); (c) how a push-invited
   remote device (HoloLens/Android) receives its provisioned key - page only covers
   Hub-launched processes; (d) resolved: the gateway clamps `certLifetimeHours` to the profile maximum (24 h) and the
-  in-process CA bounds it again; step-ca is gone (#253).
+  in-process CA bounds it again; step-ca is gone.
 - T10 blacklist drift: resolved (hub publishes its revocation list; peers that read
   it refuse the device, others accept it until expiry); `managing-devices` and
   `security-deep-dive` rewritten to match.
@@ -142,7 +142,7 @@ guarantees in the meantime):
   change + the `default_inits.h` C-compat fix. Stage selectively — the Quaternar
   working tree has unrelated changes.
 
-## To verify (added 2026-10-06 sync with internal docs)
+## To verify (added 2026-10-06)
 
 - **Launcher config `sourceApps[].type: "ApiApp"`** — NEEDS-INPUT(team). QAROS API apps are added
   from the visualizer; whether the file-based `sourceApps[]` accepts them, and with which keys, is

@@ -612,9 +612,9 @@ generated function list, C# cells against the C# sources.
       `docs/d3d11-api.md`, tutorials and guide tabs that show a changed call.
 - [ ] Changelog: a reader-facing change to the developer guide (the Rust tutorials or tabs)
       gets a `- **Docs:**` entry under `## [Unreleased]` in the repository's root
-      `CHANGELOG.md`; a change to the binding's public API goes to the Quaternar
-      superproject's changelogs, from which that file is generated (the pull request
-      template's "Changelog").
+      `changelog/unreleased.md`; a change to the binding's public API is described in the pull
+      request for the maintainers' changelog, from which `changelog/` is generated (the pull
+      request template's "Changelog").
 
 ### Wrapping a raw-only function
 

@@ -6,11 +6,7 @@ description: Where the C API offers no call or leaves a question open — retiri
 
 # Limits and Behaviors to Design Around
 
-This page collects points where the C API offers no call or leaves a question open, so that you design around them from the start. Each item rests on the header `qar_streaming.h` that this guide documents and, where it says so, on the documentation comments of the C# binding, and it says what these state and what they do not. [How long a query takes](#how-long-a-query-takes) reports measurements of the installed runtime, and the last section reports observations that were made with earlier SDK drops.
-
-:::info Which runtime
-The sections on the header and the C# binding describe the C API that this guide documents. The measurements in [How long a query takes](#how-long-a-query-takes) and the second observation of the last section were made by the authors of the [Ogre, Qt and RViz2 libraries](/docs/developer-guide/ogre-qt-rviz) with the installed QAROS runtime **0.9.0-dev.3008+65dc9aeb**, a development build of the setup that precedes the 0.9.0 release, on 2026-10-24 and 2026-10-25; another build can behave differently. The rest of the last section reports what they observed in live sessions with earlier SDK drops, which they have not repeated on every drop. The document `docs/SDK_COMPATIBILITY.md` of each of those repositories lists what differs between the generations.
-:::
+This page collects points where the C API offers no call or leaves a question open, so that you design around them from the start. The first sections rest on the header `qar_streaming.h` that this guide documents and, where they say so, on the documentation comments of the C# binding; each says what these state and what they do not. The sections from [After a Hub restart](#after-a-hub-restart) on describe behavior of QAROS that the header does not document, met in practice by the [Ogre, Qt and RViz2 libraries](/docs/developer-guide/ogre-qt-rviz), and how to work with it.
 
 ## Ending a video stream
 
@@ -22,7 +18,7 @@ A **video sender** (`qar_video_sender_create`) owns a logical video stream with 
 Plan for this:
 
 - Treat the panel and the sender as two lifetimes. Do not assume that closing a panel ends the stream behind it; the header describes only the panel. Destroy the sender when you no longer need the stream.
-- Do not build on a receiver learning that its stream has ended: destroying the sender returns nothing that you can check, and the header describes no notification (see the last section of this page).
+- Do not build on a receiver learning that its stream has ended: destroying the sender returns nothing that you can check, and the header describes no notification. A receiver of a stream whose sender is gone can keep retrying it until its own peer goes away.
 - To stop showing a video, close its panel. To show a different video in an existing stream panel, give it the other stream with `qar_gui_panels_set_stream`.
 
 ## Changing the size of a video
@@ -54,29 +50,19 @@ A GUI panel shows a page at a URI, a page your session serves or a video stream,
 
 ## How long a query takes
 
-The header documents no duration for a call, and with the installed runtime a query of the session is slow. The RViz2 plugin times the calls it makes and logs the slow ones. These are values from its logs of 2026-10-24 and 2026-10-25, with the runtime 0.9.0-dev.3008+65dc9aeb:
-
-| Call | Measured |
-|---|---|
-| `qar_query_app_volumes_count` | 2,365 ms |
-| `qar_query_app_volumes` | 1,999 ms |
-| `qar_query_gui_panels` | 2,000 ms |
-| `qar_gui_panels_set_stream` | 2,000 ms |
-| `qar_app_volumes_get_or_create` | about 0.4 s |
-
-Each query is one round trip that lasts about two seconds, a count and the fetch that follows it each cost one, and the logs show the queries two seconds apart for a whole session. A plugin that read the placement of its app volume with a count and a fetch from two callers in every render tick made four queries per tick, and RViz2 stood still for 8 seconds at a time. Creating a panel that was found again from an earlier session (see below) took about four seconds in all. The header does not say why a query takes two seconds or whether the wait can be shortened, and the authors have not found out; in their logs it is a flat cost and not a function of the number of objects.
+The header documents no duration for a call. A query of the session (`qar_query_app_volumes`, `qar_query_gui_panels` and their counts) and a call that creates or changes a panel or an app volume (`qar_gui_panels_get_or_create`, `qar_gui_panels_set_stream`, `qar_app_volumes_get_or_create`) is a round trip to the Hub. It returns when the Hub has answered, and it waits for as long as the Hub does not answer: while the Hub restarts or cannot be reached, one call can take seconds. A count and the fetch that follows it are two round trips.
 
 Plan for this:
 
 - Do not make a query, a panel call or an app-volume call on a thread that draws a frame or handles input. Queue it for a thread of your own that may wait, and give the other threads the result as a value they read.
 - Subscribe instead of polling. `qar_app_volumes_subscribe_updates` reports a change, and `qar_app_volume_get_latest_pose`, `qar_app_volume_get_latest_size`, `qar_app_volume_get_latest_app_pose` and `qar_app_volume_get_latest_app_scale` read the newest known value of a volume. The `qar_qar_adapter` library keeps the placement of its volume this way.
-- Count the calls of one operation. A panel that is created or found again costs several of them, each of which can wait.
+- Count the calls of one operation. A panel that is created or found again (see below) costs several of them, each of which can wait.
 
 ## A panel or volume that already exists
 
 `qar_gui_panels_get_or_create` and `qar_app_volumes_get_or_create` derive the identity of the object from a required, stable ASCII common name, so the same name finds the same object in the next session. When the object already exists and is not closed, the call ignores the init (the pose, the size and the content that you pass) and this session takes the object over: set the stream, the size, the pose and the state yourself afterwards. The one exception is a served panel: a `QarGuiPanelServedContentExt` naming a bundle this session published is applied, so the panel shows that page. Call it again for every common name on a new session id. The header does not say whether a panel that was closed can be reopened under its name; for `qar_gui_panels_set_stream` it says that the current layout of the sender sets the resolution of the panel's receiver.
 
-In the live checks of the authors with the installed runtime, a hidden panel that came back from `get_or_create` accepted a new stream, a new size and the state VISIBLE. But the Hub reported the old stored state (HIDDEN) about 40 milliseconds after the authors had shown a found panel, so a program that shows a panel has to check the state it gets back and ask again. The libraries that make panels keep the state they asked for for a short time after they asked and check again when it ends; the `qaros` backend of the Qt package holds it for one second. Read back what an existing object holds before you rely on it.
+A hidden panel that comes back from `get_or_create` accepts a new stream, a new size and the state `QAR_GUI_PANEL_STATE_VISIBLE`. Right after you show such a panel, the Hub can still report its old stored state (`QAR_GUI_PANEL_STATE_HIDDEN`) once, so check the state you get back and ask again. The libraries that make panels keep the state they asked for during a short time after they asked and check again when it ends; the `qaros` backend of the Qt package holds it for one second. Read back what an existing object holds before you rely on it.
 
 ## Gesture rules of an app volume
 
@@ -107,18 +93,49 @@ The Qt package [`qar_qt_streaming`](/docs/developer-guide/qt-ar-panels) builds i
 
 - **It includes the C header by name.** Its headers include `<qar_streaming.h>`, so a build must have a folder with that header on the include path of every file that includes the wrapper. The macro `QAR_STREAMING_CPP_C_HEADER` names another header to include instead. The wrapper works with a static link and with `QAR_ENABLE_DYNAMIC_LOADING` alike, because it only calls the `qar_*` functions of the header.
 - **It needs C++17 or newer.** A build with an older standard stops with an `#error`.
-- **MSVC needs no conforming mode.** The wrapper uses no alternative tokens (`not`, `and`, `or`), so MSVC compiles it in C++17 and C++20 with or without `/permissive-`. Earlier copies used `not` throughout `detail/` and needed `/permissive-` in C++17; that is why the backend target `qar_qt_streaming::qaros` of the Qt package passes `/permissive-` to every program that links it.
+- **MSVC needs no conforming mode.** The wrapper uses no alternative tokens (`not`, `and`, `or`), so MSVC compiles it in C++17 and C++20 with or without `/permissive-`.
 - **It needs no C language.** The target `qar-streaming-c-headers` sets no C standard, so a C++-only project (`LANGUAGES CXX`) links the wrapper. It adds `QAR_ENABLE_DYNAMIC_LOADING` to every target that links it. Adding `qar-streaming-c` with `add_subdirectory` builds no examples unless `QAROS_BUILD_EXAMPLES` is on.
-- **It pairs with the C header of the installed runtime.** The authors build the wrapper with the C header of the installed QAROS 0.9.0-dev.3008+65dc9aeb.
-- **It joins as a local app.** `OnboardBuilder::WithLocalApp()` chains `QarOnboardLocalAppExt`, and `WithAppTag` the app tag; `WithInvite` joins a companion. The wrapper has no rejoin or forget: they wrapped `qar_runtime_rejoin` and `qar_runtime_forget`, which the C API marks deprecated. Earlier copies had no local-app builder, so the example of the Qt package calls `qar_runtime_onboard` with `QarOnboardLocalAppExt` itself.
-- **Its licence is not stated in the source.** The folder that the authors copied carries no licence text and no notice file. The copy is revision `1914bc2` of the branch `feature/cpp-api` of the repository [Quaternar/qaros](https://github.com/Quaternar/qaros), folder `qar-streaming-cpp`. That revision does not compile against the current C header, which no longer has the calls that mint pairing codes or read a code from an invite; the folder `qar-streaming-cpp` of this repository drops them and builds with the current header.
+- **It pairs with the C header of the same release.** Build the wrapper with the C header of the same QAROS release; the Ogre, Qt and RViz2 libraries take both from their git submodule `external/qaros`. The headers carry no version macro. The 0.10 header lists functions that the dynamic loader requires, and a runtime without one of them fails the load of the module, so a program built on it needs QAROS 0.10.0 or newer ([Compatibility](/docs/developer-guide/compatibility)).
+- **It joins as a local app.** `OnboardBuilder::WithLocalApp()` chains `QarOnboardLocalAppExt`, and `WithAppTag` the app tag; `WithInvite` joins a companion. The wrapper has no rejoin or forget, because the C API marks `qar_runtime_rejoin` and `qar_runtime_forget` deprecated. The example of the Qt package joins with it.
+- **The C++ headers come from the submodule.** The Qt package builds on the folder `qar-streaming-cpp` of its submodule `external/qaros` and carries no copy of it.
 
-## Observed in live sessions
+## After a Hub restart
 
-The first observation comes from a live session with an earlier SDK drop and has not been repeated on every drop; the header describes neither it nor the behavior, and this page does not claim that it holds today. The second compares such a drop with the installed runtime.
+After a restart of the Hub, a render sender that was made for the old Hub may not be asked for frames again. The runtime can restore the 3D transfer without sending a render request for it (the log status `RenderingProducerMissingRenderRequest`), and a receiver can keep asking for the stream id of the old sender for minutes before it switches to a new one. The header describes no call that steers which stream id a receiver asks for.
 
-- **Receivers keep retrying a stream whose sender was destroyed.** A receiver that was attached to such a stream was not told that the stream was gone. It entered a reconnecting state and retried about every ten seconds, each retry failed with the status 507, and this went on until the peer of the receiver went away.
-- **The viewport of a URL panel.** With an earlier SDK drop, the page of a URL panel saw a viewport of 500 by 500 CSS pixels at a device pixel ratio of 2.0, whatever the size of the panel. With the installed runtime 0.9.0-dev.3008+65dc9aeb (observed on 2026-10-24) the viewport that a page reports follows the size of its panel. A program that sizes a panel from the reported viewport then feeds its own size back into itself: the control panel of the RViz2 plugin shrank to a narrow strip that way. The libraries size a URL panel from a fixed design viewport of 500 by 500 CSS pixels, allow three resizes of one panel in 10 seconds and refuse a width below a floor. The header documents the page zoom (`content_scale`) but no way to configure a viewport: `QarGuiPanelUrlExt` carries only the URL. Whether the follow-the-panel behavior is intended is not documented.
+Plan for this:
+
+- Do not count on a sender that was made for the old Hub being asked for frames again. Release the 3D sender when the Hub process ends and make a new one when the new Hub runs; a restart of the Visualizer alone needs neither. The RViz2 plugin does this ([Ogre, Qt and RViz2 on QAROS](/docs/developer-guide/ogre-qt-rviz#the-3d-sender-across-a-restart-of-the-hub)).
+- Keep a last resort for what the Hub process does not show: close and make again a sender whose frame requests keep failing and that has begun no frame for a long time (45 seconds in the plugin).
+
+## A GPU fault while the sender of a visible panel changes
+
+On an NVIDIA adapter, detaching the video sender of a **visible** GUI panel and attaching one of a new size (the `swap` mode of [Resizing](/docs/developer-guide/qt-ar-panels#resizing)) can provoke a fault of the GPU driver and a lost device. A thread that waits for the GPU meanwhile, such as a `glFinish` on the Qt thread, stalls for the length of the fault, about 20 seconds. Moving the wait to a worker that waits for a fence does not remove all of it: a fault that begins inside the host's own buffer swap still holds the host for seconds. GL contexts of one process do not overtake each other on this driver, so only running the QAROS calls in another process would avoid that.
+
+Plan for this: do not swap the sender of a visible panel; make a second panel for the new size, hide the old one and show it again on a return to that size, and never wait for the GPU on a thread that other GL contexts depend on.
+
+## The Visualizer closes an orphaned stream panel
+
+The Visualizer closes a stream GUI panel by itself 300 seconds after the sender behind the panel is gone, unless a publisher attaches to the panel again within that time; its log then says `incoming video destination ... will be closed`. A panel that a session leaves hidden in the Hub loses its video sender when the session ends, and so becomes such an orphan. A Visualizer that starts also closes leftover panels without a publisher, after its receiver has retried them (status 507 `BackendExhaustedRetriesToCreateStream`). This close can crash the Visualizer, and so can `qar_gui_panels_navigate_to_uri` on a visible web panel whose page is stale; QAROS then starts the Visualizer again after several seconds. The header documents neither the 300 seconds nor a way to avoid the close.
+
+Plan for this: attach every panel you leave behind again within 300 seconds, or accept that the Visualizer closes it; hide a web panel before you navigate it; and expect a Visualizer that disappears and comes back after several seconds when it does.
+
+## A quick series of pose updates
+
+When you move a panel with several `qar_gui_panels_update_pose` calls in quick succession, for example five calls 50 ms apart, the position that the runtime holds afterwards can be that of one of the **early** calls, not the target, and the later calls of the series do not move it. A single update lands at its target. After any placement, the position that the runtime holds can drift by a few centimetres, because the compositor of the Visualizer publishes pose updates of its own for the panel. Read the held position with `qar_gui_panel_get_pose` through the panel-update subscription. The header does not say whether updates of a panel are queued, coalesced or overwritten.
+
+Plan for this: send a move of a panel as one update, and take the position that the runtime reports, not the position that you sent, when a later move must start from where the panel really is. Do not take a pose that you read back as the home of a panel without allowing a few centimetres of drift.
+
+## A minimized panel is reported
+
+When a person minimizes a panel in the Visualizer, the app that owns the panel gets the new state through the panel-update subscription (`qar_gui_panels_subscribe_panel_updates`, then `qar_gui_panel_get_state`): `QAR_GUI_PANEL_STATE_MINIMIZED`, and `QAR_GUI_PANEL_STATE_VISIBLE` again when the panel is restored, with no polling and no call that waits. The header names `QAR_GUI_PANEL_STATE_MINIMIZED` but does not say that a minimize is published. Two cautions:
+
+- The first report for a panel that was just shown can be a stale `QAR_GUI_PANEL_STATE_HIDDEN` that `QAR_GUI_PANEL_STATE_VISIBLE` replaces a few milliseconds later. Count a hidden state only once it has held for a while; the RViz2 plugin waits 3 seconds.
+- A person cannot close a panel from AR, so a `QAR_GUI_PANEL_STATE_CLOSED` report is rare.
+
+## The viewport of a URL panel
+
+The viewport that the page of a URL panel reports follows the size of its panel. A program that sizes a panel from the reported viewport therefore feeds its own size back into itself, and the panel shrinks or grows step by step. Size a URL panel from a fixed design viewport instead: the Ogre, Qt and RViz2 libraries use 500 by 500 CSS pixels, allow three resizes of one panel in 10 seconds and refuse a width below a floor. The header documents the page zoom (`content_scale`) but no way to configure a viewport: `QarGuiPanelUrlExt` carries only the URL.
 
 ## Related pages
 
@@ -127,4 +144,4 @@ The first observation comes from a live session with an earlier SDK drop and has
 - [App Volumes and Gestures](/docs/developer-guide/app-volumes#gestures) — configuring and consuming gestures.
 - [Troubleshooting](/docs/developer-guide/troubleshooting) — status codes and frequent integration mistakes.
 - [Video in GUI Panels, and Qt Widgets as AR Panels](/docs/developer-guide/qt-ar-panels) — showing a video in a panel, and the Qt package built on it.
-- [Ogre, Qt and RViz2 on QAROS](/docs/developer-guide/ogre-qt-rviz) — the libraries whose measurements this page reports.
+- [Ogre, Qt and RViz2 on QAROS](/docs/developer-guide/ogre-qt-rviz) — the libraries that work around the behavior this page describes.

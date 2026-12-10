@@ -1358,7 +1358,7 @@ fn runtime_info_reports_the_loaded_library() {
     assert_eq!(
         library.runtime_info().expect("runtime info"),
         qaros::RuntimeInfo {
-            version: "0.9.0-stub".to_string(),
+            version: "0.10.0-stub".to_string(),
             flavor: "stub".to_string(),
             c_api: "v0".to_string(),
         }

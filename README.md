@@ -33,7 +33,7 @@ Run without arguments, the examples load the installed QAROS with the default lo
 
 ## Repository structure
 
-- `ci/` - The checks and builds of the GitHub workflows: `python ci/run.py rust|csharp|c|capi|vulkan-cube|docs` (Python 3, standard library only, Windows and Linux) and `ci/ci.env`, its defaults. The workflows only set up the tools and call it; run it locally the same way, from any folder.
+- `ci/` - The checks and builds of the GitHub workflows: `python ci/run.py rust|csharp|c|capi|vulkan-cube|cpp|docs|package|publish` (Python 3, standard library only, Windows and Linux) and `ci/ci.env`, its defaults. The workflows only set up the tools and call it; run it locally the same way, from any folder.
 - `cmake/` - CMake helper files, including the vcpkg toolchain integration.
 - `docs/website/` - Documentation site source, authored with Docusaurus.
 - `package/` - Drop-in location for an SDK build the C# tests run against (`package/bin`, see C# binding).
@@ -68,14 +68,13 @@ package. The tests copy the native binaries from `QarStreamingNativeBinDir`, the
 - `-p:QarStreamingNativeBinDir=<folder>`;
 - the `QAROS_NATIVE_BIN` environment variable: the folder holding `qar-streaming-c.dll`,
   `qar-streaming-c-ext.dll` and every DLL they load (the same variable the Rust tests read);
-- inside the Quaternar repository, its `qaros-native.props`, which reads that repository's root
-  `ci.env` and so points at its own build (build the CMake targets `qar-streaming-c-ext_gtests` and
-  `qar-hub-test-ext_gtests` first);
+- a `qaros-native.props` above this checkout, when there is one (a QAROS SDK source build
+  provides one that points at its own build);
 - `package/bin`: put a Debug or RelWithDebInfo SDK build there, including `qar-streaming-c-ext.dll`.
 
 `QAROS_HUB_TEST_EXT_BIN` names the folder of `qar-hub-test-ext.dll` (a secured hub that rotates its
-session, built only inside the Quaternar repository, whose `qaros-native.props` sets it too) for the
-hub follow tests; without either they are skipped.
+session, built only with the QAROS SDK sources and never shipped) for the hub follow tests; without
+it they are skipped.
 
 CI runs `python ci/run.py csharp` (in `capi`, with the C API suite and the Rust integration tests).
 Run it the same way: it uses `QAROS_NATIVE_BIN` when set, else downloads the C API runtime of the

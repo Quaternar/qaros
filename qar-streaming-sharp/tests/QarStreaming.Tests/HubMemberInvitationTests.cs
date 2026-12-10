@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Quaternar.Qaros.Tests
 {
-    // The member-hub invitation part of qar-hub-test-ext (qar-common-lib/test/hub_test_ext): hubs
+    // The member-hub invitation part of qar-hub-test-ext: hubs
     // that serve local enrollment on an unregistered instance's pipe and restart as the launcher
     // does.
     internal static class HubInvitationExtNativeMethods
@@ -140,7 +140,7 @@ namespace Quaternar.Qaros.Tests
     }
 
     /// <summary>
-    /// Member-hub invitations through the C# binding against real hubs (GitHub #262): an app on
+    /// Member-hub invitations through the C# binding against real hubs: an app on
     /// the primary's PC creates an invitation, the hub on the joining PC joins by it through its
     /// restart, and the app then onboards there without a prompt. Both PCs are this process.
     /// </summary>

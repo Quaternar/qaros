@@ -1,7 +1,7 @@
 // Downloads, hash-verifies, and extracts the pinned Doxygen release into
 // doxygen/.tools/<version>/, so the docs build is self-contained and does
-// not depend on any Doxygen found on PATH or in the Quaternar monorepo's
-// build/tools/. Idempotent via a stamp file, mirroring the
+// not depend on any Doxygen found on PATH or in a surrounding build's
+// tools folder. Idempotent via a stamp file, mirroring the
 // download_and_verify/extract_and_stamp pattern in
 // qar-streaming/cmake/HostToolsWindows.cmake.
 const fs = require("fs");
