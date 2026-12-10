@@ -268,6 +268,11 @@ const config: Config = {
 					]
 				},
 				{
+					to: "/release-notes",
+					label: "Release notes",
+					position: "right",
+				},
+				{
 					type: "doc",
 					docId: "glossary",
 					label: "Glossary",
@@ -295,6 +300,10 @@ const config: Config = {
 						{
 							label: "Knowledge Base",
 							to: "/docs/intro",
+						},
+						{
+							label: "Release notes",
+							to: "/release-notes",
 						},
 					],
 				},
