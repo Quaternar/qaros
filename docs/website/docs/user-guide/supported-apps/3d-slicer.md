@@ -14,7 +14,7 @@ Your CT or MR volume rendering in the room, live, in stereo with depth. Each vis
 |---|---|
 | **QAROS Live Renderer** module | Live plugin r8.8 |
 | 3D Slicer | 5.12.4 (built and checked with it) |
-| QAROS | Must match the package exactly. The prebuilt package needs QAROS 0.9.0-dev.3184. For QAROS 0.10.0, build from source. |
+| QAROS | The prebuilt package targets an older QAROS and works only with that exact version. For QAROS 0.10, build the module from source (see the repository's README). |
 | OS | Windows x64 |
 
 ```mermaid
@@ -40,7 +40,7 @@ The Visualizer does not list or install 3D Slicer yet: install the module by han
 5. Open **QAROS > QAROS Live Renderer**; it shows **Live plugin r8.8**.
 
 - A pull alone updates nothing: run `UPDATE-LIVE-PLUGIN.cmd` again and restart Slicer.
-- Building for another QAROS version: see the repository's README.
+- Building for QAROS 0.10 or another QAROS version: see the repository's README.
 
 ## Connect to QAROS
 
@@ -96,7 +96,7 @@ sequenceDiagram
 | Problem | Fix |
 |---|---|
 | Module not in the **QAROS** menu | Add the whole plugin folder under **Additional module paths**, restart Slicer. |
-| SDK or DLL mismatch error | Use a complete QAROS of the version the package needs and the DLL from the same package. Don't mix files. |
+| SDK or DLL mismatch error | The prebuilt package does not match your QAROS. Build the module from source for your QAROS (see the repository's README), and don't mix files of different builds. |
 | **Start live streaming** stays disabled | Connect to QAROS and check at least one connected receiver. |
 | Started, but no image | A receiver is connected and checked under **Stream to**; Slicer is allowed in QAROS. |
 | Logs for support | The module's **Log folder** row; `COLLECT-LOGS.cmd` zips logs and crash reports. |

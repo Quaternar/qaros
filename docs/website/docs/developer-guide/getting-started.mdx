@@ -173,7 +173,7 @@ cmake --build --preset x64-windows-debug
 The C# binding wraps the C API in the `Quaternar.Qaros` namespace with `SafeHandle`s, `IDisposable` and a `Result<T>` return type: no manual pointers, no exceptions for expected native failures.
 
 - **NuGet package**: multi-targets `netstandard2.0`, `netstandard2.1` and `net8.0`, so it works in Unity and modern .NET alike.
-- **Native library**: the package is the binding only. `Library.Init` loads `qar-streaming-c` from the QAROS installed on the PC (`InstalledRuntime`, the same lookup as `qar_library_load(NULL)` in C), release or demo, and fails with a "QAROS is not installed" result when there is none. Ship no copy of the runtime with your app.
+- **Native library**: the package is the binding only. `Library.Init` finds `qar-streaming-c` with the same lookup as `qar_library_load(NULL)` in C: a runtime already loaded in the process, a copy beside your app, the runtime of the instance that `QAR_INSTANCE` names, the installed QAROS (release or demo), then `PATH`. It fails with a "QAROS is not installed" result when it finds none. Ship no copy of the runtime beside your app.
 
 ```xml
 <!-- your .csproj -->
