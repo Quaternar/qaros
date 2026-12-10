@@ -9,12 +9,12 @@ description: Which cryptography QAROS uses for each purpose, its FIPS 140-3 and 
 This page is for security officers and auditors. It lists every cryptographic algorithm QAROS uses, what each one protects, which library or hardware does the work, and how that maps to FIPS 140-3 and the NSA's Commercial National Security Algorithm Suite (CNSA 1.0 and 2.0). The protocols themselves are in the [Security Deep Dive](./security-deep-dive.md).
 
 :::info Version
-This page describes **QAROS 0.10.0**. Every change to an algorithm, library or claim below updates this page in the same release.
+This page describes **QAROS 0.11.0**. Every change to an algorithm, library or claim below updates this page in the same release.
 :::
 
 ## Summary
 
-| Topic | Status in 0.10.0 |
+| Topic | Status in 0.11.0 |
 |---|---|
 | Crypto library | **AWS-LC** is the only crypto library in QAROS's own code: C++ (the `qar::sec` layer every component goes through) and the Rust parts (Zenoh QUIC, the Hub storage database). On Windows and Linux both share one AWS-LC library per process. Mbed TLS is gone. Keys that hardware holds stay in Windows CNG / the TPM, Linux TPM 2.0 and the Android Keystore. |
 | FIPS 140-3 | **Not claimed.** No build uses the AWS-LC FIPS 140-3 validated module: QAROS shares one AWS-LC library between its C++ code and its Rust parts, and the validated AWS-LC line is too old for the Rust parts (see [FIPS 140-3](#fips-140-3)). The algorithms are the same as with the module. |
@@ -52,7 +52,7 @@ FIPS column: **AWS-LC** = an approved algorithm, run by AWS-LC outside a validat
 | Embedded browser (web apps) | Chromium's BoringSSL; X25519MLKEM768 by default for web pages | Chromium | Follows Chromium | Follows Chromium |
 | Downloads (app installers) | Windows TLS (WinHTTP / Schannel) | Windows | OS | Follows Windows |
 
-- **Hard cutover.** These algorithms leave no fallback to the earlier ones: every Hub, device and app must run 0.10.0 or later to talk to each other.
+- **Hard cutover.** These algorithms leave no fallback to the earlier ones: every Hub, device and app must run 0.11.0 or later to talk to each other.
 - **Sessions without a Hub** (the Visualizer or a device app started on its own) use a temporary CA in memory with both halves: every certificate it issues has its companion and proves every link the same way.
 - **The pairing code never travels.** SPAKE2 proves knowledge of the code; the ML-KEM-1024 exchange makes a recorded pairing unreadable to a future quantum computer.
 
@@ -115,7 +115,7 @@ QAROS does not claim FIPS 140-3 for any build or platform.
 
 ## CNSA status by category
 
-| Category | CNSA 2.0 requires | QAROS 0.10.0 | Status |
+| Category | CNSA 2.0 requires | QAROS 0.11.0 | Status |
 |---|---|---|---|
 | Key establishment | ML-KEM-1024 | ML-KEM-1024 on every QAROS link (session, pairing, enrolment, renewal, member join) and for crash dumps | **2.0** |
 | Symmetric encryption | AES-256 | AES-256-GCM everywhere (traffic, channels, store, database, dumps) | **2.0** |
@@ -162,12 +162,12 @@ Recorded traffic comes first: anything sent today can be stored and decrypted on
 
 | Phase | Behaviour | Status |
 |---|---|---|
-| 1 | QUIC session traffic on ML-KEM-1024 and AES-256 only (CNSA 2.0) | Done in 0.10.0 |
-| 2 | One crypto library, AWS-LC, shared by the C++ code and the Rust parts | Done in 0.10.0 on Windows and Linux; on Android the Rust parts carry their own copy. Not the validated module ([FIPS 140-3](#fips-140-3)) |
-| 3 | ML-KEM-1024 for pairing (SPAKE2 + ML-KEM-1024), enrolment, certificate renewal, member join and crash dumps | Done in 0.10.0 |
-| 4 | ECDSA P-384 / SHA-384 for every signature and CA key (CNSA 1.0) | Done in 0.10.0, except a TPM without P-384 |
-| 5 | P-384 AND ML-DSA-87 for session authentication: an ML-DSA-87 half of every Hub CA, companion certificates, the link proof and composite signed session content, required by default | Done in 0.10.0. The CA's ML-DSA-87 key is a software key in the QAROS host's encrypted store until TPM 2.0 parts and the Microsoft Platform Crypto Provider support ML-DSA-87, then it moves into the TPM |
-| 6 | ML-DSA-87 for release signing (updates, web apps, adaptations, publisher certificates) | Readers done in 0.10.0; signing starts when Azure Key Vault, which holds the release signing key, supports ML-DSA |
+| 1 | QUIC session traffic on ML-KEM-1024 and AES-256 only (CNSA 2.0) | Done in 0.11.0 |
+| 2 | One crypto library, AWS-LC, shared by the C++ code and the Rust parts | Done in 0.11.0 on Windows and Linux; on Android the Rust parts carry their own copy. Not the validated module ([FIPS 140-3](#fips-140-3)) |
+| 3 | ML-KEM-1024 for pairing (SPAKE2 + ML-KEM-1024), enrolment, certificate renewal, member join and crash dumps | Done in 0.11.0 |
+| 4 | ECDSA P-384 / SHA-384 for every signature and CA key (CNSA 1.0) | Done in 0.11.0, except a TPM without P-384 |
+| 5 | P-384 AND ML-DSA-87 for session authentication: an ML-DSA-87 half of every Hub CA, companion certificates, the link proof and composite signed session content, required by default | Done in 0.11.0. The CA's ML-DSA-87 key is a software key in the QAROS host's encrypted store until TPM 2.0 parts and the Microsoft Platform Crypto Provider support ML-DSA-87, then it moves into the TPM |
+| 6 | ML-DSA-87 for release signing (updates, web apps, adaptations, publisher certificates) | Readers done in 0.11.0; signing starts when Azure Key Vault, which holds the release signing key, supports ML-DSA |
 
 ## Limitations
 
