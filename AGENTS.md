@@ -17,8 +17,9 @@ customers or is published at https://docs.quaternar.com.
 - `main` holds the newest release and its preparation; `dev` holds the next version
   ([ADR-0004](docs/adr/0004-main-holds-the-newest-release-dev-the-next-version.md)).
 - A pull request for the next version targets `dev`. A fix or docs correction of the released
-  version targets `main` and is merged with rebase (`main` stays linear, every `vX.Y.Z` tag is on
-  it); then `main` is merged into `dev`, so `dev` always contains `main`.
+  version targets `main`; then `main` is merged into `dev`, so `dev` always contains `main`.
+- Merge pull requests with a merge commit. Never rebase or force-push `main` or `dev`: history is
+  not kept linear, and every `vX.Y.Z` tag stays on `main` because it only moves forward.
 - The documentation site deploys from `dev`: released versions from their frozen copies, the next
   version as the working copy.
 

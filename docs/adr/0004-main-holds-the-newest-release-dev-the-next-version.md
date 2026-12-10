@@ -39,18 +39,20 @@ gitGraph
     commit id: "v0.11.0"
 ```
 
-- **History on `main` is linear.** A pull request to `main` is merged with rebase (or `main` is
-  fast-forwarded), so every `vX.Y.Z` tag is on `main`'s history.
+- **History is never rewritten.** Pull requests to `main` and `dev` are merged with a merge
+  commit (or the branch is fast-forwarded); `main` and `dev` are never rebased or force-pushed, so
+  open pull requests and the other branch keep building on them. History is not kept linear.
+  Every `vX.Y.Z` tag stays on `main`'s history because `main` only moves forward.
 - **The next version goes to `dev`.** Pull requests for the next version target `dev`; its
   `VERSION` names that version.
 - **`dev` always contains `main`.** A fix of the released version goes to `main` first; then
-  `main` is merged into `dev` (a merge commit on `dev` is fine; only `main` is kept linear).
+  `main` is merged into `dev` with a merge commit.
 - **The documentation site deploys from `dev`.** Because `dev` contains `main`, it holds every
   released version's frozen docs (the newest one is the site's default) and, as the working copy
   labelled `X.(Y+1) (dev)`, the next version's docs as they are written. A correction to a released
   version's docs changes its frozen copy under `docs/website/versioned_docs/` on `main`.
-- **Preparing the next release:** with `main` merged into `dev`, bring `dev` into `main` (`main`
-  is fast-forwarded). From then on the candidates, their fixes and the release are made on `main`,
+- **Preparing the next release:** with `main` merged into `dev`, merge `dev` into `main` (a
+  fast-forward when `main` has nothing `dev` lacks, else a merge commit). From then on the candidates, their fixes and the release are made on `main`,
   and `dev` continues from `main` for the version after.
 - **A patch release** of the newest version (`X.Y.(Z+1)`) is made on `main`. A `release/X.Y`
   branch is needed only to patch a version older than the one on `main`; ADR-0001's rule that
@@ -72,3 +74,4 @@ gitGraph
 | ADR-0001 branches (`main` next minor, `release/X.Y` fixes) | The tag is not on `main`, and the app workflows follow unreleased work |
 | One `main`, releases tagged on it, no `dev` | The next version's work would wait unmerged while a release is tested |
 | Deploy the site from `main` | The next version's docs could not be read until its release |
+| Linear `main` (rebase merges) | `main` merged into `dev` and `dev` brought into `main` would need a rebased `dev` or a force push, which breaks every open pull request on `dev` |
