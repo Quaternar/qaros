@@ -10,7 +10,7 @@ A local frame fully defined in world coordinates: its origin and unit axes in
 [`GeoAnchorFrame.WorldReferenceSystem`](#worldreferencesystem) (ECEF WGS84, metres, double precision), plus the
 handedness of those axes. Pins an app volume to the Earth.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L1930)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L1930)
 
 ```csharp
 public readonly struct GeoAnchorFrame

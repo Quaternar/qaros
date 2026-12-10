@@ -73,7 +73,7 @@ struct QarOnboardRemoteAppGrantExt { ... }
 <p>On a member hub, when no approval admits this executable there yet, the primary records it as the app the invitation's grant admits, without a prompt; once redeemed by another executable, or when the primary refuses the grant, the onboarding fails with QAR_STATUS_ONBOARDING_APPROVAL_DENIED. When an approval already admits it, the invitation is not used. The app tag of the grant applies; a <a href="/api/qar-streaming-c/structs/qaronboardlocalapptagext">QarOnboardLocalAppTagExt</a> is not needed.</p>
 
 
-<p>Definition at line 2271 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line 2272 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 
 <div class="doxySectionDef">
@@ -104,7 +104,7 @@ struct QarOnboardRemoteAppGrantExt { ... }
 <p>QAR_STRUCTURE_TYPE_RUNTIME_ONBOARD_REMOTE_APP_GRANT_EXT</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02273">2273</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02274">2274</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -133,7 +133,7 @@ struct QarOnboardRemoteAppGrantExt { ... }
 <p>Required; the invitation the primary's app created with <a href="/api/qar-streaming-c/structs/qarmemberhubinvitationappgrantext">QarMemberHubInvitationAppGrantExt</a>, as qar_member_hub_invitation_deserialize returned it. Borrowed for the duration of the call.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02279">2279</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02280">2280</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>

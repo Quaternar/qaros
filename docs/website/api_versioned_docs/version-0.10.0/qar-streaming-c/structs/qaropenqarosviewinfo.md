@@ -83,7 +83,7 @@ struct QarOpenQarosViewInfo { ... }
 <p>Initialize with <a href="/api/qar-streaming-c/groups/qar-c-defaults/#gaa58e5a497f2d0777875bf8afc6edf7a7">qar_open_qaros_view_info_default()</a>.</p>
 
 
-<p>Definition at line 2480 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line 2481 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 
 <div class="doxySectionDef">
@@ -114,7 +114,7 @@ struct QarOpenQarosViewInfo { ... }
 <p>QAR_QAROS_VIEW_DEVICE_SETUP: the device type, never QAR_QAROS_DEVICE_KIND_NONE. Every other view: QAR_QAROS_DEVICE_KIND_NONE.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02488">2488</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02489">2489</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -143,7 +143,7 @@ struct QarOpenQarosViewInfo { ... }
 <p>QAR_STRUCTURE_TYPE_SESSION_OPEN_QAROS_VIEW_INFO</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02483">2483</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02484">2484</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -168,7 +168,7 @@ struct QarOpenQarosViewInfo { ... }
 
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02484">2484</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02485">2485</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>

@@ -9,7 +9,7 @@ description: "An immutable snapshot of one app volume: the box in the room a rem
 An immutable snapshot of one app volume: the box in the room a remote 3D application
 renders into, and how the application's content sits inside it.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [AppVolume.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/AppVolume.cs#L31)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [AppVolume.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/AppVolume.cs#L31)
 
 ```csharp
 public sealed class AppVolume

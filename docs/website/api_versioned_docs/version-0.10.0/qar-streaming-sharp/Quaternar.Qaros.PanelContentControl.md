@@ -9,7 +9,7 @@ description: "Serves web pages to GUI panels from this session and exchanges JSO
 Serves web pages to GUI panels from this session and exchanges JSON messages with them.
 Reached through [`Session.PanelContent`](Quaternar.Qaros.Session.md#panelcontent).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [PanelContentControl.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/PanelContentControl.cs#L159)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [PanelContentControl.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/PanelContentControl.cs#L159)
 
 ```csharp
 public sealed class PanelContentControl

@@ -10,7 +10,7 @@ Builds target app connection strings: [`Session.InviteTargetApp`](Quaternar.Qaro
 [`TargetAppConnectionString.HoloLens`](#hololens) one; [`Session.FindRenderTarget`](Quaternar.Qaros.Session.md#findrendertarget) takes all of them.
 A host is a hostname or an IP address; it must not be empty.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [Session.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/Session.cs#L535)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [Session.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/Session.cs#L535)
 
 ```csharp
 public static class TargetAppConnectionString

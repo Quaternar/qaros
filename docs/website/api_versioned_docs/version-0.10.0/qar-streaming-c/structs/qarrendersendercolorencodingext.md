@@ -70,7 +70,7 @@ struct QarRenderSenderColorEncodingExt { ... }
 <p>Chain it on QarRenderSenderInit::header.next, in any position beside the graphics extension and <a href="/api/qar-streaming-c/structs/qarrendersenderalphamodeext">QarRenderSenderAlphaModeExt</a>. Without it the colour is read as QAR_COLOR_ENCODING_SRGB. Declare QAR_COLOR_ENCODING_LINEAR when the application renders linear light into the sender's texture without encoding it: every QAROS device shows the stream as sRGB-encoded, so linear values would look too dark.</p>
 
 
-<p>Definition at line 2772 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line 2773 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 
 <div class="doxySectionDef">
@@ -101,7 +101,7 @@ struct QarRenderSenderColorEncodingExt { ... }
 <p>The declared encoding. A value this library does not know is rejected with QAR_STATUS_ARGUMENT_NOT_SUPPORTED.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02779">2779</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02780">2780</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -130,7 +130,7 @@ struct QarRenderSenderColorEncodingExt { ... }
 <p>QAR_STRUCTURE_TYPE_RENDER_SENDER_COLOR_ENCODING_EXT. Set with <a href="/api/qar-streaming-c/groups/qar-c-defaults/#gaa189f728cba9c4556216b53809991b77">qar_render_sender_color_encoding_ext_default()</a>.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02776">2776</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02777">2777</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>

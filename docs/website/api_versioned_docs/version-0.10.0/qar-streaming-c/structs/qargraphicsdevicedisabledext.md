@@ -63,7 +63,7 @@ struct QarGraphicsDeviceDisabledExt { ... }
 <p>Chaining it together with <a href="/api/qar-streaming-c/structs/qargraphicsdeviceid">QarGraphicsDeviceId</a> is refused with QAR_STATUS_ARGUMENT_NOT_SUPPORTED. A local-app session shared by several onboards of one process keeps the choice of the onboard that created it. Initialize with <a href="/api/qar-streaming-c/groups/qar-c-defaults/#gab6ebff0e13a4a236e8abc7a3c403ce6b">qar_graphics_device_disabled_ext_default()</a>.</p>
 
 
-<p>Definition at line 2356 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line 2357 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 
 <div class="doxySectionDef">
@@ -90,7 +90,7 @@ struct QarGraphicsDeviceDisabledExt { ... }
 
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02358">2358</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02359">2359</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>

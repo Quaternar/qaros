@@ -10,7 +10,7 @@ The device an application describes itself as (C `QarPeerDeviceIdentity`). Pass 
 onboard with [`PeerPresentationOptions.WithDeviceIdentity`](Quaternar.Qaros.PeerPresentationOptions.md#withdeviceidentity), or later
 with [`PeerControl.UpdateDeviceIdentity`](Quaternar.Qaros.PeerControl.md#updatedeviceidentity).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [OnboardingTypes.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/OnboardingTypes.cs#L109)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [OnboardingTypes.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/OnboardingTypes.cs#L109)
 
 ```csharp
 public sealed class PeerDeviceIdentity : Structure

@@ -9,7 +9,7 @@ description: "Produces a process's sessions. Create it after Library.Init; every
 Produces a process's sessions. Create it after [`Library.Init`](Quaternar.Qaros.Library.md#init); every
 [`Session`](Quaternar.Qaros.Session.md) comes from [`Runtime.Onboard`](#onboard) on it.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [Runtime.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/Runtime.cs#L25)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [Runtime.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/Runtime.cs#L25)
 
 ```csharp
 public sealed class Runtime : IDisposable

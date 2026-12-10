@@ -10,7 +10,7 @@ What the library applies a mapped gesture to by itself. Either way the gesture s
 reaches the volume's gesture subscribers; [`AppVolumeGestureEvent.WasMappedToAppTransform`](Quaternar.Qaros.AppVolumeGestureEvent.md#wasmappedtoapptransform)
 tells whether it was already applied.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L466)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L466)
 
 ```csharp
 public enum GestureAppTransformMapping

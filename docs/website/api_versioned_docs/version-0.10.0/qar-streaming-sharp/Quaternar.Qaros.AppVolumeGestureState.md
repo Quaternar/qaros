@@ -9,7 +9,7 @@ description: "An app volume's gesture modes and who is using them, read with the
 An app volume's gesture modes and who is using them, read with the
 volume snapshot.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [AppVolume.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/AppVolume.cs#L185)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [AppVolume.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/AppVolume.cs#L185)
 
 ```csharp
 public sealed class AppVolumeGestureState

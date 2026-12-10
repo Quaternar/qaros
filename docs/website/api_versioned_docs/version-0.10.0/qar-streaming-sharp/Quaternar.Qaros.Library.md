@@ -10,7 +10,7 @@ Process-wide library state. [`Library.Init`](#init) comes first, before any othe
 API; then [`Runtime.Create`](Quaternar.Qaros.Runtime.md#create), then [`Runtime.Onboard`](Quaternar.Qaros.Runtime.md#onboard) for a
 [`Session`](Quaternar.Qaros.Session.md).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarLibrary.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarLibrary.cs#L16)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarLibrary.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarLibrary.cs#L16)
 
 ```csharp
 public static class Library

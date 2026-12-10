@@ -11,7 +11,7 @@ own: every member that holds one names the space it is in. The bindings
 convert no coordinates; each value is exactly what the native library
 produced.
 
-**Namespace:** [Quaternar.Qaros.Mathematics](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [Mathematics.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/Mathematics.cs#L108)
+**Namespace:** [Quaternar.Qaros.Mathematics](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [Mathematics.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/Mathematics.cs#L108)
 
 ```csharp
 public readonly struct Pose

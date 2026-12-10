@@ -10,7 +10,7 @@ What [`Runtime.Onboard`](Quaternar.Qaros.Runtime.md#onboard) produces. The calle
 [`OnboardSession.Session`](#session). [`OnboardSession.OnboardingId`](#onboardingid) matters only to the deprecated slot paths:
 a local-app or invite onboarding persists nothing.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [OnboardingTypes.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/OnboardingTypes.cs#L439)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [OnboardingTypes.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/OnboardingTypes.cs#L439)
 
 ```csharp
 public readonly struct OnboardSession

@@ -10,7 +10,7 @@ An active session, the entry point to peers, GUI panels, app volumes and senders
 [`Runtime.Onboard`](Quaternar.Qaros.Runtime.md#onboard) (and the deprecated [`Runtime.Rejoin`](Quaternar.Qaros.Runtime.md#rejoin)) produce one,
 and there is no getter for a "current" session: keep the instance.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [Session.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/Session.cs#L21)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [Session.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/Session.cs#L21)
 
 ```csharp
 public sealed class Session : IDisposable

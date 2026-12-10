@@ -10,7 +10,7 @@ Arguments of [`RenderSender.ShowFrame`](Quaternar.Qaros.RenderSender.md#showfram
 rendered with. The defaults match `qar_render_frame_show_default()`: near 0.1, far
 100, depth scale 1.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L1699)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L1699)
 
 ```csharp
 public sealed class RenderFrameShow

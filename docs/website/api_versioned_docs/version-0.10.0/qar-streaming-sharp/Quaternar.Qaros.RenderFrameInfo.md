@@ -8,7 +8,7 @@ description: "Per-frame information from a successful begin-frame. Everything it
 
 Per-frame information from a successful begin-frame. Everything it hands out is in the bound app volume's app content space.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarRenderFrameInfo.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarRenderFrameInfo.cs#L22)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarRenderFrameInfo.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarRenderFrameInfo.cs#L22)
 
 ```csharp
 public sealed class RenderFrameInfo : IDisposable

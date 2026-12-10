@@ -12,7 +12,7 @@ another PC to its session as a member. Created on the primary's PC with
 [`MemberHubInvitation.Serialize`](#serialize) bytes, and used on the joining PC with
 [`Runtime.JoinHubAsMember`](Quaternar.Qaros.Runtime.md#joinhubasmember).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [MemberHubInvitation.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/MemberHubInvitation.cs#L18)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [MemberHubInvitation.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/MemberHubInvitation.cs#L18)
 
 ```csharp
 public sealed class MemberHubInvitation : IDisposable

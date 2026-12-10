@@ -8,7 +8,7 @@ description: "Arguments of Runtime.Create."
 
 Arguments of [`Runtime.Create`](Quaternar.Qaros.Runtime.md#create).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L1370)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L1370)
 
 ```csharp
 public sealed class RuntimeOptions
@@ -18,16 +18,16 @@ public sealed class RuntimeOptions
 
 | Member | Description |
 |---|---|
-| [RuntimeBinariesFolderPath](#runtimebinariesfolderpath) | Runtime `bin` folder holding `qar-runtime-launcher`. Leave null: the runtime uses the folder its loaded `qar-streaming-c.dll` came from, which is the installed QAROS `bin` ([`InstalledRuntime.TryGetBinFolder`](Quaternar.Qaros.InstalledRuntime.md#trygetbinfolder)). Set it only for our own development builds. A relative path resolves against the current working directory. |
+| [RuntimeBinariesFolderPath](#runtimebinariesfolderpath) | Runtime `bin` folder holding `qar-runtime-launcher`. Leave null: the runtime uses the folder its loaded `qar-streaming-c.dll` came from, wherever the lookup of [`InstalledRuntime.Load`](Quaternar.Qaros.InstalledRuntime.md#load) found it (normally the installed QAROS `bin`, [`InstalledRuntime.TryGetBinFolder`](Quaternar.Qaros.InstalledRuntime.md#trygetbinfolder)). Set it only for development builds. A relative path resolves against the current working directory. |
 | [StorageFolderPath](#storagefolderpath) | Root of the device certificates and session state. Null or empty uses the platform's application data folder, on Windows `%LOCALAPPDATA%\Quaternar\QarOS`. |
 | [EphemeralStorage](#ephemeralstorage) | Keep the identity this runtime onboards with in memory only (C `QarRuntimeEphemeralStorageExt`), for a process that must leave nothing on disk: a companion process joining with an invite from [`Session.RequestOnboardingInvite`](Quaternar.Qaros.Session.md#requestonboardinginvite-string-iprogress-actionprogress-cancellationtoken) sets it. Defaults to false. |
 
 ### RuntimeBinariesFolderPath {#runtimebinariesfolderpath}
 
 Runtime `bin` folder holding `qar-runtime-launcher`. Leave null: the runtime
-uses the folder its loaded `qar-streaming-c.dll` came from, which is the installed
-QAROS `bin` ([`InstalledRuntime.TryGetBinFolder`](Quaternar.Qaros.InstalledRuntime.md#trygetbinfolder)). Set it only for our
-own development builds. A relative path resolves against the current working directory.
+uses the folder its loaded `qar-streaming-c.dll` came from, wherever the lookup of
+[`InstalledRuntime.Load`](Quaternar.Qaros.InstalledRuntime.md#load) found it (normally the installed QAROS `bin`,
+[`InstalledRuntime.TryGetBinFolder`](Quaternar.Qaros.InstalledRuntime.md#trygetbinfolder)). Set it only for development builds. A relative path resolves against the current working directory.
 
 ```csharp
 public string? RuntimeBinariesFolderPath { get; set; }
