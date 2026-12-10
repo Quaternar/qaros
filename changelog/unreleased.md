@@ -3240,6 +3240,11 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
   onboarding id with a code replaces that slot, and only that one.
 - **Docs:** The site serves 0.10.0 as the newest release and no longer publishes the 0.9.0 docs, which
   open in 0.10.0. The *RViz*, *Rerun Viewer* and *Blender* pages name QAROS 0.10.0 or newer.
+- **Docs:** *Ogre, Qt and RViz2 on QAROS*, *Streaming an Ogre Scene to QAROS*, *Video in GUI Panels,
+  and Qt Widgets as AR Panels*, *Running the RViz2 Plugin on Windows*, *Limits and Behaviors to
+  Design Around* and *3D Slicer* describe QAROS 0.10 only: they name QAROS 0.10.0 or newer and state
+  each limit with its workaround, without earlier development builds, dates or test history.
+  *Getting Started* gives the full runtime lookup of the C# `Library.Init`.
 - **Docs:** *TerraExplorer* in the User Guide's *Supported Apps*
   (https://docs.quaternar.com/docs/dev/user-guide/supported-apps/terraexplorer) matches the HoloLens
   add-on that no longer waits for its install/update offer: TerraExplorer connects at once, a missing
