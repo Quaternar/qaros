@@ -2,7 +2,8 @@
 
 on:
   push:
-    branches: [main]
+    # dev contains main (ADR-0004): released versions' frozen docs and the next version's.
+    branches: [dev]
     paths:
       - "docs/website/**"
       - "qar-streaming-c/include/**"
@@ -83,7 +84,7 @@ jobs:
       - name: Build website
         run: python ci/run.py docs
 
-      # Pull requests only check that the site builds; main deploys it.
+      # Pull requests only check that the site builds; dev deploys it.
       - name: Upload artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
