@@ -9,7 +9,7 @@ description: "An immutable snapshot of one GUI panel, safe to keep. Get a newer 
 An immutable snapshot of one GUI panel, safe to keep. Get a newer one from
 [`GuiPanelControl.SubscribeUpdates`](Quaternar.Qaros.GuiPanelControl.md#subscribeupdates-eventhandler-guipanelupdatedeventargs-cancellationtoken).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [GuiPanel.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/GuiPanel.cs#L16)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [GuiPanel.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/GuiPanel.cs#L16)
 
 ```csharp
 public sealed class GuiPanel

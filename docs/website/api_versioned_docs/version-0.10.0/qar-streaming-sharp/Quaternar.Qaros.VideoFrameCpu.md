@@ -9,7 +9,7 @@ description: "A snapshot of a sender's CPU frame: its views and textures, in lay
 A snapshot of a sender's CPU frame: its views and textures, in layout order. The pixel
 memory stays the sender's.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L2496)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L2496)
 
 ```csharp
 public readonly struct VideoFrameCpu

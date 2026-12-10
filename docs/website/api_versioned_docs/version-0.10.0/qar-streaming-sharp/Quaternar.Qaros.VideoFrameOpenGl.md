@@ -10,7 +10,7 @@ A snapshot of a sender's OpenGL frame: its views and textures. The textures stay
 sender's; render into them only inside a frame cycle. A render sender's frame is readable
 from creation, before the first begin-frame.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L2610)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L2610)
 
 ```csharp
 public readonly struct VideoFrameOpenGl

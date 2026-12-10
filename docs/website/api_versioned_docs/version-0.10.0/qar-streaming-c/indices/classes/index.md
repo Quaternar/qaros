@@ -798,7 +798,7 @@ Declares when a render sender's application renders
 <a href="/api/qar-streaming-c/structs/qarrequestinviteinit">QarRequestInviteInit</a>
 </td>
 <td class="doxyTreeItemRight" align="left" valign="top">
-Mint a co-process invite: a one-time invite for a process this app starts on the same PC (a companion in another language, a helper process)
+Mint a co-process invite: an invite for a process this app starts on the same PC (a companion in another language, a helper process), good for every start of that process while this session lives
 </td>
 </tr>
 

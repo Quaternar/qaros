@@ -17,7 +17,7 @@ keywords:
 
 # `QarRequestInviteInit` Struct
 
-<p>Mint a co-process invite: a one-time invite for a process this app starts on the same PC (a companion in another language, a helper process). <a href="#details">More...</a></p>
+<p>Mint a co-process invite: an invite for a process this app starts on the same PC (a companion in another language, a helper process), good for every start of that process while this session lives. <a href="#details">More...</a></p>
 
 ## Declaration
 
@@ -64,7 +64,7 @@ struct QarRequestInviteInit { ... }
 
 ## Description {#details}
 
-<p>Mint a co-process invite: a one-time invite for a process this app starts on the same PC (a companion in another language, a helper process).</p>
+<p>Mint a co-process invite: an invite for a process this app starts on the same PC (a companion in another language, a helper process), good for every start of that process while this session lives.</p>
 
 
 <p>The hub binds the invite to the peer id it remembers for this session's approval and app_tag (see <a href="/api/qar-streaming-c/structs/qaronboardlocalapptagext">QarOnboardLocalAppTagExt</a>), so the co-process joins as the same peer on every start while no other live process holds that id.</p>
@@ -83,7 +83,7 @@ struct QarRequestInviteInit { ... }
 <p>A struct whose header carries any other structure type, including a retired one (see QarStructureType), is refused with QAR_STATUS_ARGUMENT_NOT_SUPPORTED.</p>
 
 
-<p>Definition at line 2072 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line 2073 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 
 <div class="doxySectionDef">
@@ -114,7 +114,7 @@ struct QarRequestInviteInit { ... }
 <p>Required; the co-process's app tag. Same rules as <a href="/api/qar-streaming-c/structs/qaronboardlocalapptagext/#a237f4c3a29fd75f4bca595521b7040b1">QarOnboardLocalAppTagExt::app_tag</a>. Copied before the call returns.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02078">2078</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02079">2079</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -143,7 +143,7 @@ struct QarRequestInviteInit { ... }
 <p>QAR_STRUCTURE_TYPE_SESSION_REQUEST_INVITE_INIT</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02075">2075</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02076">2076</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>

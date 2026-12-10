@@ -10,7 +10,7 @@ A value or a failure. A native failure is returned, never thrown: check
 [`Result<T>.IsSuccess`](#issuccess), or opt into an exception with [`Result<T>.ValueOrThrow`](#valueorthrow) or
 [`Result<T>.EnsureSuccess`](#ensuresuccess).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarResult.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarResult.cs#L290)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarResult.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarResult.cs#L290)
 
 ```csharp
 public readonly struct Result<T>

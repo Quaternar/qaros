@@ -9,7 +9,7 @@ description: "A native failure turned into an exception on request, by Result<T>
 A native failure turned into an exception on request, by [`Result<T>.ValueOrThrow`](Quaternar.Qaros.Result-1.md#valueorthrow)
 or `EnsureSuccess`. [`NativeCallException.Result`](#result) carries the status code.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarResult.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarResult.cs#L344)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarResult.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarResult.cs#L344)
 
 ```csharp
 public sealed class NativeCallException : Exception, ISerializable

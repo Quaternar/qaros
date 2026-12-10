@@ -10,7 +10,7 @@ Status codes the C API exposes (QarStatusCode), with the same values.
 Any internal code outside this set reaches callers as
 [`StatusCode.Unclassified`](#unclassified).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarResult.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarResult.cs#L16)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarResult.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarResult.cs#L16)
 
 ```csharp
 public enum StatusCode

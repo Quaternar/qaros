@@ -10,7 +10,7 @@ The keyed mutex of one shared D3D11 texture and the keys for its AcquireSync and
 ReleaseSync. Needed only when [`StreamParamsD3D11.AcquireKeyedMutexSync`](Quaternar.Qaros.StreamParamsD3D11.md#acquirekeyedmutexsync) is
 false and the application drives the key chain itself.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L2534)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L2534)
 
 ```csharp
 public readonly struct DXGIKeyedMutexSync

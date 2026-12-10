@@ -9,7 +9,7 @@ description: "The session's GUI panels: shared 2D surfaces in the room showing a
 The session's GUI panels: shared 2D surfaces in the room showing a web page, a video
 stream, or a page this session serves ([`PanelContentControl`](Quaternar.Qaros.PanelContentControl.md)). Reached through [`Session.GuiPanels`](Quaternar.Qaros.Session.md#guipanels).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [GuiPanelControl.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/GuiPanelControl.cs#L30)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [GuiPanelControl.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/GuiPanelControl.cs#L30)
 
 ```csharp
 public sealed class GuiPanelControl

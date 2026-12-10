@@ -10,7 +10,7 @@ An app volume cuboid's extents in metres, centred on the volume's pose: it spans
 minus half of each extent along app volume space X, Y and Z. Note the constructor order:
 width (X), length (Z), height (Y).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L1990)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L1990)
 
 ```csharp
 public readonly struct AppVolumeSize

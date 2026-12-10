@@ -70,7 +70,7 @@ struct QarRenderSenderRenderLoopExt { ... }
 <p>Chain it on QarRenderSenderInit::header.next, in any position beside the graphics extension and the other render sender extensions. Without it the sender is QAR_RENDER_LOOP_REQUEST_DRIVEN. Declare QAR_RENDER_LOOP_FREE_RUNNING when the application renders from a loop of its own and polls <a href="/api/qar-streaming-c/groups/qar-c-render-sender/#ga041ffabfe8961d8bda55f489b48ced97">qar_render_sender_try_begin_frame()</a>: begin-frame then never waits for a render request, and each frame's pose is predicted from the newest head pose for when the frame will be shown.</p>
 
 
-<p>Definition at line 2793 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line 2794 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 
 <div class="doxySectionDef">
@@ -101,7 +101,7 @@ struct QarRenderSenderRenderLoopExt { ... }
 <p>QAR_STRUCTURE_TYPE_RENDER_SENDER_RENDER_LOOP_EXT. Set with <a href="/api/qar-streaming-c/groups/qar-c-defaults/#ga7b3c80e29c0779547d6f58741bd162fd">qar_render_sender_render_loop_ext_default()</a>.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02797">2797</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02798">2798</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -130,7 +130,7 @@ struct QarRenderSenderRenderLoopExt { ... }
 <p>The declared loop. A value this library does not know is rejected with QAR_STATUS_ARGUMENT_NOT_SUPPORTED.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02800">2800</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02801">2801</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>

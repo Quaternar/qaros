@@ -73,7 +73,7 @@ struct QarRenderSenderAlphaModeExt { ... }
 <p>A B8G8R8X8 colour has no alpha; declare nothing, or OPAQUE.</p>
 
 
-<p>Definition at line 2752 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line 2753 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 
 <div class="doxySectionDef">
@@ -104,7 +104,7 @@ struct QarRenderSenderAlphaModeExt { ... }
 <p>The declared mode. A value this library does not know is rejected with QAR_STATUS_ARGUMENT_NOT_SUPPORTED.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02759">2759</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02760">2760</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -133,7 +133,7 @@ struct QarRenderSenderAlphaModeExt { ... }
 <p>QAR_STRUCTURE_TYPE_RENDER_SENDER_ALPHA_MODE_EXT. Set with <a href="/api/qar-streaming-c/groups/qar-c-defaults/#ga09af3aa2c062958069b0f37f5dedc72d">qar_render_sender_alpha_mode_ext_default()</a>.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02756">2756</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02757">2757</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>

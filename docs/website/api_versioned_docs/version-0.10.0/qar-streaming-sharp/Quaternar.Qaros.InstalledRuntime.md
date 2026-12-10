@@ -32,7 +32,7 @@ Each loads from its absolute path, its dependencies from its own folder and Syst
 is only needed to learn about a missing runtime early. Windows only; elsewhere the
 binding's `DllImport` probing finds the library.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [InstalledRuntime.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/InstalledRuntime.cs#L36)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [InstalledRuntime.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/InstalledRuntime.cs#L36)
 
 ```csharp
 public static class InstalledRuntime
@@ -96,7 +96,7 @@ public static string? LoadedLibraryPath { get; }
 |---|---|
 | [TryGetBinFolder()](#trygetbinfolder) | `<InstallFolder>\bin` of the installed QAROS, read from HKLM (never HKCU, which every process of the user can write). Null when QAROS is not installed or the platform is not Windows. |
 | [Load()](#load) | Loads the runtime by the lookup described on [`InstalledRuntime`](Quaternar.Qaros.InstalledRuntime.md): already loaded, else beside the binding, else the instance `QAR_INSTANCE` names, else the installed QAROS, else on `PATH`. Returns the loaded file's path. Fails with [`StatusCode.LogicError`](Quaternar.Qaros.StatusCode.md#logicerror) when nothing is found, when `QAR_INSTANCE` names an invalid or unknown instance, or when the copy that instance or the installation names is missing or does not load. |
-| [Load(string)](#load-string) | Loads `qar-streaming-c.dll` from `libraryPath` instead of the installation. For our own development builds; a distributed application uses [`InstalledRuntime.Load`](#load). Must run before the first QAR call. |
+| [Load(string)](#load-string) | Loads `qar-streaming-c.dll` from `libraryPath` instead of the lookup [`InstalledRuntime.Load`](#load) runs. For development builds; a distributed application uses [`InstalledRuntime.Load`](#load). Must run before the first QAR call. |
 | [TryGetRequestedInstance()](#trygetrequestedinstance) | The instance `QAR_INSTANCE` names, exactly as set, or null when it is unset or empty. |
 | [IsValidInstanceName(string?)](#isvalidinstancename) | Whether `name` is a QAROS instance name: 1-64 of A-Z a-z 0-9 . _ -. |
 | [TryGetInstanceRuntimeFolder(string)](#trygetinstanceruntimefolder) | The folder holding the runtime of instance `instance`: for `default` the installed QAROS's `bin` ([`InstalledRuntime.TryGetBinFolder`](#trygetbinfolder)), for any other name the value `RuntimeFolder` of `HKCU\SOFTWARE\Quaternar\QAROS\Instances\<name>`, else that record's `<InstallFolder>\bin` (a registered named instance). Null when the name is not valid, no fully qualified folder is recorded, or the platform is not Windows. HKCU is writable by every process of the user, like the environment `QAR_INSTANCE` comes from: the record carries the same trust as an environment variable naming a folder, and is read only when `QAR_INSTANCE` names that instance. |
@@ -131,7 +131,7 @@ public static Result<string> Load()
 ### Load(string) {#load-string}
 
 Loads `qar-streaming-c.dll` from `libraryPath` instead of the
-installation. For our own development builds; a distributed application uses
+lookup [`InstalledRuntime.Load`](#load) runs. For development builds; a distributed application uses
 [`InstalledRuntime.Load`](#load). Must run before the first QAR call.
 
 ```csharp

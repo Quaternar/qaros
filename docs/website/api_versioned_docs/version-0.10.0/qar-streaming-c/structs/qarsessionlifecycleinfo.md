@@ -136,7 +136,7 @@ struct QarSessionLifecycleInfo { ... }
 <p>Read with <a href="/api/qar-streaming-c/groups/qar-c-session/#gabf5da8556c8fbbff8d981e634b1d7f11">qar_session_get_lifecycle_state()</a> (initialize it with <a href="/api/qar-streaming-c/groups/qar-c-defaults/#ga8e85d3ae44ac9a58ce26e3393af4da3a">qar_session_lifecycle_info_default()</a>) or received by a <a href="/api/qar-streaming-c/groups/qar-c-session/#ga2ccdd1cab70d48a6109f2fef19296cf8">qar_session_subscribe_lifecycle()</a> callback.</p>
 
 
-<p>Definition at line 2410 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line 2411 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 
 <div class="doxySectionDef">
@@ -167,7 +167,7 @@ struct QarSessionLifecycleInfo { ... }
 <p>Why the latest move happened; QAR_SESSION_CHANGE_CAUSE_NONE on a state that is not part of a move.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02416">2416</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02417">2417</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -196,7 +196,7 @@ struct QarSessionLifecycleInfo { ... }
 <p>Set on the CONNECTED (or HUB_UNREACHABLE) state that ends a move. The state stays current until the next change, so the first state of a subscription made after a move, and <a href="/api/qar-streaming-c/groups/qar-c-session/#gabf5da8556c8fbbff8d981e634b1d7f11">qar_session_get_lifecycle_state()</a>, still carry it with its cause: compare session_id with the id the app last saw to tell a new move from an old one.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02427">2427</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02428">2428</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -225,7 +225,7 @@ struct QarSessionLifecycleInfo { ... }
 <p>QAR_STRUCTURE_TYPE_SESSION_LIFECYCLE_INFO</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02412">2412</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02413">2413</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -250,7 +250,7 @@ struct QarSessionLifecycleInfo { ... }
 
 <p>The session it moved from; valid only when has_previous_session.</p>
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02421">2421</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02422">2422</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -279,7 +279,7 @@ struct QarSessionLifecycleInfo { ... }
 <p>UTF-8 text for logs and the operator, never a secret. Valid only during the callback; NULL from <a href="/api/qar-streaming-c/groups/qar-c-session/#gabf5da8556c8fbbff8d981e634b1d7f11">qar_session_get_lifecycle_state()</a>.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02430">2430</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02431">2431</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -308,7 +308,7 @@ struct QarSessionLifecycleInfo { ... }
 <p>The session the app is in now: during MIGRATING still the old one, the new one once the move completed. <a href="/api/qar-streaming-c/groups/qar-c-session/#ga3954edc93631d87c470ee0965fe6bf64">qar_session_get_id()</a> answers the same.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02419">2419</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02420">2420</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -333,7 +333,7 @@ struct QarSessionLifecycleInfo { ... }
 
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02413">2413</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02414">2414</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>

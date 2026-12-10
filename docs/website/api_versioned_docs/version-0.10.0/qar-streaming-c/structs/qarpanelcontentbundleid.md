@@ -70,7 +70,7 @@ struct QarPanelContentBundleId { ... }
 <p>A bundle is a named, versioned set of files a session publishes once with <a href="/api/qar-streaming-c/groups/qar-c-panel-content/#gafa194706cb0726c2993d2bb7b7057cc9">qar_panel_content_publish_files()</a> or <a href="/api/qar-streaming-c/groups/qar-c-panel-content/#gaa91da6c4324af24c71f4a97c0718d7c7">qar_panel_content_publish_directory()</a> and serves to every mixer showing it on a served GUI panel. The publisher is the content's owner: it alone may put the bundle on a panel, receives the panels' messages and posts to them.</p>
 
 
-<p>Definition at line 2562 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line 2563 of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 
 <div class="doxySectionDef">
@@ -101,7 +101,7 @@ struct QarPanelContentBundleId { ... }
 <p>NUL-terminated ASCII: A-Z, a-z, 0-9, '.', '_' and '-', not starting with '.', at most QAR_PANEL_CONTENT_BUNDLE_NAME_MAX bytes.</p>
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02567">2567</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02568">2568</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>
@@ -126,7 +126,7 @@ struct QarPanelContentBundleId { ... }
 
 
 
-<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02564">2564</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
+<p>Definition at line <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h/#l02565">2565</a> of file <a href="/api/qar-streaming-c/files/qar-streaming-c/include/qar-streaming-h">qar_streaming.h</a>.</p>
 
 </div>
 </div>

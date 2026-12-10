@@ -9,7 +9,7 @@ description: "Streams the application's rendered frames to one target peer, disp
 Streams the application's rendered frames to one target peer, displayed in the bound app
 volume. Create one per target with [`RenderSenderControl.Create`](Quaternar.Qaros.RenderSenderControl.md#create).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [RenderSender.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/RenderSender.cs#L37)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [RenderSender.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/RenderSender.cs#L37)
 
 ```csharp
 public sealed class RenderSender : IDisposable

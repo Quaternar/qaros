@@ -9,7 +9,7 @@ description: "An immutable snapshot of one peer, taken when it was read or deliv
 An immutable snapshot of one peer, taken when it was read or delivered; safe to keep. It does
 not change: read a new one, or watch [`PeerControl.SubscribeUpdates`](Quaternar.Qaros.PeerControl.md#subscribeupdates).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [PeerSpec.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/PeerSpec.cs#L15)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [PeerSpec.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/PeerSpec.cs#L15)
 
 ```csharp
 public sealed class PeerSpec

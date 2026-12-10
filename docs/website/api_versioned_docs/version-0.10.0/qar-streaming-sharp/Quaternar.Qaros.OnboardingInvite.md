@@ -11,7 +11,7 @@ An onboarding invite: everything a companion process needs to onboard with
 ([`Session.RequestOnboardingInvite`](Quaternar.Qaros.Session.md#requestonboardinginvite-string-iprogress-actionprogress-cancellationtoken));
 on Windows it works for every start of the companion while the app's session lives.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [OnboardingInvite.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/OnboardingInvite.cs#L16)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [OnboardingInvite.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/OnboardingInvite.cs#L16)
 
 ```csharp
 public sealed class OnboardingInvite : IDisposable

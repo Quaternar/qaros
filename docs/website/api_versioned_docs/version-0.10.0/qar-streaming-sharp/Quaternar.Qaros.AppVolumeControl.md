@@ -9,7 +9,7 @@ description: "The session's app volumes: the boxes in the room that remote 3D ap
 The session's app volumes: the boxes in the room that remote 3D applications render into.
 Reached through [`Session.AppVolumes`](Quaternar.Qaros.Session.md#appvolumes).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [AppVolumeControl.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/AppVolumeControl.cs#L38)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [AppVolumeControl.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/AppVolumeControl.cs#L38)
 
 ```csharp
 public sealed class AppVolumeControl

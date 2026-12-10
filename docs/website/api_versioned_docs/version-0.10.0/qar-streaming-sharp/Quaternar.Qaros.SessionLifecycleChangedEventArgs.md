@@ -10,7 +10,7 @@ One state of a session's lifecycle (C `QarSessionLifecycleInfo`): a snapshot, sa
 keep. Delivered by [`Session.SubscribeLifecycle`](Quaternar.Qaros.Session.md#subscribelifecycle-eventhandler-sessionlifecyclechangedeventargs)
 and returned by [`Session.GetLifecycleState`](Quaternar.Qaros.Session.md#getlifecyclestate).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [SessionLifecycleChangedEventArgs.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/Events/SessionLifecycleChangedEventArgs.cs#L12)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [SessionLifecycleChangedEventArgs.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/Events/SessionLifecycleChangedEventArgs.cs#L12)
 
 ```csharp
 public sealed class SessionLifecycleChangedEventArgs : EventArgs

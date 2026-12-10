@@ -11,7 +11,7 @@ peer's [`PeerSpec.DeviceId`](Quaternar.Qaros.PeerSpec.md#deviceid) and [`PeerSpe
 to the application. A new device model never adds a value; treat an unnamed value as
 [`DeviceCategory.Unknown`](#unknown).
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L155)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [QarTypes.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/QarTypes.cs#L155)
 
 ```csharp
 public enum DeviceCategory

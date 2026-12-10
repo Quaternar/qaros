@@ -9,7 +9,7 @@ description: "Application-owned video stream, such as GUI panel content, that ex
 Application-owned video stream, such as GUI panel content, that exists before any receiver
 connects and is delivered to every receiver that requests its stream id.
 
-**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [PrimarylessVideoSender.cs](https://github.com/Quaternar/qaros/blob/d027e4b2a5effd6ab663b7d0c3f22733f99cf88f/qar-streaming-sharp/src/QarStreaming/PrimarylessVideoSender.cs#L26)
+**Namespace:** [Quaternar.Qaros](index.md) · **Assembly:** Quaternar.Qaros.dll · **Source:** [PrimarylessVideoSender.cs](https://github.com/Quaternar/qaros/blob/00ab511011236f5c99d5e826823ee91218895b15/qar-streaming-sharp/src/QarStreaming/PrimarylessVideoSender.cs#L26)
 
 ```csharp
 public sealed class PrimarylessVideoSender : IDisposable
