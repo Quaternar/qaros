@@ -2127,6 +2127,8 @@ repository; only `Docs` entries are written by hand, under `Unreleased` in `unre
   - `qaros-sys` ports the remaining `qar_*_default()` initializers: the planned peer id, member-hub
     invitation, remote-app grant, join-as-member, device identity, target-app invite, video
     sender, GUI panel stream and URL, and gesture allowed-peers structures.
+- **Docs:** New *Release notes* page (navbar and footer): the short text of every release, its highlights,
+  what needs action and what changed, with links to every change in full.
 - **Docs:** a missing page opens the same page in another docs version that has it: a link to
   `/docs/<page>/` or `/api/<page>/` written while the page is only in *Dev (main)* opens Dev, and
   the release once it ships, so links shared today keep working after the next release.

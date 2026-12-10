@@ -20,6 +20,8 @@ yarn-debug.log*
 yarn-error.log*
 
 api
+# Release notes page, built from ../../CHANGELOG.md (docs:release-notes)
+/src/pages/release-notes.md
 # Rust API reference (docs:rust) and its cargo build folder
 /static/api/qar-streaming-rust
 /.rustdoc-target
