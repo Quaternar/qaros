@@ -3294,8 +3294,6 @@ repository; only `Docs` entries are written by hand, under `Unreleased` in `unre
 - **Docs:** a build that is neither a release nor a release candidate is versioned
   `X.Y.Z-<commits>+<sha>` (was `X.Y.Z-dev.<commits>+<sha>`); decision record ADR-0003 and the
   *Compatibility* page say so.
-- **Docs:** *Source Applications*: *Web apps QAROS provides* no longer lists the **three.js Littlest
-  Tokyo** and **three.js Shapes** tiles; Littlest Tokyo is opened from **three.js examples**.
 - **Docs:** *Source Applications* describes the list as rows with **Locate...**, the **...** menu
   (duplicate a preset, remove your own), the four cards of the **+** dialog (QAROS supported apps
   in every UI mode), and how
