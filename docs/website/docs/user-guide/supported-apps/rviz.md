@@ -14,7 +14,7 @@ Your ROS 2 system in AR: the live RViz2 scene from each viewer's own pose, RViz 
 |---|---|
 | `qar_rviz_streaming` plugin | 0.3.0 |
 | ROS 2 | Humble (prebuilt and checked). Jazzy and Linux do not build yet. |
-| QAROS | 0.9.0 or newer. Install from the Visualizer: 0.10.0. |
+| QAROS | 0.10.0 or newer; install RViz from the Visualizer. |
 | OS | Windows 11 x64 |
 
 ```mermaid
