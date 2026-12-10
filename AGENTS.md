@@ -12,6 +12,16 @@ customers or is published at https://docs.quaternar.com.
   only in a release the user declares breaking. The rules it checks: Compatibility (hard rule)
   below.
 
+## Branches
+
+- `main` holds the newest release and its preparation; `dev` holds the next version
+  ([ADR-0004](docs/adr/0004-main-holds-the-newest-release-dev-the-next-version.md)).
+- A pull request for the next version targets `dev`. A fix or docs correction of the released
+  version targets `main` and is merged with rebase (`main` stays linear, every `vX.Y.Z` tag is on
+  it); then `main` is merged into `dev`, so `dev` always contains `main`.
+- The documentation site deploys from `dev`: released versions from their frozen copies, the next
+  version as the working copy.
+
 ## Changelog
 
 - `CHANGELOG.md` is the short text, for reading. Per version a link to its details file and, for
