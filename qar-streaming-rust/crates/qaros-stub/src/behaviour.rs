@@ -2006,7 +2006,7 @@ impl StubApi for Stub {
         // SAFETY: out_info checked non-null; the strings are static.
         unsafe {
             *out_info = QarRuntimeInfo {
-                version: c"0.9.0-stub".as_ptr(),
+                version: c"0.10.0-stub".as_ptr(),
                 flavor: c"stub".as_ptr(),
                 c_api: c"v0".as_ptr(),
             };
