@@ -83,10 +83,10 @@ set `QAROS_DOXYGEN_BIN=/path/to/doxygen` before `npm run build`.
   `versioned_docs/`, `versions.json`) and the generated C and C# references (`api/` ->
   `api_versioned_docs/`, `api_versions.json`). The two lists must match, the config
   refuses to load otherwise (`scripts/docs-versions.js`).
-- The working copy ("current") is labelled `Dev (main)`: the site deploys from every push to
-  `main`, so it shows the docs before they are frozen into a release. Not labelled from
-  `qaros/VERSION`, which still names the last release until the bump.
-- Newest release (the default) at `/docs/`, `/api/`; `Dev (main)` at `/docs/dev/`,
+- The working copy ("current") is labelled after the next minor in `qaros/VERSION`, e.g.
+  `0.11 (dev)`: the site deploys from every push to `main`, so it shows the docs before they are
+  frozen into a release. While `VERSION` still names a released version it is `Dev (main)`.
+- Newest release (the default) at `/docs/`, `/api/`; the working copy at `/docs/dev/`,
   `/api/dev/` with the unreleased banner; older releases at `/docs/X.Y.Z/`, `/api/X.Y.Z/`.
   The former `/next/` URLs of the working copy redirect to `/dev/`. The released versions are
   listed in `versions.json` and `api_versions.json`.
@@ -107,7 +107,7 @@ set `QAROS_DOXYGEN_BIN=/path/to/doxygen` before `npm run build`.
   `docSidebar` items so they follow the browsed version; a plain `to:` (dropdown
   headers, redirects) always opens the newest release.
 - Version fallback on 404: a missing `/docs/...` or `/api/...` page opens the same page in
-  another version that has it (newest release, then `Dev (main)`, then older releases), keeping
+  another version that has it (newest release, then the working copy, then older releases), keeping
   `?query` and `#anchor` (`src/theme/NotFound/Content`, `src/components/VersionFallback`). So
   share unversioned links (`/docs/<page>/`) even for pages only Dev has yet: they open Dev
   now and the release once it ships. It runs in the browser on GitHub Pages' `404.html`, so
