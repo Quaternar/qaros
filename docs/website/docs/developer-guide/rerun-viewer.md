@@ -15,7 +15,7 @@ description: How qaros-rerun streams Rerun into QAROS - its command-line options
 |---|---|
 | `qaros-rerun` | 0.1.1 |
 | Rerun viewer and SDK | 0.40.0 (other SDK versions untested) |
-| QAROS | 0.9.0 or newer; panels from 0.9.0-dev.3177; installed from the Visualizer from 0.10.0 |
+| QAROS | 0.10.0 or newer; install the viewer from the Visualizer |
 | OS | the viewer: Windows x64 on the QAROS PC, with a Vulkan GPU driver. Your logging program: any OS |
 
 Source, releases and the viewer's own design notes: [github.com/Quaternar/qaros-rerun](https://github.com/Quaternar/qaros-rerun).
@@ -286,7 +286,7 @@ QAROS behaviour the viewer works around, with its status: [known issues](https:/
 | `no usable onboarding id ...` | First start with neither `--local-app` nor a code, or another working directory | Add `--local-app`, or `--pairing-code` |
 | Starts, but nothing in QAROS | No `--sink qaros`: the default sink writes PNGs | Start with `--sink qaros --local-app` |
 | Connected, no `target ... found` line | No running target app | Open a Display Receiver, or start the player app on a headset |
-| No panels | No `--panels`; views in a hidden tab; QAROS older than 0.9.0-dev.3177; `qaros-rerun` 0.1.0 beside another app's served panel | Add `--panels`, show the views, update QAROS or `qaros-rerun` |
+| No panels | No `--panels`; views in a hidden tab; `qaros-rerun` 0.1.0 beside another app's served panel | Add `--panels`, show the views, update QAROS or `qaros-rerun` |
 | `QAROS handed back app volume "rerun" closed` | Another viewer holds that volume, or it was closed in the Hub | Start with another `--volume-name` |
 | Nothing in the headset, the log streams | Data outside the volume, no 3D view, left-handed coordinates | Check the `placed with` log line; `--center`, `--scale`, `--up`; `--reset-placement` |
 | An SDK on another PC cannot connect | Firewall, or the wrong address | Allow TCP 9876 for `qaros-rerun.exe`; use the QAROS PC's LAN address |

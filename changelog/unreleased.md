@@ -2320,6 +2320,8 @@ repository; only `Docs` entries are written by hand, under `Unreleased` in `unre
 
 ### Changed
 
+- **Docs:** The site serves 0.10.0 as the newest release and no longer publishes the 0.9.0 docs, which
+  open in 0.10.0. The *RViz*, *Rerun Viewer* and *Blender* pages name QAROS 0.10.0 or newer.
 - **Device apps:** a Quest player without the spatial data permission, which QR code scanning
   needs, asks for it at every start and every return to the app, and opens its permission
   settings when the Quest no longer prompts. A player the Visualizer installs or reinstalls gets
