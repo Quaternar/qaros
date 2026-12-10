@@ -84,8 +84,9 @@ set `QAROS_DOXYGEN_BIN=/path/to/doxygen` before `npm run build`.
   `api_versioned_docs/`, `api_versions.json`). The two lists must match, the config
   refuses to load otherwise (`scripts/docs-versions.js`).
 - The working copy ("current") is labelled after the next minor in `qaros/VERSION`, e.g.
-  `0.11 (dev)`: the site deploys from every push to `main`, so it shows the docs before they are
-  frozen into a release. While `VERSION` still names a released version it is `Dev (main)`.
+  `0.11 (dev)`: the site deploys from every push to `dev`, which contains `main` (ADR-0004), so it
+  shows the next version's docs as they are written. While `VERSION` still names a released
+  version it is `Dev (main)`.
 - Newest release (the default) at `/docs/`, `/api/`; the working copy at `/docs/dev/`,
   `/api/dev/` with the unreleased banner; older releases at `/docs/X.Y.Z/`, `/api/X.Y.Z/`.
   The former `/next/` URLs of the working copy redirect to `/dev/`. The released versions are
