@@ -1371,9 +1371,9 @@ namespace Quaternar.Qaros
     {
         /// <summary>
         /// Runtime <c>bin</c> folder holding <c>qar-runtime-launcher</c>. Leave null: the runtime
-        /// uses the folder its loaded <c>qar-streaming-c.dll</c> came from, which is the installed
-        /// QAROS <c>bin</c> (<see cref="InstalledRuntime.TryGetBinFolder"/>). Set it only for our
-        /// own development builds. A relative path resolves against the current working directory.
+        /// uses the folder its loaded <c>qar-streaming-c.dll</c> came from, wherever the lookup of
+        /// <see cref="InstalledRuntime.Load()"/> found it (normally the installed QAROS <c>bin</c>,
+        /// <see cref="InstalledRuntime.TryGetBinFolder"/>). Set it only for development builds. A relative path resolves against the current working directory.
         /// </summary>
         public string? RuntimeBinariesFolderPath { get; set; }
         /// <summary>

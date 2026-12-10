@@ -103,7 +103,7 @@ namespace Quaternar.Qaros
 
         /// <summary>
         /// Loads <c>qar-streaming-c.dll</c> from <paramref name="libraryPath"/> instead of the
-        /// installation. For our own development builds; a distributed application uses
+        /// lookup <see cref="Load()"/> runs. For development builds; a distributed application uses
         /// <see cref="Load()"/>. Must run before the first QAR call.
         /// </summary>
         public static Result<string> Load(string libraryPath)
@@ -305,7 +305,7 @@ namespace Quaternar.Qaros
         private static Result<string> LoadLocked(string fullPath)
         {
             if (!IsWindows())
-                return Result<string>.Failure(new ResultInfo(StatusCode.NotImplemented, 0, "Loading the installed QAROS runtime is supported on Windows only."));
+                return Result<string>.Failure(new ResultInfo(StatusCode.NotImplemented, 0, "Loading the QAROS runtime is supported on Windows only."));
             if (!File.Exists(fullPath))
                 return Result<string>.Failure(new ResultInfo(StatusCode.LogicError, 0,
                     "QAROS runtime library not found at '" + fullPath + "'. Check QAR_INSTANCE, or repair or reinstall QAROS."));
