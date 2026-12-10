@@ -16,7 +16,7 @@ downloads a pinned, hash-verified Doxygen release (see
 `scripts/doxygen-release.js`) straight from doxygen.nl into
 `doxygen/.tools/<version>/` and `npm run build` runs that copy explicitly
 (`scripts/run-doxygen.js`) — the repo is standalone and does not read
-anything from a sibling Quaternar monorepo checkout or rely on whatever
+anything from a surrounding checkout or rely on whatever
 `doxygen` happens to resolve to on `PATH`. This replaced an earlier setup
 that shelled out to a bare `doxygen` and downloaded a fallback via the `doxygen`
 npm wrapper package: that wrapper's downloaded copy was never wired onto

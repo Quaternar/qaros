@@ -9,7 +9,7 @@ namespace Quaternar.Qaros.Tests
 {
     /// <summary>
     /// App tags, co-process invites and ephemeral storage through the C# binding against real hubs
-    /// of qar-hub-test-ext (GitHub #268, stories A1 to A3): a local app joins with a tag, asks for a
+    /// of qar-hub-test-ext: a local app joins with a tag, asks for a
     /// tagged invite, and a co-process with an in-memory identity joins with it. Every runtime here
     /// lives in this one process.
     /// </summary>

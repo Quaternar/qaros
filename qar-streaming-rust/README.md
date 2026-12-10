@@ -440,10 +440,9 @@ cargo test -p qar-streaming-rust-ext --features e2e -- --nocapture
 python ..\ci\run.py rust --e2e
 ```
 
-`ci/run.py` reads its variables from the environment first, then from an env file: inside the
-Quaternar repository its root `ci.env`, which points `QAROS_NATIVE_BIN` at that repository's
-`windows-x64-relWithDebInfo` build (the CMake target `qar-streaming-c-ext_gtests`), else
-`ci/ci.env`. `python ../ci/run.py capi` runs these tests and the C# tests against one native
+`ci/run.py` reads its variables from the environment first, then from an env file: a `ci.env`
+above this checkout when there is one (a QAROS SDK source build provides one that points at its
+build), else `ci/ci.env`. `python ../ci/run.py capi` runs these tests and the C# tests against one native
 folder, plus the C API suite when `QAROS_C_TESTS_BIN` points at a local build of it (a downloaded
 C API runtime has none, so `capi` reports it as skipped).
 
