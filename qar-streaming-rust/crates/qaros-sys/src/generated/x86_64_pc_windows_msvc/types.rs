@@ -2507,8 +2507,9 @@ const _: () = {
     ["Offset of field: QarRuntimeInfo::c_api"]
         [::std::mem::offset_of!(QarRuntimeInfo, c_api) - 16usize];
 };
-/** @brief Mint a co-process invite: a one-time invite for a process this app
-starts on the same PC (a companion in another language, a helper process).
+/** @brief Mint a co-process invite: an invite for a process this app starts on
+the same PC (a companion in another language, a helper process), good for
+every start of that process while this session lives.
 
 The hub binds the invite to the peer id it remembers for this session's
 approval and app_tag (see QarOnboardLocalAppTagExt), so the co-process joins
