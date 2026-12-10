@@ -24,11 +24,10 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
   coverage, black content included, and the Quest reprojects the stream itself. Every headset
   takes its stream size and bitrate from a preset scaled to
   its display (Quest 2, 3, 3S and Pro, Samsung Galaxy XR, XREAL Project Aura; METALENSE 2 and any
-  other headset keep today's 1272x720 per eye at 90 fps and 60 Mbit/s, now with depth). A Quest
-  streams 1600x1600 per eye at 90 fps and 100 Mbit/s (Quest 2, 3S and Pro scaled from it): more
-  than METALENSE for the wider field of view, and no more than the player's warp holds on a Quest 3
-  (2000x2000 dropped it to about 61 fps, 1600x1600 holds about 71 of 72); its bitrate is still to
-  be confirmed on the device. Depth, or the Quests' alpha band, adds a strip below the colour rows. Presets are capped to the decoder (METALENSE
+  other headset keep today's 1272x720 per eye at 90 fps and 60 Mbit/s, now with depth). A Quest 3
+  streams 1680x1760 per eye at 90 fps and 100 Mbit/s, the view its runtime recommends, so the
+  player shows it one to one (Quest 2 and 3S stream 1488x1528 at 76.9 Mbit/s, Quest Pro 1464x1528
+  at 75.7 Mbit/s, scaled from it); its bitrate is still to be confirmed on the device. Depth, or the Quests' alpha band, adds a strip below the colour rows. Presets are capped to the decoder (METALENSE
   and the Android XR devices H.264 level 5.2, Quests level 6.0) and 100 Mbit/s: the Galaxy XR
   preset streams 1776x1920 per eye at 60 fps and 100 Mbit/s (not yet tried on a device). To change a value for one headset, set `stream.*`, `depth.enable`,
   `alpha.enable` or `encoder.bitrateKbps` in the Visualizer (Debug mode, Tools, Streamer) or in a drop-in of
@@ -559,9 +558,69 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 
 ### Added
 
-- **Docs:** a missing page opens the same page in another docs version that has it: a link to
-  `/docs/<page>/` or `/api/<page>/` written while the page is only in *Dev (main)* opens Dev, and
-  the release once it ships, so links shared today keep working after the next release.
+- **Device apps:** a headset connected to the hub PC through an OpenXR runtime installed there
+  (SteamVR, Meta Link, PICO Business Streaming, ...) can be a target: the new
+  `qar-openxr-generic` renders it straight into the runtime, without Holographic Remoting and
+  without a player on the headset. It renders on the GPU the runtime asks for, and drives the
+  hands from the controllers (and hand joints where the runtime has them).
+- **Visualizer:** Devices, Invite device has a **PC headset** tab: pick the PC's active OpenXR
+  runtime, any runtime installed on the PC (also PICO Business Streaming's unregistered one) or a
+  manifest file, and **Start on this PC**. The chosen runtime is used for that headset only; the
+  PC's active runtime stays as it is. Started headsets are listed under **PC headsets**.
+- **Runtime:** ANARI apps on the VisGL backend (Blender's default) draw tangent-space normal
+  maps (`physicallyBased` `normal` sampler with `vertex.tangent`), as VisRTX does: a Blender
+  material's Normal Map node now shows its relief on VisGL too.
+- **Visualizer:** Sources lists **ParaView**: Launch starts the newest ParaView with ANARI found
+  on the PC (Kitware's Windows download, 6.x, per user or in Program Files) rendering through the
+  QAROS ANARI device, which streams its view to your targets. No environment variables to set and
+  no ANARI setting to change in ParaView. The first dataset you open is fitted into the app volume,
+  whatever its units. Greyed out when no such ParaView is installed; **Locate...** (or **Locate
+  another folder...** in its menu) points it at a ParaView elsewhere, such as an unzipped download.
+- **Runtime:** the ANARI device parameter `qar.fitScene` (BOOL; environment `QAR_ANARI_FIT_SCENE`)
+  fits the first non-empty scene the device renders while streaming into the app volume, once, for
+  applications that cannot send `qar.fitBox`. Off by default.
+- **Visualizer:** the Devices tab's Wi-Fi card warns when a rooted headset's Wi-Fi is in power save
+  (~20 ms more delay, stutter) and turns it off with **Turn off**. It lasts until the headset
+  reconnects. Unrooted devices show nothing.
+- **Mixer:** under fast head movement, the background beside thin objects (rods, wires, a hand
+  ray) stays in place instead of moving with the object. On by default; it costs more GPU time per
+  source, most with dense thin geometry in view. Set `"warpBackgroundCorrection": false` in the
+  mixer config (or `QAR_WARP_BACKGROUND_CORRECTION=0`) to turn it off.
+- **Visualizer:** record a receiver or a camera blending (the observer view of Tools, Observer) to
+  MP4 from the new **Recordings** section of the Stereo Display panel: pick the source, press
+  **Record**, and **Stop** on its row. It records the left colour image at the stream's own size,
+  whether or not a view shows it, encoded on an NVIDIA GPU (NVENC; H.265 when the GPU has it,
+  else H.264, or chosen in **Codec**). Files go to `Videos\Quaternar` by default (**Folder**) as
+  `<source>_<yyyyMMdd-HHmmss>_<NNN>.mp4`, cut every 5 minutes (**Segments**: Continuous, 1, 5 or
+  10 minutes), each finished file final on disk while the next is written. Several sources can
+  record at once. Without an NVIDIA GPU a recording fails with a message on its row. The settings
+  are not kept across restarts yet. The section shows in Debug UI mode only. When a recording
+  ends, a notification names the source, the number of files and the last file, with **Copy
+  path** and **Open folder**; **Open folder** in the section opens the recordings folder. A camera
+  blending's recording pauses while the window is minimized or hidden to the tray, and any
+  recording pauses while its receiver is paused; the paused time is left out of the file.
+- **Device apps:** when an app stops an Android headset with `qar_session_kill_target_app`, the player leaves the session and shows its pairing code, as after a Forget; the app keeps running, and a new invite or code brings the headset back without pairing again.
+- **Mixer:** an app volume's name tag has an edit toggle beside it, the same as the hand menu's App
+  Volumes toggle: press it, near or with the hand ray, to edit the volume's box (its handles
+  appear, the toggle shows a lit pen), and press it again to end the edit (crossed pen). The two
+  toggles follow each other. The one at the tag is greyed out while another user edits the box or
+  moves its content.
+- **Mixer:** an app volume's corner handles resize the box's width, height and length on their
+  own: each side follows your hand along its own axis, so pulling a corner sideways makes the box
+  wider only. Pull along the corner's diagonal to grow all three. Each side snaps to 25 cm, at
+  least 0.5 m.
+- **Mixer:** hold an app volume's name tag to move the volume: pinch the tag, near or with the
+  hand ray, and keep the hand still while the bar under it fills (0.75 s); the volume then follows
+  your hand until you let go. No need to start editing the box first. While you edit the box, the
+  tag moves it right away, without the hold.
+- **Mixer:** the hand menu opens from either hand: its button shows on whichever palm faces you,
+  one hand at a time, and you press it with the other hand. The menu opens beside that wrist,
+  toward your body, and stays on that hand until you close it.
+- **Visualizer:** Controls > Hand has **Other hand palm up** (Developer mode): the simulated hand
+  you are not pointing with is held up in front of the camera, palm toward it, so the mixer's hand
+  menu can be opened and used from the Visualizer. Switch **Hand** to raise the other palm.
+  **This hand palm up** turns the hand you point with palm to the camera too, so both palms face
+  it; **Pitch** then tilts it away. While the hand has the mouse, **U** and **O** flip the two.
 - **Device apps:** the Android player (0.10.1) keeps its log in a file on the headset, one file
   per app start, so the log of the last session can always be fetched, release builds included:
   `adb pull /sdcard/Android/data/com.quaternar.qaros.player/files/logs` (METALENSE:
@@ -2078,6 +2137,9 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
   - `qaros-sys` ports the remaining `qar_*_default()` initializers: the planned peer id, member-hub
     invitation, remote-app grant, join-as-member, device identity, target-app invite, video
     sender, GUI panel stream and URL, and gesture allowed-peers structures.
+- **Docs:** a missing page opens the same page in another docs version that has it: a link to
+  `/docs/<page>/` or `/api/<page>/` written while the page is only in *Dev (main)* opens Dev, and
+  the release once it ships, so links shared today keep working after the next release.
 - **Docs:** a new *Before You Start: Start QAROS and Add a Receiver* page in the User Guide's *Supported Apps*
   (https://docs.quaternar.com/docs/dev/user-guide/supported-apps/start-qaros-and-add-a-receiver)
   starts QAROS, opens the Visualizer, adds a Display Receiver from the **Stream Graph**'s
@@ -2266,13 +2328,51 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 
 ### Changed
 
-- **C API:** `qar_session_kill_target_app` (C# `KillTargetApp`) stops any target app: a HoloLens's OpenXR desktop app, a headset player and its relay, or a Visualizer receiver (kept). Nothing is remembered.
-- **Docs:** *TerraExplorer* in the User Guide's *Supported Apps*
-  (https://docs.quaternar.com/docs/dev/user-guide/supported-apps/terraexplorer) matches the HoloLens
-  add-on that no longer waits for its install/update offer: TerraExplorer connects at once, a missing
-  QAROS shows **Not installed**, **Update QAROS** stays available while TerraExplorer is connected (a message
-  asks you to save and close TerraExplorer; **OK** starts the setup and closes it), and the buttons say QAROS. The Skip and
-  Close answers, the handheld Connect screen and their screenshots are gone.
+- **Device apps:** a Quest player without the spatial data permission, which QR code scanning
+  needs, asks for it at every start and every return to the app, and opens its permission
+  settings when the Quest no longer prompts. A player the Visualizer installs or reinstalls gets
+  its permissions granted at install.
+- **Device apps:** pairing a headset again always works without restarting the player: a pairing
+  by code at once replaces an invite the headset has not started joining with, and a join the hub has not answered
+  in 15 s is given up, so the headset shows a new code at once. A headset whose clock differs from
+  the PC's keeps retrying a connection QR code or a code pairing as long as the PC's hub takes it.
+- **Mixer:** a GUI panel's title bar (size-editing pen, display name, minimize) is no longer part
+  of the panel. It appears outside it only while a hand is at the panel, above the top edge or
+  below the bottom edge, whichever is nearer where the hand points, and hides half a second after
+  the hand leaves. The page or stream takes the whole panel. Minimize leaves the minimized bar
+  where the pressed bar was, at the top or below the panel, and restoring grows the panel back from
+  the bar to where it was. The bar is a rounded plate, the colour of an app volume's name tag,
+  showing only the panel's name ("…" without one); point at it or reach for it and it widens to
+  show the pen and minimize. A minimized panel is the same plate with its name, widening to its
+  restore button. Pinching beside the plate, along the panel's width, still moves the panel.
+- **Visualizer:** a simulated two-hand scale press also aims at the band just above and below a
+  panel, where the mixer now shows its title bar. A mouse click or drag there presses the title
+  bar's buttons and moves the panel; the strip just inside the panel's top edge is now its page.
+- **Mixer:** the hand menu's glow and press ripple show only over the menu window and its close
+  button (X), no longer in the empty space beside the X. The X now reacts to a press up to 5 mm
+  outside its drawn edge, so it is easier to hit.
+- **Mixer:** an app volume's box outline is no longer always shown. Its edges appear only within
+  25 cm of an index fingertip or of where a hand's ray meets the box, on the near side of the box
+  as well as the far side, and the whole box shows while the volume is being edited or while a
+  hand gesture moves, turns or scales its content, so content carried to a side is not cut off
+  by an invisible box. The focused volume is shown by a brighter blue plate behind its name tag.
+- **Mixer:** every app volume rotation and scale handle you see past the box (on a face turned
+  toward you, or on its outline) can be grabbed with the hand ray, and highlights when the ray is
+  on it. Before, only the one handle of each kind nearest you could be. Handles behind the box
+  still take no ray, so aiming through the box never grabs them.
+- **Runtime:** ANARI apps on the VisGL backend (Blender's default) now light metal and other
+  materials with an environment image (`hdri` light): metal reflects it, matched to Blender's
+  EEVEE, instead of showing only the lamps' highlights. Blender streams its World there, and in
+  Material Preview the viewport's studio HDRI. The constant ambient light now also reflects off
+  metal, so lit surfaces get slightly brighter.
+- **Runtime:** the StereoKit source starts with an empty scene when its sample model is not installed, instead of failing.
+- **Device apps:** the HoloLens relay stamps each tracking pose with the time its views were located at, on the same clock as the render request's display time, instead of the time it was sent; the two kinds of pose now arrive in time order.
+- **Visualizer:** when a headset refuses a QAROS Player install because of the player already on it, the Visualizer uninstalls that player with its data, installs again and shows **Reinstalled**; pair the headset again.
+- **Device apps:** the Android player's version code rises with every build, so a later build always installs over an earlier one.
+- **Mixer:** a two-hand scale has no limit any more; it multiplies the app volume's current scale.
+- **Visualizer:** a hub accepts one Visualizer at a time; a second one is refused with "Another Visualizer is already connected to this hub" until the first closes or crashes.
+- **Visualizer:** a Visualizer window covered by other windows no longer pauses its streams; only a minimized or hidden window does.
+- **Visualizer:** the Logs panel collects peer logs by default, so apps' logs stream in automatically; turn it off with the Collect toggle or in Settings > Debug. Everyone starts with Collect on, including users who had it off.
 - **Mixer:** hand gestures move an app volume's content only on purpose. A one-hand drag starts
   after 0.16 s of pinch instead of 0.08 s, and a wrist turn waits for it too, so lowering the hands
   or resting them on a keyboard clicks at most. A drag, two-hand scale or rotation now needs the
@@ -2620,7 +2720,8 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
   **Reset to a new install...** then, instead of after ten restarts.
 - **Visualizer:** the mouse drives a GUI panel's title bar the way a headset finger does: a click
   presses the edit or minimise button under it, and a drag grabs the bar so the panel follows the
-  cursor. A double-click on the title bar still opens the panel in a Visualizer window (on a button it
+  cursor, also when the drag starts the moment the button goes down (the grab takes a moment
+  after the press, then the panel catches up with the cursor). A double-click on the title bar still opens the panel in a Visualizer window (on a button it
   also presses the button twice). A minimised panel can be clicked (its maximise button), and while
   its size is being edited a drag on a resize handle beside or just inside its edges resizes it.
 - **Visualizer:** the StereoKit source app centres every model it shows and scales it to fit its
@@ -2963,6 +3064,9 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
   moment, sends a held request when the pacer wanted it instead of up to a frame early, ignores
   latency measured across a stalled step, and moves the lead only when most recent frames agree on
   a new value.
+- **C API:** `qar_session_kill_target_app` (C# `KillTargetApp`) stops any target app: a HoloLens's OpenXR desktop app, a headset player and its relay, or a Visualizer receiver (kept). Nothing is remembered.
+- **C API:** a gesture rule mapped to app scale always multiplies the current scale, with no 0.001–1000 limit; `app_scale_sensitivity_mode` shapes only translations.
+- **C API:** every application streams its Info+ log records to the session over reliable messaging while a peer listens (safety cap 500/s), even with console and file logging off; set `QAR_NETWORK_LOGS=0` to opt out.
 - **C API:** an untagged build reports its version (`qar_runtime_info`,
   `qar_peer_spec_get_version_id`, C# `PeerSpec.VersionId`) as `X.Y.Z-<commits>+<sha>`, for
   example `0.10.1-34+bdd9afb7` (was `X.Y.Z-dev.<commits>+<sha>`). It still sorts below every
@@ -3158,6 +3262,12 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
   on this machine (protected by another user's, machine's or TPM's key, or altered) reports
   `QAR_STATUS_ONBOARDING_RE_PAIR_REQUIRED`; the slot is never deleted on read. Onboarding the same
   onboarding id with a code replaces that slot, and only that one. (#203)
+- **Docs:** *TerraExplorer* in the User Guide's *Supported Apps*
+  (https://docs.quaternar.com/docs/dev/user-guide/supported-apps/terraexplorer) matches the HoloLens
+  add-on that no longer waits for its install/update offer: TerraExplorer connects at once, a missing
+  QAROS shows **Not installed**, **Update QAROS** stays available while TerraExplorer is connected (a message
+  asks you to save and close TerraExplorer; **OK** starts the setup and closes it), and the buttons say QAROS. The Skip and
+  Close answers, the handheld Connect screen and their screenshots are gone.
 - **Docs:** *Rerun* in the User Guide's *Supported Apps* is now one tutorial
   (https://docs.quaternar.com/docs/dev/user-guide/supported-apps/rerun) that starts on a PC
   without Rerun and sets the viewer up in three ways, in order: from the Visualizer's **Rerun** row
@@ -3477,18 +3587,95 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 
 ### Fixed
 
-- **Docs:** the *HoloLens 2* installation page names the process that connects to the player:
-  QAROS's OpenXR desktop process on the PC (`qar-openxr-desktop`), not a `qar-hololens-desktop`
-  service.
-- **Docs:** the *Rust API* reference shows its version bar as a line above the page, not as an empty
-  column left of rustdoc's sidebar.
-- **Docs:** the *Unity* guide lists the MRTK packages `com.quaternar.streaming.mrtk` depends on:
-  MRTK Core, Input, UX Core and Standard Assets. MRTK UX Components and Extended Assets are no
-  longer needed, the MRTK sample scene included.
-- **Docs:** the Blender page names the supported Blender versions, 4.5 LTS to 5.2, and says Blender 5.3 is not supported yet.
-- **Docs:** *Stream to a 3D Monitor* identifies the interlaced output's calibration-pattern
-  checkbox and directs two-screen rigs to the calibration wizard.
-
+- **Mixer:** on Windows with an NVIDIA GPU, the mixer no longer loses its GPU device and restarts
+  about two seconds after a second source starts streaming into it (crash report reason
+  `VulkanDeviceLost`, NVIDIA event 153 in the System log); every stream on the mixer dropped and
+  reconnected. Nothing to change on your side.
+- **Runtime:** a headset paired over a VPN (ZeroTier, Tailscale) or another network than the PC's
+  first adapter now joins the session: the hub hands it the session at the PC address it paired
+  or renewed at, before its other addresses. It got its certificate there, then tried only the
+  first adapter's address and the PC's `.local` name, and never appeared in the Visualizer. In the
+  Pair Headset dialog, pick the PC's VPN address in the Network row.
+- **Runtime:** ParaView (6.2, its own ANARI build) no longer crashes with heap corruption when it
+  closes after rendering through the QAROS ANARI device (`ANARI_LIBRARY=qaros`, the
+  **environment** ANARI library).
+- **Device apps:** the Android player keeps the headset's Wi-Fi out of power save while it runs. In
+  power save every packet waited ~20 ms, poses reached the PC in bursts and the stream stuttered.
+  Player 0.10.1.
+- **Device apps:** an Android headset's stream keeps more of its frame rate while the headset's
+  poses arrive late: the PC waits at most 25 ms for a pose before reusing the last one, where it
+  waited up to ~50 ms on Windows.
+- **Device apps:** thin objects in a depth stream (rods, lines, the hand ray) stay in place and in one
+  piece in the Android player while the head moves fast; they bent, broke and doubled beside a slow
+  source. The background right beside a thin object can now move with it, by up to 8 px.
+  Player 0.10.1.
+- **Visualizer:** the warped view keeps thin objects narrower than its warp mesh in place while the
+  camera moves, instead of moving them with the background behind them.
+- **Runtime:** in a session a primary and a member hub share, each hub now starts mixers only for
+  the Visualizer receivers, camera views and target apps on its own PC, and serves only the
+  headsets paired to it. Streams between a source and a target on the same PC keep working after a
+  member joins, instead of every stream in the session stopping because both hubs claimed every
+  target. A member's own headsets resume once the member has heard from its primary after the
+  join. Update every hub of a shared session: a hub without this fix still claims every target and
+  stops those streams.
+- **Device apps:** a GPU reset while a HoloLens streams over Holographic Remoting no longer ends
+  the HoloLens' session. The HoloLens shows nothing for the few seconds the mixer takes to restart,
+  keeps its remoting connection and gets the stream back without being invited again. Before, the
+  serving app ended its remoting session as soon as the mixer's stream closed, and the hub then
+  stopped the HoloLens' whole pipeline.
+- **Mixer:** a mixer whose GPU device was lost exits at once instead of after 5 s.
+- **Device apps:** the Android player reprojects a depth stream at full frame rate again. Since
+  0.10.0-rc.1 its warp cost 9.8 ms of the 11.1 ms frame on a METALENSE 2, which showed the stream
+  at about 58 fps instead of 90.
+- **Mixer:** hands scaling or dragging an app volume no longer also tap or drag a GUI panel
+  whose content their rays cross. The volume keeps those pinches until release.
+- **Visualizer:** the mouse ray's hover label no longer covers a GUI panel's name on its title
+  bar or minimized bar; the cursor ring remains visible.
+- **Runtime:** stopping and restarting a built-in source keeps its app volume's placement and
+  size, even after other sources change the launch order or the hub restarts.
+- **Visualizer:** the Stream Graph and peer lists name a StereoKit or CPU Renderer source started
+  from **Source Applications** by its preset name, instead of a generated one such as
+  "eager_lovelace".
+- **Visualizer:** the mouse cursor no longer hovers, labels or focuses the volume of a stopped
+  source app that the view no longer shows.
+- **Visualizer:** the MCP's `why_not` for an app whose tile offers **Install** says to press
+  Install, instead of asking for a web address or a Refresh.
+- **Runtime:** a Visualizer that crashed or was ended comes back by itself, and the tray's
+  **Open Visualizer** works after it. Before, the launcher could stop restarting its services and
+  answering the tray once a child process ended while another process still held its output.
+- **Runtime:** a source app stopped in **Source Applications** (or one that exits and is not
+  restarted) leaves every view at once. Before, its volume stayed for minutes with
+  **Reconnecting...**. The volume keeps its place and comes back when the app starts again.
+- **Visualizer:** the MCP's `viz_window_focus` (and `viz_tab_select`) on a sidebar panel opens its
+  group on its tab. Before, it answered ok and the sidebar kept showing the previous panel.
+- **Visualizer:** selection checkboxes in **Rooms**, GUI panels and app volumes are drawn as
+  outlined boxes, no longer like blank buttons next to the row's icons.
+- **Visualizer:** every checkbox drawn by a form row, a wrapped label or an option card (for
+  example **Controls** > **Hand** > palm up) is an outlined box too.
+- **Mixer:** a hand press no longer clears and restores the volume focus for a moment. A brief
+  panel touch at the start of the press emptied the focus, which turned the focused volume's name
+  tag off and on and wrote the change to the session twice per press.
+- **Visualizer:** a name without spaces that does not fit its row (a device in **Rooms**) stays on
+  one line, cut with "...", and shows in full on hover, instead of breaking mid-word.
+- **Visualizer:** in **Sources** > **Approved apps**, the "Approved ... · last seen ..." line wraps
+  inside its card instead of running past the card's right edge.
+- **Visualizer:** an app restarted a minute or more after it stopped is listed with its volume and
+  pipeline again in **Streams** and the Stream Graph, instead of as a "Standalone media stream".
+- **Mixer:** a volume taken off a view (a stopped app, a hide) gives up its focus there, and a
+  volume started after it is focused on its own again.
+- **Runtime:** an ANARI app on VisGL that releases its device before using it (a quick
+  start and stop, a probe) no longer crashes. VisGL freed an OpenGL context it had not created yet.
+- **Device apps:** a ZED camera streams its colour image again; since 0.10.0-rc.1 only its depth
+  arrived and the colour was black.
+- **Device apps:** a headset that slept or was taken off for more than 2 minutes gets its relay back within seconds of waking.
+- **Visualizer:** a QAROS API app started from the launcher or **Source Applications** starts at once with no target app online and keeps running when the last one leaves.
+- **Visualizer:** a receiver that another app forgets (e.g. TerraExplorer) is stopped, not removed: it stays in the Visualizer and starts again from there. The remembered-devices list refreshes after such a forget.
+- **Packaging:** uninstalling QAROS removes `share\` (the web app adaptation kit) with the rest of
+  the installation. Before, the kit stayed behind and kept `C:\Program Files\Quaternar\QAROS`.
+- **Visualizer:** **Set up HoloLens** opened from another app shows the install QR code at once with **App Installer** selected, every QR and device setup dialog has a **Close** button, and the Visualizer comes to the front.
+- **Visualizer:** the Blender tile offers no Install, Update or Launch with the QAROS add-on in Blender 5.3
+  or newer, which crashes in the GPU driver with it; it says "Blender 5.3 is not supported yet (4.5–5.2)".
+  A release's `max_blender_version` sets the newest supported Blender.
 - **Visualizer:** **Launch** works right after **Install** in an app's dialog (Rerun, ROS 2 Rviz,
   the Blender add-on, web app adaptations). Before, **Executable** stayed empty until the dialog
   was closed and reopened. **+** > **Open QAROS supported app** with a `qaros-rerun.exe` no longer
@@ -4093,6 +4280,53 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 - **Mixer:** no longer crashes when an app that shows a website panel (the RViz plugin, for
   one) restarts and creates its panels again. The mixer restarted and the headset lost its view
   for a moment.
+- **SDK:** an application that exits on Windows with a session still open (it never destroyed its
+  session or, as ParaView, never released its ANARI device) no longer crashes with an access
+  violation during process exit. Destroying the session before exit is still the supported path.
+- **SDK:** after a hub start with several apps and devices connecting at once, a client loads the
+  app volumes, GUI panels, rooms and peers stored on the hub. A read the hub's storage did not
+  answer within the query timeout counted as "nothing stored", so a client could stay without them
+  (a mixer showed no app volumes), and a client still missing some asked again every 300 ms, which
+  kept the storage late for minutes. Such a read now counts as unanswered and is repeated later
+  each time, up to every 8 s. Nothing to change in the application.
+- **SDK:** a receiver no longer waits for good on a stream whose sender gave it up before its first
+  frame. When a session reopen delays the sender's negotiation, the receiver can answer after the
+  sender stopped waiting; it then held a connection that would never deliver, and the sender
+  waited for a new request that never came (seen as a headset stuck on "Loading..." with its
+  mixer paused). The receiver now notices that the sender's end of the connection is gone, about
+  4 s after it started waiting, and reconnects. Nothing to change in the application.
+- **SDK:** the library's console and file log keep writing after one write to them fails (a full
+  or closed stdout pipe, a full disk). The log used to stop for the rest of the process. A failed
+  output is retried at most every few seconds, and once it works again a `WARN` line says how many
+  lines were lost. Nothing to change in the application.
+- **C API:** render senders that begin frames at the same time -- two or more senders, or one
+  with `qar_render_sender_begin_frame_async` -- no longer end the process now and then with a pure
+  virtual function call (`0xE0510002`) or an access violation when a begin-frame's cancel token is cancelled or times out
+  as the frame begins. The same holds for `qar_render_sender_create` and
+  `qar_render_sender_create_async` cancelled while the sender is built. The async begin-frame's
+  result callback still runs on a library thread, so destroying the sender from inside it stays
+  allowed.
+- **C API:** a render sender whose begin-frame was cancelled just as it reserved its frame no
+  longer fails every later `qar_render_sender_begin_frame` and `_async` with
+  `QAR_STATUS_RENDERING_PRODUCER_UNABLE_TO_DO_BEGIN_FRAME` ("only one pending or acquired send
+  cycle is allowed"); the cancelled call gives the frame back.
+- **C API:** cancel tokens with a timeout (`qar_cancel_token_create_with_timeout`,
+  `qar_cancel_token_cancel_after`) no longer end the process now and then with a pure virtual
+  function call or an access violation when the timeout expires as the token is cancelled or destroyed. Handles created
+  from several threads at once -- cancel tokens, sessions, render senders, frame infos, app
+  volumes, panels -- are always distinct; two concurrent creates could get the same handle, and
+  two timeout tokens sharing one could deadlock the threads creating them.
+- **C API:** progress callbacks of target-app invite and kill (and other calls that report progress) now get the messages reported before the result; on a slow host they could be dropped.
+- **SDK:** a receiver paused while a frame was outstanding no longer leaves a restarted sender without a destination: after a reconnect the frame is handed to the new connection before the pause is re-applied.
+- **C API:** `qar_session_kill_target_app` and `qar_session_kill_target_app_async` return the new `QAR_STATUS_HUB_TARGET_APP_NOT_HOSTED` (3103) when this machine's hub has no way to stop the target app: another hub's, one launched outside QAROS that is neither a headset player nor a Visualizer receiver, or one already stopped. Nothing is stopped, and the message names the peer. Before, such a kill ended in `QAR_STATUS_UNCLASSIFIED` with an empty message (the hub's silent reply made the retry hit its replay check). A hub on another machine still never answers, so that call times out as before. The C# `StatusCode` enum gains `HubTargetAppNotHosted = 3103`.
+- **SDK:** joining sessions retry missing peer and partially received shared-object state after
+  lost startup reads, so source apps can find connected targets without an application restart.
+- **SDK:** a render sender finds a request's own pose when the device sends its tracking poses
+  out of time order, such as a headset that stamps the request pose with the future display time
+  and tracking samples with the time they were taken. Poses are kept ordered by their time, and a
+  pose with the time of one already received replaces it. Before, the sender waited up to 20 ms
+  for a pose it already held and rendered with a predicted one, so everything it drew shook
+  against the headset's own holograms. Nothing to change in the application.
 - **SDK:** a render sender created with `RenderLoop::FreeRunning` (C API
   `QAR_RENDER_LOOP_FREE_RUNNING`) predicts its pose for the display tick its frame is first shown
   on. It predicted for the moment the frame would be ready, which falls between two ticks, so the
@@ -4370,6 +4604,17 @@ are written here by hand, under `Unreleased`; every other entry is overwritten.
 - **SDK:** several render senders that join one app volume at the same moment all get their
   target added. Before, concurrent adds could overwrite each other, and the dropped targets never
   received a stream.
+- **Docs:** the *HoloLens 2* installation page names the process that connects to the player:
+  QAROS's OpenXR desktop process on the PC (`qar-openxr-desktop`), not a `qar-hololens-desktop`
+  service.
+- **Docs:** the *Rust API* reference shows its version bar as a line above the page, not as an empty
+  column left of rustdoc's sidebar.
+- **Docs:** the *Unity* guide lists the MRTK packages `com.quaternar.streaming.mrtk` depends on:
+  MRTK Core, Input, UX Core and Standard Assets. MRTK UX Components and Extended Assets are no
+  longer needed, the MRTK sample scene included.
+- **Docs:** the Blender page names the supported Blender versions, 4.5 LTS to 5.2, and says Blender 5.3 is not supported yet.
+- **Docs:** *Stream to a 3D Monitor* identifies the interlaced output's calibration-pattern
+  checkbox and directs two-screen rigs to the calibration wizard.
 - **Docs:** *Onboarding and Sessions*: onboarding as a local app (`QarOnboardLocalAppExt`) works on
   Linux too; the page said Windows only.
 - **Docs:** *Custom GUI Panels* and *Limits and Behaviors to Design Around*: `get_or_create` on
