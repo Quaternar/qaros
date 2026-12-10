@@ -1279,8 +1279,8 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
   `ANARI_LIBRARY=qaros` and streams its scene to every QAROS target, rendered from each target's eyes.
   It ships no rendering backend: install one (NVIDIA VisRTX, Intel OSPRay, VisGL, Helide) next to
   the application or next to `anari_library_qaros.dll`, or name it with `QAR_ANARI_BACKEND`.
-  Streaming is configured with `QAR_ANARI_*` environment variables or `qar.*` device parameters
-  (`docs/anari-device/README.md`). With no onboarding code or launch invite (`qar.onboarding`,
+  Streaming is configured with `QAR_ANARI_*` environment variables or `qar.*` device parameters.
+  With no onboarding code or launch invite (`qar.onboarding`,
   `QAR_ANARI_ONBOARDING_FILE`) it joins the QAROS on this PC: the first start asks you to allow the
   application in the visualizer's Source Applications, later starts join without asking.
 - **Visualizer:** rail buttons can be dragged up or down to reorder the left rail; the order is
@@ -1411,7 +1411,7 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
   automatically is first tried in a separate process (`qar-anari-backend-probe.exe`, in the same
   folder), so one that crashes on this PC's GPU driver is skipped instead of closing the
   application. Streaming is configured with
-  `QAR_ANARI_*` environment variables or `qar.*` device parameters (`docs/anari-device/README.md`).
+  `QAR_ANARI_*` environment variables or `qar.*` device parameters.
   An upgrade keeps the component; `/NoANARI` removes it, and uninstalling removes the PATH entry.
 - **Packaging:** the setup and the uninstaller wear the QAROS look (the logo, the hub splash
   screen's navy and the visualizer's dark theme, a "DEMO" badge for the demo), show the QAROS
@@ -2007,7 +2007,7 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
   at most 8, `qar://` only); the device puts them in its CSR, keeps them in its stored identity
   (`StoredClientIdentity::ExtraUriSans`, identity record version 2, older records read with none)
   and names them in every renewal CSR. A device paired at a member hub so names the member, and an
-  EST CA issues and renews its certificate (docs/hub-topology G9).
+  EST CA issues and renews its certificate.
 - **SDK:** a member join reply carries `sasNonce` (Pending only): the nonce the 6-digit SAS of the
   primary's pending entry is over, so the joining hub shows the same digits as the primary.
 - **SDK:** `qar::ca::FormatTrustAuthorityFingerprint` (the trust-authority key's SHA-256 as
@@ -3196,8 +3196,8 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
   that does not answer is rejoined as before, and a certificate the hub refuses fails with
   `OnboardingRePairRequired` (`QAR_STATUS_ONBOARDING_RE_PAIR_REQUIRED`).
 - **SDK:** the discovery announcement is version 3: a hub announces its role (`hubRole`: primary,
-  or member with its primary's id and name) under the announcement's signature (docs/hub-topology
-  D38). Readers accept versions 2 and 3 and refuse newer ones, unknown fields and `hubRole` in a
+  or member with its primary's id and name) under the announcement's signature.
+  Readers accept versions 2 and 3 and refuse newer ones, unknown fields and `hubRole` in a
   version 2 announcement; a client that reads only version 2 refuses a new hub's announcement.
 - **SDK:** a device whose session certificate has expired asks its hub once more before it
   reports `OnboardingRePairRequired` (`QAR_STATUS_ONBOARDING_RE_PAIR_REQUIRED`), instead of
