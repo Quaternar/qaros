@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Quaternar.Qaros.Tests
 {
-    // App tags (GitHub #268): the courtesy checks of the binding and how a tag, a co-process
+    // App tags: the courtesy checks of the binding and how a tag, a co-process
     // invite request and ephemeral storage reach the C structs. No native library needed.
     public sealed class AppTagTests
     {

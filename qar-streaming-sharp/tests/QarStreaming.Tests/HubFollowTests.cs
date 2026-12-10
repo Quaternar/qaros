@@ -11,7 +11,7 @@ using Xunit;
 namespace Quaternar.Qaros.Tests
 {
     // P/Invoke layer of qar-hub-test-ext: a real secured primary hub that rotates its session,
-    // never shipped (Quaternar repository, qar-common-lib/test/hub_test_ext/README.md). The plain
+    // built only with the QAROS SDK sources and never shipped. The plain
     // hub of qar-streaming-c-ext cannot rotate.
     internal static class HubTestExtNativeMethods
     {
@@ -43,7 +43,7 @@ namespace Quaternar.Qaros.Tests
             Check(HubTestExtNativeMethods.qar_hub_test_ext_create(Encoding.UTF8.GetBytes(_root + "\0"), out _hub), "create");
         }
 
-        /// <summary>Whether qar-hub-test-ext.dll sits beside the tests (only in the Quaternar repository).</summary>
+        /// <summary>Whether qar-hub-test-ext.dll sits beside the tests (only from a QAROS SDK source build).</summary>
         public static bool IsAvailable
         {
             get { return File.Exists(Path.Combine(AppContext.BaseDirectory, HubTestExtNativeMethods.LibraryName + ".dll")); }
@@ -98,7 +98,7 @@ namespace Quaternar.Qaros.Tests
         public HubTestExtFactAttribute()
         {
             if (!HubTestExt.IsAvailable)
-                Skip = "qar-hub-test-ext.dll is not beside the tests; build qar-hub-test-ext_gtests in the Quaternar repository.";
+                Skip = "qar-hub-test-ext.dll is not beside the tests; point QAROS_HUB_TEST_EXT_BIN at an SDK build that has it.";
         }
     }
 
@@ -114,7 +114,7 @@ namespace Quaternar.Qaros.Tests
         // the reconnect.
         private static TimeSpan FollowBudget { get { return ExtTime.Scaled(TimeSpan.FromSeconds(60)); } }
 
-        // docs/hub-topology D9, D11: the same Session follows its hub's rotation, and GetId returns
+        // The same Session follows its hub's rotation, and GetId returns
         // the new session id once it has moved.
         [HubTestExtFact]
         public void GetIdReturnsTheNewIdAfterARealRotation()

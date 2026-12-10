@@ -4,8 +4,8 @@
     and their dependencies. First match wins:
       - an explicit -p:QarStreamingNativeBinDir=...;
       - the QAROS_NATIVE_BIN environment variable;
-      - a qaros-native.props found above this folder: a repository that embeds qaros (the
-        Quaternar monorepo) injects its own build output that way;
+      - a qaros-native.props found above this folder: a QAROS SDK source build that
+        embeds qaros injects its own build output that way;
       - the QAROS package drop folder, package/bin.
     QarHubTestExtBinDir (the folder of qar-hub-test-ext.dll, see Directory.Build.targets) follows
     the same order, from the QAROS_HUB_TEST_EXT_BIN environment variable.

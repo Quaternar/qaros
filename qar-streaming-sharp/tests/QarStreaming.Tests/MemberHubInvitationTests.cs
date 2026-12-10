@@ -10,7 +10,7 @@ using Xunit;
 namespace Quaternar.Qaros.Tests
 {
     /// <summary>
-    /// The member-hub invitation surface (docs/hub-topology §5, GitHub #262): the invitation round
+    /// The member-hub invitation surface: the invitation round
     /// trip, lenient parsing, the options, and the checks made before a hub is asked. The joins
     /// against real hubs are <see cref="HubMemberInvitationTests"/>.
     /// </summary>
@@ -99,7 +99,7 @@ namespace Quaternar.Qaros.Tests
             Assert.Throws<ArgumentNullException>(() => new JoinHubAsMemberOptions(null!));
         }
 
-        // #268 A4: a remote-app grant chains after the local-app ext and its tag, before what follows.
+        // A remote-app grant chains after the local-app ext and its tag, before what follows.
         [Fact]
         public void ARemoteAppGrantChainsAfterTheLocalAppAndItsTag()
         {
