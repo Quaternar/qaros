@@ -356,6 +356,14 @@ impl QarStatusCode {
     what is missing.*/
     pub const QAR_STATUS_RENDERING_PRODUCER_EXTERNAL_DEVICE_NOT_SUPPORTED: QarStatusCode =
         QarStatusCode(807);
+    /** This session already has an open render sender to the same final
+    consumer. Returned by qar_render_sender_create() at once, before any
+    receiver is waited for; nothing was created. A sender whose stream state
+    reads QAR_RENDER_SENDER_STREAM_STATE_CLOSED (it stopped itself and
+    returned QAR_STATUS_RENDERING_PRODUCER_STREAM_IS_CLOSED) no longer
+    counts, so a reopen works before the old handle is destroyed. Other
+    sessions may each stream to the same consumer.*/
+    pub const QAR_STATUS_RENDERING_PRODUCER_STREAM_ALREADY_OPEN: QarStatusCode = QarStatusCode(808);
     /** Code-based onboarding handshake rejected / expired / timed out: a wrong,
     spent or expired code, or a code that is no device pairing code (a hub
     join code). Retry with a fresh code.*/
@@ -410,6 +418,12 @@ impl QarStatusCode {
     QAR_DEVICE_CATEGORY_DESKTOP_PC, QAR_DEVICE_CATEGORY_SERVER or
     QAR_DEVICE_CATEGORY_CAMERA. Nothing was changed.*/
     pub const QAR_STATUS_PEER_DEVICE_CATEGORY_NOT_ALLOWED: QarStatusCode = QarStatusCode(3101);
+    /** A request to stop a target app reached the hub on this machine, but
+    that hub has no way to stop it: it belongs to another hub, was started
+    outside QAROS and is neither a headset player nor a Visualizer receiver
+    (for example an OpenXR desktop app started by hand), or is already
+    gone. Nothing was stopped.*/
+    pub const QAR_STATUS_HUB_TARGET_APP_NOT_HOSTED: QarStatusCode = QarStatusCode(3103);
     /** The hub is in the middle of another session-wide operation (a session
     rotation, a member join, a leave). Retry once it has finished.*/
     pub const QAR_STATUS_HUB_LIFECYCLE_OPERATION_RUNNING: QarStatusCode = QarStatusCode(3300);
@@ -528,19 +542,23 @@ working.*/
 #[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
 pub struct QarAppState(pub ::std::os::raw::c_uint);
 impl QarPeerPresence {
-    /** The hub has not reconciled this peer yet (an older hub that never
-    does, or a hub that has just started). The peer has not announced a
-    leave: treat it like ONLINE.*/
+    /** Not known yet, or not reachable: the hub has not reconciled this peer
+    yet (a hub that has just started, or an older hub that never does) and
+    the peer has not announced a leave. Treat it as offline: do not expect
+    frames to be shown, the stream (if any) is paused.*/
     pub const QAR_PEER_PRESENCE_UNKNOWN: QarPeerPresence = QarPeerPresence(0);
-    /// The hub sees the peer in the session.
+    /// The hub sees the peer in the session: stream to it.
     pub const QAR_PEER_PRESENCE_ONLINE: QarPeerPresence = QarPeerPresence(1);
     /** The hub no longer sees the peer: a crash, a kill, a network loss or a
-    short drop. It reads ONLINE again when it is back.*/
+    short drop. Temporary: the stream is paused and may resume within the
+    hub's grace. It reads ONLINE again when it is back.*/
     pub const QAR_PEER_PRESENCE_OFFLINE: QarPeerPresence = QarPeerPresence(2);
-    /** The peer announced it is leaving (a clean exit). It may come back under
+    /** The peer announced it is leaving (a clean exit). Temporary: the stream
+    is paused and may resume within the hub's grace. It may come back under
     the same id, and reads ONLINE when it does.*/
     pub const QAR_PEER_PRESENCE_LEAVING: QarPeerPresence = QarPeerPresence(3);
-    /// The peer left for good and never comes back under its id.
+    /** The peer left for good (or moved to another session) and never comes
+    back under its id: the stream ends.*/
     pub const QAR_PEER_PRESENCE_RETIRED: QarPeerPresence = QarPeerPresence(4);
 }
 #[repr(transparent)]
@@ -549,11 +567,19 @@ impl QarPeerPresence {
 Two sources make it up: the hub's own liveliness evidence (ONLINE /
 OFFLINE, which follows the peer's session without the peer republishing
 anything), and the leave the peer itself announced on its way out (LEAVING /
-RETIRED), which outranks the evidence. Render for, wait for and count ONLINE
-peers, and UNKNOWN ones: a hub that has not reconciled a peer yet (or an
-older hub that never does) says nothing about it being gone. Stop at
-OFFLINE, LEAVING or RETIRED. Treat a value this header does not name as
-QAR_PEER_PRESENCE_UNKNOWN.*/
+RETIRED), which outranks the evidence.
+
+What each value means to a source app:
+- ONLINE: stream to it.
+- UNKNOWN: not known yet, or not reachable: treat it as offline. Do not
+  expect frames to be shown; the stream, if any, is paused.
+- OFFLINE, LEAVING: temporary. The stream is paused and may resume within
+  the hub's grace.
+- RETIRED: left, moved to another session, will not return. The stream
+  ends.
+
+Render for, wait for and count ONLINE peers only. Treat a value this header
+does not name as QAR_PEER_PRESENCE_UNKNOWN.*/
 #[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
 pub struct QarPeerPresence(pub ::std::os::raw::c_uint);
 impl QarPeerRole {
@@ -1632,6 +1658,9 @@ impl QarAppScaleSensitivityMode {
         QarAppScaleSensitivityMode(2);
 }
 #[repr(transparent)]
+/** How far a translation reaches at the app's current scale. It does not
+limit or reshape a scale: a rule that maps a gesture to the app scale always
+multiplies the current scale, at any app_scale.*/
 #[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
 pub struct QarAppScaleSensitivityMode(pub ::std::os::raw::c_uint);
 impl QarGestureAppTransformMapping {
@@ -1967,7 +1996,18 @@ impl QarLogSeverity {
 /// @brief Logging severity filter.
 #[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
 pub struct QarLogSeverity(pub ::std::os::raw::c_uint);
-/// @brief Library initialization parameters.
+/** @brief Library initialization parameters.
+
+Besides the console and the log file below, the library sends its log records
+(Info and above) to the session, so a Visualizer's Logs panel, or anything
+else that asks a peer for its logs, receives them. Nothing here switches that
+on or off: it holds with the console and the file both off. Records go out
+only while someone listens, over reliable messaging at background priority.
+A safety cap of 500 records per second (bursts of 1000) stops a runaway app;
+a record over it is dropped and shows at the receiver as a gap in the
+sequence. Setting the environment variable `QAR_NETWORK_LOGS` to `0` (also
+`off`, `false`, `no`) before qar_library_init() keeps the records off the
+network.*/
 #[repr(C)]
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub struct QarLibraryInit {
@@ -2043,9 +2083,12 @@ in-memory secure store and is gone when the runtime is.
   expires (30 minutes for a co-process).
 - QarOnboardLocalAppExt is stateless already and is unaffected.
 - A runtime older than this extension skips it like any unknown chained
-  struct and stores the identity on disk. Before relying on it, check
-  QarRuntimeInfo::version (qar_runtime_info) against the version whose
-  changelog introduces it. The same holds for QarOnboardLocalAppTagExt.*/
+  struct and stores the identity on disk. A chained struct cannot report
+  QAR_STATUS_NOT_IMPLEMENTED, so this is the one case for a version check:
+  before relying on it, check that QarRuntimeInfo::version
+  (qar_runtime_info) is at least the release whose changelog introduces it,
+  comparing the numeric major.minor.patch only. Never compare for equality
+  or by the pre-release suffix. The same holds for QarOnboardLocalAppTagExt.*/
 #[repr(C)]
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub struct QarRuntimeEphemeralStorageExt {
