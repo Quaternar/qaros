@@ -88,7 +88,7 @@ A crashing process writes a pair of files: `<time>_<process>_<pid>.crash.txt` (a
 
 When reporting a crash, send both files together with the log files next to them. The crash report below collects all of them for you.
 
-A dump holds the thread stacks and the QAROS memory they point at, usually a few MB. It leaves out the memory of other libraries and your application's own data. On Linux no other core file is written for a QAROS process. No setting changes what a dump holds: only Debug and RelWithDebInfo builds of QAROS write the whole process, secrets included.
+A dump holds the thread stacks and the QAROS memory they point at, usually a few MB. It leaves out the memory of other libraries and your application's own data. On Linux no other core file is written for a QAROS process. No setting changes what a dump holds: only Debug builds of QAROS, which are never shipped, write the whole process, secrets included. Release builds and the RelWithDebInfo development and C API packages encrypt every dump before it reaches the disk (`.dmp.qarenc`, readable only by Quaternar support) on Windows, and write the report only on Linux.
 
 Each process keeps only its newest 10 dumps in its crash folder and deletes older ones when it starts, so a process that keeps crashing cannot fill the disk. Copy a dump away before you restart the process many times.
 

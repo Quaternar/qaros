@@ -1670,9 +1670,10 @@ typedef enum QarLogSeverity
  * on or off: it holds with the console and the file both off. Records go out
  * only while someone listens, over reliable messaging at background priority.
  * A safety cap of 500 records per second (bursts of 1000) stops a runaway app;
- * a record over it is dropped and shows at the receiver as a gap in the sequence.
- * Setting the environment variable `QAR_NETWORK_LOGS` to `0` (also `off`,
- * `false`, `no`) before qar_library_init() keeps the records off the network.
+ * a record over it is dropped and shows at the receiver as a gap in the
+ * sequence. Setting the environment variable `QAR_NETWORK_LOGS` to `0` (also
+ * `off`, `false`, `no`) before qar_library_init() keeps the records off the
+ * network.
  */
 typedef struct QarLibraryInit
 {

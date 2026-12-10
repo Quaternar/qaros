@@ -14,7 +14,7 @@ A QAROS Hub and its devices are built to share a LAN. This page covers the ports
 |---|---|---|
 | QAROS service range | TCP + UDP **19120–19200** | The general range the Hub's services use. Open it once for the Hub machine. |
 | Discovery beacon | UDP multicast **`239.77.77.77:7445`** | The Hub broadcasts a beacon every 5 seconds so devices find it with zero configuration. The beacon names the Hub's onboarding port. |
-| Discovery requests, pairing and onboarding | TCP, one port from **19120–19199** (framed) | One Hub listener dispatches discovery requests, EC-JPAKE pairing, and shared-password SecureChannel onboarding by first frame. The Hub takes the first free port of its range (not the router port); `discoveryPort` pins it. There is no fixed onboarding port. |
+| Discovery requests, pairing and onboarding | TCP, one port from **19120–19199** (framed) | One Hub listener dispatches discovery requests, PAKE pairing, and shared-password SecureChannel onboarding by first frame. The Hub takes the first free port of its range (not the router port); `discoveryPort` pins it. There is no fixed onboarding port. |
 | Session traffic | TCP **19120-19200** (Zenoh mTLS) | All in-session communication, mutually authenticated with Hub-issued certificates. Hub, launched apps, and devices run as Zenoh peers: they connect to known endpoints and listen for full-mesh peer links in this bounded range. |
 
 The installer registers these firewall rules ([Installation](/docs/operator-guide/installation#what-the-installer-does)).
