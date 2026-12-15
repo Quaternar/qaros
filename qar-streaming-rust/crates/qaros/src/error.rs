@@ -296,7 +296,7 @@ impl StatusCode {
                 "the app was denied in the QAROS hub, or its approval was revoked; allow it in the hub, then start the app again"
             }
             Self::ONBOARDING_APPROVAL_TIMEOUT => {
-                "nobody answered the approval prompt in the QAROS hub in time; answer the prompt on the hub's PC and retry"
+                "nobody answered the approval prompt in time; on the hub's PC, answer the QAROS tray's \"Allow ... to join QAROS?\" prompt or Approve the app under Waiting for approval in the Visualizer's Source Applications panel, then retry"
             }
             Self::ONBOARDING_HUB_NOT_AUTHENTIC => {
                 "the process serving the enrollment pipe is not the installed QAROS hub; check which hub runs on this PC, do not retry blindly"

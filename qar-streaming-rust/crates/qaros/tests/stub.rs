@@ -1480,7 +1480,7 @@ fn local_app_refusals_name_what_the_user_has_to_do() {
             StatusCode::ONBOARDING_APPROVAL_TIMEOUT,
             1806,
             "QAR_STATUS_ONBOARDING_APPROVAL_TIMEOUT (1806)",
-            "answer the prompt on the hub's PC and retry",
+            "Approve the app under Waiting for approval",
         ),
         (
             StatusCode::ONBOARDING_HUB_NOT_AUTHENTIC,
