@@ -68,7 +68,8 @@ Switches are not case-sensitive.
 | 12 | The demo setup was given a licence option | no |
 | 13 | `/RollbackTo=` names a version this PC does not keep (updater only) | no |
 
-- A silent setup keeps no record of why a licence option failed. On the PC, `"C:\Program Files\Quaternar\QAROS\bin\qaros-license.exe" --status --json` prints the licence `state` (`valid` on a licensed PC).
+- A setup run with a licence option writes its outcome to `QAROS-Setup-licence.log`, replacing the previous one, also when the licence was applied: in `%ProgramData%\Quaternar\Qaros` when it runs as SYSTEM (Intune, Configuration Manager), else in the running account's `%TEMP%`. See [The licence log](#the-licence-log).
+- On the PC, `"C:\Program Files\Quaternar\QAROS\bin\qaros-license.exe" --status --json` prints the licence `state` (`valid` on a licensed PC).
 - Run by a user account, the setup writes the programs that held files open (exit 9) to `QAROS-file-holders.log` in that account's `%TEMP%`. Run as SYSTEM, it keeps that file only for the run.
 
 ### Uninstall
@@ -108,6 +109,33 @@ QAROS (not the demo) applies these after the install. The QAROS service is runni
   - Under a deployment tool, the setup's folder is the tool's cache, so the request file may be gone. Activate such PCs from the tray instead.
 - **A reinstalled PC.** If Windows was reinstalled on an activated PC, the PC has a new QAROS key and the activation is refused. Move the licence to it with **Move licence** in the customer portal.
 - **A failed option leaves QAROS installed and unlicensed** (exit 11). Fix the cause, then activate from the tray, or run the setup again with the option.
+
+### The licence log
+
+A setup run with a licence option writes `QAROS-Setup-licence.log`. Each run replaces the file, and it is written whether the licence was applied or not.
+
+| The setup runs as | The file |
+|---|---|
+| SYSTEM (Intune, Configuration Manager, most deployment tools) | `%ProgramData%\Quaternar\Qaros\QAROS-Setup-licence.log`, usually `C:\ProgramData\Quaternar\Qaros\QAROS-Setup-licence.log`. Only SYSTEM and administrators can write that folder; users can read it |
+| An administrator | `%TEMP%\QAROS-Setup-licence.log` of that account |
+
+```text
+QAROS <version> setup, 2026-12-15 10:04:05: licence options
+step: activate
+outcome: failed
+errorCode: LicensingServiceUnreachable
+message: <the reason qaros-license gave>
+step: request
+outcome: request-written
+message: C:\Deploy\activation-request.json written for the customer portal
+result: not licensed, exit code 11
+```
+
+- There is one `step` per action: `import` (`/LICENSEFILE=`), `key-file` (reading `/LICENSEKEYFILE=`), `activate`, and `request` (the activation request written without internet).
+- `outcome` is `imported`, `activated`, `request-written` or `failed`.
+- `errorCode` and `message` are what `qaros-license` answered, for example a refused activation on a second PC. A step that failed before `qaros-license` ran (an unreadable key file) has only the setup's own `message`.
+- The last line is `result: licensed`, or `result: not licensed, exit code 11`.
+- The licence key is never written to the file.
 
 ## Update policy
 
