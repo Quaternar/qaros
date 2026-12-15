@@ -42,17 +42,20 @@ Silent install, from an elevated PowerShell:
 | `/AllowDowngrade` | lets an older setup replace a newer installation (silent setups refuse otherwise) |
 | `/ANARI`, `/NoANARI` | adds or removes the optional ANARI device; without either an upgrade keeps the previous choice |
 
-| Exit code | Meaning |
-|---|---|
-| 0 | installed |
-| 1 | cancelled |
-| 2 | aborted with an error |
-| 3 | an older per-user QAROS is installed; uninstall it first |
-| 4 | Windows version not supported |
-| 5 | administrator prompt declined |
-| 6 | a newer QAROS is installed; nothing changed (`/AllowDowngrade` to install anyway) |
-| 8 | demo setup over a licensed QAROS: uninstall QAROS first |
-| 9 | a running program holds QAROS files open (silent), or you cancelled the list of such programs; nothing changed |
+These are the common options. Every switch, the exit codes, the licence options (`/LICENSEKEY=`, `/LICENSEKEYFILE=`, `/LICENSEFILE=`), the update policy and deployment with Intune, Configuration Manager or winget are in [IT Deployment](./it-deployment.md).
+
+## Demo and licensed QAROS
+
+| | QAROS Demo (`QAROS-Demo-Setup-<version>.exe`) | QAROS (`QAROS-Setup-<version>.exe`) |
+|---|---|---|
+| Licence | none | one licence per PC; unlicensed, the Hub renders but takes no invites and onboards no device |
+| Viewers | at most 2 at a time: two Visualizer receivers, or one receiver and one headset | no demo limit |
+| Observer (the Camera Sources panel) and camera sources (ZED camera, test camera) | not included: no panel, no camera apps | included |
+| Multi-GPU transfer (CUDA) | not included | included |
+
+- A third viewer, or a second headset, is refused with "The demo runs 2 targets at a time. Disconnect one to connect another." Source apps, Hubs and web app sources do not count.
+- The parts the demo leaves out are not in its files at all, not switched off. Files copied from a QAROS installation into a demo are refused: a demo program does not load them, and a QAROS program among demo files does not start.
+- The demo setup refuses licence options (exit code 12). To move from the demo to QAROS, run the QAROS setup (or use **Enter licence key** in the demo's tray) and activate.
 
 ## What the installer does
 

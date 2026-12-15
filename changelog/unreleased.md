@@ -8,6 +8,20 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 
 ### Changed
 
+- **Docs:** a new *IT Deployment* page in the operator guide
+  (https://docs.quaternar.com/docs/dev/operator-guide/it-deployment) is for administrators who
+  deploy QAROS to many PCs. It covers:
+  - every setup switch and exit code, including 10 to 13;
+  - the licence options `/LICENSEKEY=`, `/LICENSEKEYFILE=` and `/LICENSEFILE=`: one key activates
+    one PC, keep the key off command lines, what happens without internet;
+  - the update policy under `HKLM\SOFTWARE\Policies\Quaternar\QAROS` (`UpdateMode`,
+    `UpdateChannel`);
+  - Microsoft Intune and Configuration Manager: commands, a detection rule, return codes;
+  - a private winget source.
+
+  *Installation* links to it for the full lists, and gains a *Demo and licensed QAROS* section:
+  the demo runs at most 2 viewers (at most 1 headset), has no observer (Camera Sources panel), no
+  camera sources and no multi-GPU (CUDA) transfer, and refuses licence options.
 - **Docs:** the *Unity* guide's *Graphics APIs* section no longer tells Vulkan users to avoid VSync:
   it describes **Limit Vulkan Queued Frames Under Vsync**, which brings Vulkan under VSync to 90% of
   the Direct3D 11 rate.

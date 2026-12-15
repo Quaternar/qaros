@@ -52,7 +52,8 @@ Four things are yours to manage:
 | Page | What it covers |
 |---|---|
 | [System Requirements](/docs/operator-guide/system-requirements) | Hardware, OS, network, and per-device requirements for a Hub. |
-| [Installation](/docs/operator-guide/installation) | The per-machine installer, what it installs, upgrade and uninstall; Unity ZIP, C# NuGet, device apps. |
+| [Installation](/docs/operator-guide/installation) | The per-machine installer, what it installs, upgrade and uninstall; what the demo leaves out; Unity ZIP, C# NuGet, device apps. |
+| [IT Deployment](/docs/operator-guide/it-deployment) | Silent switches and exit codes, licence options, the update policy, Intune, Configuration Manager, a private winget source. |
 | [Player Installation to Device](/docs/operator-guide/player-installation-to-device) | Operator-side player installation section with separate pages for HoloLens 2, P&C Solutions METALENSE 2, and Meta Quest. |
 | [Running the Hub](/docs/operator-guide/running-the-hub) | Starting the tray service, the startup sequence, the visualizer, reconnects, logs and crash dumps. |
 | [Source Applications](/docs/operator-guide/source-applications) | Launching, configuring and stopping the apps that stream into the room. |
