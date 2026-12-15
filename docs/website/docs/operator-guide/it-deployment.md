@@ -92,7 +92,7 @@ QAROS (not the demo) applies these after the install. The QAROS service is runni
 | `/LICENSEFILE=<file>` | Imports a `.qaros-licence` file: a grant licence file, or a licence file the customer portal made for this PC |
 
 - **One key, one PC.** A licence key activates one PC. On a second PC the activation is refused (exit 11).
-  - Give each PC its own key, or activate each PC from the tray (**Licence...**) after a deployment without a licence option.
+  - Give each PC its own key, or activate each PC from the tray (**Licence and updates...**, **Licence** tab) after a deployment without a licence option.
   - A grant licence file installs on any number of PCs with `/LICENSEFILE=`.
 - **Keep the key off command lines.**
   - Every local user can read a process's command line, and deployment tools log it.
