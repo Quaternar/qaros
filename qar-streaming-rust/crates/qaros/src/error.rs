@@ -146,6 +146,10 @@ impl StatusCode {
     pub const MEMBER_SPONSOR_QUOTA_EXCEEDED: Self =
         Self(QarStatusCode::QAR_STATUS_MEMBER_SPONSOR_QUOTA_EXCEEDED);
     pub const AUDIT_LOG_CORRUPT: Self = Self(QarStatusCode::QAR_STATUS_AUDIT_LOG_CORRUPT);
+    /// The other side's QAROS release is older than the oldest this QAROS supports for it:
+    /// update it to keep the connection.
+    pub const PEER_RELEASE_UNSUPPORTED: Self =
+        Self(QarStatusCode::QAR_STATUS_PEER_RELEASE_UNSUPPORTED);
     pub const SECURE_STORAGE_ERROR: Self = Self(QarStatusCode::QAR_STATUS_SECURE_STORAGE_ERROR);
     pub const SECURE_STORAGE_NOT_FOUND: Self =
         Self(QarStatusCode::QAR_STATUS_SECURE_STORAGE_NOT_FOUND);
@@ -268,6 +272,7 @@ impl StatusCode {
             Self::MEMBER_SPONSOR_NOT_ALLOWED => "MEMBER_SPONSOR_NOT_ALLOWED",
             Self::MEMBER_SPONSOR_QUOTA_EXCEEDED => "MEMBER_SPONSOR_QUOTA_EXCEEDED",
             Self::AUDIT_LOG_CORRUPT => "AUDIT_LOG_CORRUPT",
+            Self::PEER_RELEASE_UNSUPPORTED => "PEER_RELEASE_UNSUPPORTED",
             Self::SECURE_STORAGE_ERROR => "SECURE_STORAGE_ERROR",
             Self::SECURE_STORAGE_NOT_FOUND => "SECURE_STORAGE_NOT_FOUND",
             Self::SECURE_STORAGE_TAMPERED => "SECURE_STORAGE_TAMPERED",

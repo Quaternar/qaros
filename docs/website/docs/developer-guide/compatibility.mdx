@@ -35,6 +35,13 @@ built so that this always works:
   time. Fields are only ever added, and a value a newer build sends is read by an
   older one with what it knows. This holds until a release is declared
   **breaking** in the [changelog](https://github.com/Quaternar/qaros/blob/main/CHANGELOG.md).
+- **A release may stop supporting very old peers, on purpose and with notice.**
+  Each QAROS release states the oldest release of a member hub and of a device
+  (a headset player, an app on another PC) it still supports. A peer below it is
+  refused with `QAR_STATUS_PEER_RELEASE_UNSUPPORTED`; the error message names
+  the release needed and the one seen, and nothing is unpaired. A support floor
+  is raised only with a line in the changelog. It is not a version check of
+  your app: messages stay compatible by the rules above.
 
 ## What your app does
 

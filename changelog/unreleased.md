@@ -8,6 +8,10 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 
 ### Changed
 
+- **Docs:** *Compatibility* says that a QAROS release may stop supporting member hubs and devices
+  older than a release it states, refusing them with `QAR_STATUS_PEER_RELEASE_UNSUPPORTED` (the
+  release needed and the one seen), and that such a floor is raised only with a changelog line.
+
 - **Docs:** a new *IT Deployment* page in the operator guide
   (https://docs.quaternar.com/docs/dev/operator-guide/it-deployment) is for administrators who
   deploy QAROS to many PCs. It covers:

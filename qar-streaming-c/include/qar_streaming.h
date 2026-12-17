@@ -554,6 +554,11 @@ typedef enum QarStatusCode
 	/// A hub's audit log does not verify: a record was edited, dropped or
 	/// reordered.
 	QAR_STATUS_AUDIT_LOG_CORRUPT = 3409,
+	/// The other side's QAROS release is older than the oldest this QAROS
+	/// supports for it (a member hub, or a device or app on another PC):
+	/// update it to keep the connection. The error message names the release
+	/// needed and the one seen. The pairing stays; nothing is removed.
+	QAR_STATUS_PEER_RELEASE_UNSUPPORTED = 3410,
 	/// Secure storage: the encrypted store holding the peer's identity and
 	/// session failed for a reason the codes below do not name (an I/O
 	/// error). qar_result_message says what failed.

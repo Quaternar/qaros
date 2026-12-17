@@ -160,6 +160,8 @@ namespace Quaternar.Qaros
         MemberSponsorQuotaExceeded = 3408,
         /// <summary>A hub's audit log does not verify: a record was edited, dropped or reordered.</summary>
         AuditLogCorrupt = 3409,
+        /// <summary>The other side's QAROS release is older than the oldest this QAROS supports for it (a member hub, or a device or app on another PC): update it to keep the connection. The message names the release needed and the one seen.</summary>
+        PeerReleaseUnsupported = 3410,
         /// <summary>Secure storage: the encrypted store failed for a reason the codes below do not name.</summary>
         SecureStorageError = 3500,
         /// <summary>Secure storage: the value asked for is not stored.</summary>

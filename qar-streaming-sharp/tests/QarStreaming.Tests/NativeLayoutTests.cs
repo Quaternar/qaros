@@ -303,6 +303,7 @@ namespace Quaternar.Qaros.Tests
             Assert.Equal(3407, (int)StatusCode.MemberSponsorNotAllowed);
             Assert.Equal(3408, (int)StatusCode.MemberSponsorQuotaExceeded);
             Assert.Equal(3409, (int)StatusCode.AuditLogCorrupt);
+            Assert.Equal(3410, (int)StatusCode.PeerReleaseUnsupported);
             Assert.Equal(3500, (int)StatusCode.SecureStorageError);
             Assert.Equal(3501, (int)StatusCode.SecureStorageNotFound);
             Assert.Equal(3502, (int)StatusCode.SecureStorageTampered);
@@ -325,7 +326,7 @@ namespace Quaternar.Qaros.Tests
             Assert.Equal(344, (int)StatusCode.PanelContentNotPublisher);
             Assert.Equal(345, (int)StatusCode.PanelContentNotFound);
             Assert.Equal(346, (int)StatusCode.PanelContentMessageRefused);
-            Assert.Equal(72, Enum.GetValues(typeof(StatusCode)).Length);
+            Assert.Equal(73, Enum.GetValues(typeof(StatusCode)).Length);
         }
 
         [Fact]
