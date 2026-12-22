@@ -295,6 +295,10 @@ namespace Quaternar.Qaros.Interop
         [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         internal static extern ResultNative qar_impl_video_sender_try_begin_frame(IntPtr sender, [MarshalAs(UnmanagedType.I1)] out bool outReady);
 
+        // Optional symbol: missing from an older runtime (EntryPointNotFoundException).
+        [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        internal static extern ResultNative qar_impl_video_sender_set_rendering(IntPtr sender, [MarshalAs(UnmanagedType.I1)] bool rendering);
+
         [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         internal static extern ResultNative qar_impl_video_sender_layout(IntPtr sender, ref VideoFrameLayoutNative outLayout);
 
@@ -643,6 +647,10 @@ namespace Quaternar.Qaros.Interop
 
         [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         internal static extern ResultNative qar_impl_render_sender_is_ready_for_next_frame(IntPtr stream, [MarshalAs(UnmanagedType.I1)] out bool outReady);
+
+        // Optional symbol: missing from an older runtime (EntryPointNotFoundException).
+        [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        internal static extern ResultNative qar_impl_render_sender_set_rendering(IntPtr stream, [MarshalAs(UnmanagedType.I1)] bool rendering);
 
         // Exported only when the library is built with QAR_ENABLE_OPENGL.
         [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]

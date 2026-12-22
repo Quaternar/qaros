@@ -547,6 +547,19 @@ namespace Quaternar.Qaros.Tests
                 Array.ConvertAll(method.GetParameters(), parameter => parameter.ParameterType));
         }
 
+        [Theory]
+        [InlineData(nameof(NativeMethods.qar_impl_render_sender_set_rendering))]
+        [InlineData(nameof(NativeMethods.qar_impl_video_sender_set_rendering))]
+        public void SetRenderingBindsTheNativeSignature(string name)
+        {
+            var method = typeof(NativeMethods).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(method);
+            Assert.Equal(typeof(ResultNative), method!.ReturnType);
+            Assert.Equal(
+                new[] { typeof(IntPtr), typeof(bool) },
+                Array.ConvertAll(method.GetParameters(), parameter => parameter.ParameterType));
+        }
+
         [Fact]
         public void RenderViewPoseKeepsTheViewOrderOfBothArrays()
         {

@@ -4906,6 +4906,28 @@ static inline QarResult qar_render_sender_get_stream_state(
 	QarRenderSender* stream, QarRenderSenderStreamState* out_state
 );
 
+/**
+ * @brief Sets or clears the rendering hint: the application states that it
+ * renders continuously.
+ *
+ * While the hint is set the application keeps asking for frames: a
+ * begin-frame call or poll at least every few seconds, or a begin-frame
+ * waiting. A receiver whose stream stalls and that sees no ask for 10 s then
+ * judges the application hung and reconnects; after 60 s the sender refuses
+ * that receiver for good and its stream fails. Clear the hint before the
+ * application stops rendering on purpose (render on demand, paused or
+ * minimised). Off by default; a sender without it is never judged so.
+ * Setting it again changes nothing.
+ *
+ * Optional symbol: an older runtime returns ::QAR_STATUS_NOT_IMPLEMENTED.
+ *
+ * @param stream The render sender.
+ * @param rendering true to set the hint, false to clear it.
+ * @return Success, or an error for an invalid handle.
+ */
+static inline QarResult
+qar_render_sender_set_rendering(QarRenderSender* stream, bool rendering);
+
 /** @} */ /* end of qar_c_render_sender */
 
 // ============================================================================
@@ -4993,6 +5015,26 @@ qar_video_sender_try_begin_frame(QarVideoSender* sender, bool* out_ready);
 
 /** Show the produced frame to the destinations reserved by try_begin_frame. */
 static inline QarResult qar_video_sender_show_frame(QarVideoSender* sender);
+
+/**
+ * @brief Sets or clears the rendering hint: the application states that it
+ * renders continuously.
+ *
+ * While the hint is set the application keeps calling
+ * qar_video_sender_try_begin_frame(), at least every few seconds. A receiver
+ * whose stream stalls and that sees no such call for 10 s then judges the
+ * application hung and reconnects. Clear the hint before the application
+ * stops sending on purpose. Off by default; a sender without it is
+ * never judged so. Setting it again changes nothing.
+ *
+ * Optional symbol: an older runtime returns ::QAR_STATUS_NOT_IMPLEMENTED.
+ *
+ * @param sender The video sender.
+ * @param rendering true to set the hint, false to clear it.
+ * @return Success, or an error for an invalid handle.
+ */
+static inline QarResult
+qar_video_sender_set_rendering(QarVideoSender* sender, bool rendering);
 
 /** @} */ /* end of qar_c_video_sender */
 
@@ -8967,7 +9009,12 @@ typedef void (*qar_render_sender_begin_frame_callback_t)(
 	  QarResult,                                                               \
 	  render_sender_get_stream_state,                                          \
 	  (QarRenderSender * stream, QarRenderSenderStreamState * out_state),      \
-	  (stream, out_state))
+	  (stream, out_state))                                                     \
+	X(OPTIONAL_SYMBOL,                                                         \
+	  QarResult,                                                               \
+	  render_sender_set_rendering,                                             \
+	  (QarRenderSender * stream, bool rendering),                              \
+	  (stream, rendering))
 
 #ifdef QAR_ENABLE_D3D11
 #define QAR_RENDER_STREAM_SENDER_FUNCTION_LIST_D3D11(X)                        \
@@ -9325,7 +9372,12 @@ QAR_TARGET_APPS_FUNCTION_LIST(QAR_TARGET_APPS_DECLARE_WRAPPER)
 	  (QarSession * session,                                                   \
 	   const QarVideoSenderInit* init,                                         \
 	   QarVideoSender** out_sender),                                           \
-	  (session, init, out_sender))
+	  (session, init, out_sender))                                             \
+	X(OPTIONAL_SYMBOL,                                                         \
+	  QarResult,                                                               \
+	  video_sender_set_rendering,                                              \
+	  (QarVideoSender * sender, bool rendering),                               \
+	  (sender, rendering))
 
 #ifdef QAR_ENABLE_D3D11
 #define QAR_VIDEO_SENDER_FUNCTION_LIST_D3D11(X)                                \
