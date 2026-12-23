@@ -50,7 +50,7 @@ The engine-agnostic protocol layer. Inject it before any handler. Provides
 
 | Member | Does |
 |---|---|
-| `withRenderFrameAcknowledgement(detail, work)` | Runs `work` for one request and acknowledges it; a throw or rejected promise fails it. A `true` result means the frame is tagged and is acknowledged at once |
+| `withRenderFrameAcknowledgement(detail, work)` | Runs `work` for one request and acknowledges it; a throw or rejected promise fails it. A `true` result means the frame is tagged and is acknowledged at once, declared tagged (since 1.2): QAROS then waits for the paint carrying the tag from the first request, so the page's own painting is never streamed in its place |
 | `writeRenderFrameTag(gl, detail)` | WebGL: writes the request tag. A WebGPU handler writes the same two pixels itself |
 | `createRenderFrameLoop(work)` | Continuous pacing: draws the newest cameras on Chromium's animation tick, at most `RenderRate` frames per second (since 1.1; 1.0 drew up to 60). Returns `{ update, pause, stop }` |
 | `isRenderDue(detail, timestamp, lastDraw)`, `renderRateOf(detail)` | The same pacing rule for a hand-written loop (since 1.1) |
