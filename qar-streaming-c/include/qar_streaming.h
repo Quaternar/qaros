@@ -417,6 +417,11 @@ typedef enum QarStatusCode
 	 * volume does not define. Nothing was changed; define the mode first with
 	 * qar_app_volumes_change_gesture_mode(). */
 	QAR_STATUS_APP_VOLUME_GESTURE_MODE_UNKNOWN = 327,
+	/** The sender answered a stream request with a transfer this runtime no
+	 * longer has (the removed GStreamer WebRTC transfer), so no receiver was
+	 * created. Final: asking again gets the same answer. Update the sending
+	 * application's QAROS to a release with the RTP transfer. */
+	QAR_STATUS_BACKEND_TRANSFER_TYPE_REMOVED = 511,
 	/** The receiver paused this stream (for example, its display is not
 	 * visible). Not a failure: keep the sender and try the next frame later;
 	 * it resumes when the receiver does. A render sender's begin-frame does
@@ -437,6 +442,13 @@ typedef enum QarStatusCode
 	 * Nothing was created. Final for this session; onboard or rejoin without
 	 * the extension to stream. */
 	QAR_STATUS_GRAPHICS_DEVICE_NOT_INITIALIZED = 610,
+	/** The receiver's request names a layout the sender cannot deliver: no
+	 * layout at all, or views of a format or kind the stream is not delivered
+	 * as (for example NV12 or a depth view from a camera stream delivered as
+	 * RGBA only). Final: the receiver does not retry, and the result's message
+	 * carries the sender's reason. Create the receiver again with a layout the
+	 * stream offers. */
+	QAR_STATUS_MEDIA_STREAMING_REQUEST_LAYOUT_NOT_SUPPORTED = 612,
 	/** No head pose has arrived from the viewer yet, so there is no pose to
 	 * render with. Recoverable: qar_render_sender_next_render_pose() succeeds
 	 * once the viewer's first pose is in. */

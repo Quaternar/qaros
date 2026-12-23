@@ -278,6 +278,8 @@ namespace Quaternar.Qaros.Tests
             Assert.Equal(807, (int)StatusCode.RenderingProducerExternalDeviceNotSupported);
             Assert.Equal(609, (int)StatusCode.MediaStreamingDeviceOnAnotherAdapter);
             Assert.Equal(610, (int)StatusCode.GraphicsDeviceNotInitialized);
+            Assert.Equal(612, (int)StatusCode.MediaStreamingRequestLayoutNotSupported);
+            Assert.Equal(511, (int)StatusCode.BackendTransferTypeRemoved);
             Assert.Equal(804, (int)StatusCode.RenderingProducerStreamIsClosed);
             Assert.Equal(327, (int)StatusCode.AppVolumeGestureModeUnknown);
             Assert.Equal(1803, (int)StatusCode.OnboardingSessionStillActive);
@@ -325,7 +327,7 @@ namespace Quaternar.Qaros.Tests
             Assert.Equal(344, (int)StatusCode.PanelContentNotPublisher);
             Assert.Equal(345, (int)StatusCode.PanelContentNotFound);
             Assert.Equal(346, (int)StatusCode.PanelContentMessageRefused);
-            Assert.Equal(72, Enum.GetValues(typeof(StatusCode)).Length);
+            Assert.Equal(74, Enum.GetValues(typeof(StatusCode)).Length);
         }
 
         [Fact]

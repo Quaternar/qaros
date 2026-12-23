@@ -56,6 +56,13 @@ namespace Quaternar.Qaros
         AppVolumeGestureConfigurationInvalid = 326,
         /// <summary>A gesture mode was named that the volume does not define. Nothing was changed.</summary>
         AppVolumeGestureModeUnknown = 327,
+        /// <summary>
+        /// The sender answered a stream request with a transfer this runtime no longer has (the
+        /// removed GStreamer WebRTC transfer), so no receiver was created. Final: asking again gets
+        /// the same answer. Update the sending application's QAROS to a release with the RTP
+        /// transfer.
+        /// </summary>
+        BackendTransferTypeRemoved = 511,
         /// <summary>The receiver paused this stream (its display is not visible); keep the sender and try again later.</summary>
         MediaStreamingStreamIsPaused = 602,
         MediaStreamingStreamIsReconnecting = 603,
@@ -76,6 +83,14 @@ namespace Quaternar.Qaros
         /// reports no adapter. Nothing was created. Onboard without the option to stream.
         /// </summary>
         GraphicsDeviceNotInitialized = 610,
+        /// <summary>
+        /// The receiver's request names a layout the sender cannot deliver: no layout at all, or
+        /// views of a format or kind the stream is not delivered as (for example NV12 or a depth
+        /// view from a camera stream delivered as RGBA only). Final: the receiver does not retry,
+        /// and the message carries the sender's reason. Create the receiver again with a layout the
+        /// stream offers.
+        /// </summary>
+        MediaStreamingRequestLayoutNotSupported = 612,
         /// <summary>
         /// No head pose has arrived from the viewer yet, so there is no pose to render with.
         /// Recoverable: <see cref="RenderSender.NextRenderPose"/> succeeds once the viewer's first

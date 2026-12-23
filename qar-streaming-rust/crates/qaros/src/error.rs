@@ -100,6 +100,12 @@ impl StatusCode {
         Self(QarStatusCode::QAR_STATUS_APP_VOLUME_GESTURE_CONFIGURATION_INVALID);
     pub const APP_VOLUME_GESTURE_MODE_UNKNOWN: Self =
         Self(QarStatusCode::QAR_STATUS_APP_VOLUME_GESTURE_MODE_UNKNOWN);
+    /// The sender answered a stream request with a transfer this runtime no longer has (the
+    /// removed GStreamer WebRTC transfer), so no receiver was created. Final: asking again gets
+    /// the same answer. Update the sending application's QAROS to a release with the RTP
+    /// transfer.
+    pub const BACKEND_TRANSFER_TYPE_REMOVED: Self =
+        Self(QarStatusCode::QAR_STATUS_BACKEND_TRANSFER_TYPE_REMOVED);
     pub const MEDIA_STREAMING_DESTINATION_RESERVATION_FAILED: Self =
         Self(QarStatusCode::QAR_STATUS_MEDIA_STREAMING_DESTINATION_RESERVATION_FAILED);
     pub const MEDIA_STREAMING_SEND_PIPELINE_FAILED: Self =
@@ -118,6 +124,13 @@ impl StatusCode {
     /// the session; onboard without the extension to stream.
     pub const GRAPHICS_DEVICE_NOT_INITIALIZED: Self =
         Self(QarStatusCode::QAR_STATUS_GRAPHICS_DEVICE_NOT_INITIALIZED);
+    /// The receiver's request names a layout the sender cannot deliver: no layout at all, or
+    /// views of a format or kind the stream is not delivered as (for example NV12 or a depth
+    /// view from a camera stream delivered as RGBA only). Final: the receiver does not retry,
+    /// and the message carries the sender's reason. Create the receiver again with a layout the
+    /// stream offers.
+    pub const MEDIA_STREAMING_REQUEST_LAYOUT_NOT_SUPPORTED: Self =
+        Self(QarStatusCode::QAR_STATUS_MEDIA_STREAMING_REQUEST_LAYOUT_NOT_SUPPORTED);
     pub const HUB_TARGET_APP_DEVICE_NOT_INVITABLE: Self =
         Self(QarStatusCode::QAR_STATUS_HUB_TARGET_APP_DEVICE_NOT_INVITABLE);
     /// A declared device category other than desktop PC, server or camera.
@@ -246,6 +259,7 @@ impl StatusCode {
                 "APP_VOLUME_GESTURE_CONFIGURATION_INVALID"
             }
             Self::APP_VOLUME_GESTURE_MODE_UNKNOWN => "APP_VOLUME_GESTURE_MODE_UNKNOWN",
+            Self::BACKEND_TRANSFER_TYPE_REMOVED => "BACKEND_TRANSFER_TYPE_REMOVED",
             Self::MEDIA_STREAMING_DESTINATION_RESERVATION_FAILED => {
                 "MEDIA_STREAMING_DESTINATION_RESERVATION_FAILED"
             }
@@ -255,6 +269,9 @@ impl StatusCode {
                 "MEDIA_STREAMING_DEVICE_ON_ANOTHER_ADAPTER"
             }
             Self::GRAPHICS_DEVICE_NOT_INITIALIZED => "GRAPHICS_DEVICE_NOT_INITIALIZED",
+            Self::MEDIA_STREAMING_REQUEST_LAYOUT_NOT_SUPPORTED => {
+                "MEDIA_STREAMING_REQUEST_LAYOUT_NOT_SUPPORTED"
+            }
             Self::HUB_TARGET_APP_DEVICE_NOT_INVITABLE => "HUB_TARGET_APP_DEVICE_NOT_INVITABLE",
             Self::PEER_DEVICE_CATEGORY_NOT_ALLOWED => "PEER_DEVICE_CATEGORY_NOT_ALLOWED",
             Self::HUB_LIFECYCLE_OPERATION_RUNNING => "HUB_LIFECYCLE_OPERATION_RUNNING",
@@ -500,6 +517,14 @@ mod tests {
         assert_eq!(
             StatusCode::PEER_DEVICE_CATEGORY_NOT_ALLOWED.to_string(),
             "QAR_STATUS_PEER_DEVICE_CATEGORY_NOT_ALLOWED (3101)"
+        );
+        assert_eq!(
+            StatusCode::BACKEND_TRANSFER_TYPE_REMOVED.to_string(),
+            "QAR_STATUS_BACKEND_TRANSFER_TYPE_REMOVED (511)"
+        );
+        assert_eq!(
+            StatusCode::MEDIA_STREAMING_REQUEST_LAYOUT_NOT_SUPPORTED.to_string(),
+            "QAR_STATUS_MEDIA_STREAMING_REQUEST_LAYOUT_NOT_SUPPORTED (612)"
         );
     }
 }
