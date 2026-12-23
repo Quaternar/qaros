@@ -8,6 +8,9 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 
 ### Changed
 
+- **Docs:** the web app adaptations *Library reference* says that `render-frame-core` 1.2
+  acknowledges a tagged frame as tagged, so QAROS waits for the paint carrying the tag from the
+  first request and a page that paints its own content is never streamed in place of the frame.
 - **Docs:** the *Unity* guide's *Graphics APIs* section no longer tells Vulkan users to avoid VSync:
   it describes **Limit Vulkan Queued Frames Under Vsync**, which brings Vulkan under VSync to 90% of
   the Direct3D 11 rate.

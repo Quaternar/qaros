@@ -20,6 +20,18 @@ test('updates coalesce to the newest pose and stop cancels queued work', () => {
  h.tick(); h.loop.update({ requestId: 3, continuous: true }); h.tick(); h.loop.stop(); h.tick();
  assert.deepEqual(h.draws, [2, 3]); assert.deepEqual(h.acknowledgements, [2, 3]);
 });
+test('a tagged frame is acknowledged as tagged, an untagged one after two animation frames', () => {
+ const acknowledgements = [], queue = [];
+ const window = { qaros: { completeRenderFrame: (id, options) => acknowledgements.push([id, options]), failRenderFrame: (_, error) => { throw error; } } };
+ vm.runInNewContext(source, { window, console, requestAnimationFrame: callback => queue.push(callback) });
+ const core = window.__qarAdaptationCore;
+ core.withRenderFrameAcknowledgement({ requestId: 4 }, () => true);
+ // The options object comes from the script's own realm: compare its JSON.
+ assert.equal(JSON.stringify(acknowledgements), JSON.stringify([[4, { tagged: true }]]));
+ core.withRenderFrameAcknowledgement({ requestId: 5 }, () => false);
+ queue.splice(0).forEach(callback => callback(0)); queue.splice(0).forEach(callback => callback(0));
+ assert.deepEqual(acknowledgements[1], [5, undefined]);
+});
 test('legacy requests render once', () => {
  const h = harness(); h.loop.update({ requestId: 7 }); h.tick(); h.tick(); assert.deepEqual(h.draws, [7]);
 });
