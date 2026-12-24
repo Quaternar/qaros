@@ -8,6 +8,8 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 
 ### Changed
 
+- **Docs:** the *Rendering streams* guide says CPU frame rows are tightly packed (a D16 row is
+  2 bytes a pixel) instead of padded to at least 4 bytes a pixel.
 - **Docs:** the web app adaptations *Library reference* says that `render-frame-core` 1.2
   acknowledges a tagged frame as tagged, so QAROS waits for the paint carrying the tag from the
   first request and a page that paints its own content is never streamed in place of the frame.
