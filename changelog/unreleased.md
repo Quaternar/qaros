@@ -8,6 +8,9 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 
 ### Changed
 
+- **Docs:** the *Launcher configuration reference* no longer lists `Ogre` as a source app `type`:
+  an entry of that retired kind is skipped with a warning, and Ogre applications stream through
+  the Ogre library.
 - **Docs:** the *Rendering streams* guide says CPU frame rows are tightly packed (a D16 row is
   2 bytes a pixel) instead of padded to at least 4 bytes a pixel.
 - **Docs:** the web app adaptations *Library reference* says that `render-frame-core` 1.2
