@@ -5978,7 +5978,9 @@ static inline QarResult qar_app_volume_gesture_get_points(
  * QAR_GESTURE_DUAL_POINTER_TRANSLATE_DISTANCE is the exception for the
  * translation: it is the change of the distance between the hands as a vector
  * along their separation in the user's head-yaw frame, whose length is that
- * change, and it is not rotated into the volume.
+ * change, and it is not rotated into the volume. Its axis flags are volume
+ * axes, so they never mask its components: with any axis set it is reported
+ * whole, with none it is zero.
  *
  * @p out_was_mapped_to_app_transform belongs with them: it is true when the
  * volume's QarGestureAppTransformMapping already folded this delta into the
