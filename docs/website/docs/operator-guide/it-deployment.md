@@ -103,7 +103,7 @@ QAROS (not the demo) applies these after the install. The QAROS service is runni
   - A value runs up to the next ` /` switch, so a key with `/`, `+` or `=` needs no quotes.
   - Quote a path with spaces: `/LICENSEFILE="C:\My files\site.qaros-licence"`.
   - Give `/LICENSEKEY=` or `/LICENSEKEYFILE=`, not both: with both, the file is ignored.
-- **Network.** Online activation and update checks use HTTPS to `dist.quaternar.com` through the Windows proxy settings, with TLS checked against the Windows certificate store.
+- **Network.** Online activation and update checks use HTTPS to `portal.quaternar.com` through the Windows proxy settings, with TLS checked against the Windows certificate store.
 - **Without internet.**
   - Take `activation-request.json` to the customer portal, and load the licence file it returns: double-click it, or run `qaros-license --import <file>`.
   - Under a deployment tool, the setup's folder is the tool's cache, so the request file may be gone. Activate such PCs from the tray instead.
