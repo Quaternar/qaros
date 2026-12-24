@@ -240,7 +240,7 @@ The sender creates its depth textures in `depth_format` (C# `DepthFormat`, Rust 
 
 - **D3D11 has no depth-stencil formats.** A D3D11 sender's textures are shared with QAROS through a keyed-mutex handle, and D3D11 cannot share a D24S8 or D32S8 texture. A D3D11 renderer with a D24S8 target copies or converts its depth to D16, D32 or R32.
 - **D32 works everywhere.** Some GPUs cannot create D24S8 at all (AMD has no `D24_UNORM_S8_UINT` in Vulkan).
-- **CPU frames:** a D16 texel is 2 bytes, but rows keep the frame's `pitch`, which is at least 4 bytes a pixel.
+- **CPU frames:** rows are tightly packed, so a D16 row is 2 bytes a pixel. Write each row at the frame's `pitch`.
 
 A format the graphics API or the GPU cannot take fails `qar_render_sender_create` at once with `QAR_STATUS_RENDERING_PRODUCER_DEPTH_FORMAT_NOT_SUPPORTED` (Rust `StatusCode::RENDERING_DEPTH_FORMAT_NOT_SUPPORTED`), before any receiver is waited for. Trying your renderer's own format first therefore costs nothing:
 
