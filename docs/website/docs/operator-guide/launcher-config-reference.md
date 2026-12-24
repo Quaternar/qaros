@@ -155,7 +155,7 @@ Each enabled entry is a source application added to every new target pipeline, w
 | Key | Type | Default | Effect |
 |---|---|---|---|
 | `enabled` | boolean | `true` | `false` skips the entry. |
-| `type` | string | `"StereoKit"` | Source app kind: `StereoKit`, `CpuRenderer`, `Ogre`, `ZedCamera`, `VRGB`, `OpenXr`. |
+| `type` | string | `"StereoKit"` | Source app kind: `StereoKit`, `CpuRenderer`, `ZedCamera`, `VRGB`, `OpenXr`. An entry of the retired kind `Ogre` is skipped with a warning; stream an Ogre application with the Ogre library instead (see [Streaming an Ogre Scene to QAROS](/docs/developer-guide/ogre-streaming)). |
 | `appVolumeCommonName` | string | **required** | Stable name of the app volume (get-or-create key, not a UUID). Use a reverse-domain name unique across Hubs, e.g. `slot0.hub1.example.com`. An empty or missing name fails startup. Alias: `appVolumeId`. |
 | `appVolumeDisplayName` | string | `"AppVolume_<index>"` | Name shown in the UI. Alias: `displayName`. |
 | `appVolumePose` | object | placed on a diagonal by index | `position` `[x,y,z]` and `orientation` `[x,y,z,w]` (or `{x,y,z[,w]}` objects). Each field optional. |
