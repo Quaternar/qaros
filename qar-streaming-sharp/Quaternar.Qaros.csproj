@@ -45,4 +45,14 @@
     <Compile Remove="tests\**\*.cs" />
   </ItemGroup>
 
+  <!--
+    Optional: further keys (SHA-256 hex of the SubjectPublicKeyInfo, separated by spaces or
+    escaped commas) a runtime found through a user-writable folder may be signed with, beside the
+    installed QAROS runtime's key. For a development runtime no installation signed:
+    dotnet build -p:QarosRuntimeSignerPins=<hex>
+  -->
+  <ItemGroup Condition="'$(QarosRuntimeSignerPins)' != ''">
+    <AssemblyMetadata Include="QarosRuntimeSignerPins" Value="$(QarosRuntimeSignerPins)" />
+  </ItemGroup>
+
 </Project>

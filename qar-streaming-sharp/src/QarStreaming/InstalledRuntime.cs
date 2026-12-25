@@ -29,6 +29,11 @@ namespace Quaternar.Qaros
     /// <item>every folder on <c>PATH</c>, in order. The current directory is never searched.</item>
     /// </list>
     /// Each loads from its absolute path, its dependencies from its own folder and System32 only.
+    /// A copy from a folder any process of the user can name (a named instance's HKCU record,
+    /// <c>PATH</c>) loads only when its Authenticode signature is intact and its signer key is the
+    /// installed QAROS runtime's, or one compiled into the binding (MSBuild property
+    /// <c>QarosRuntimeSignerPins</c>); otherwise the load fails and says why. The copy beside the
+    /// binding ships with the application and the installation is admin-only: neither is checked.
     /// <see cref="Library.Init"/> loads it on first use, so calling <see cref="Load()"/> yourself
     /// is only needed to learn about a missing runtime early. Windows only; elsewhere the
     /// binding's <c>DllImport</c> probing finds the library.
@@ -156,10 +161,10 @@ namespace Quaternar.Qaros
             var binFolder = TryGetBinFolder();
             if (binFolder != null)
                 return LoadLocked(Path.GetFullPath(Path.Combine(binFolder, LibraryFileName)));
-            // 4. Each folder on PATH.
+            // 4. Each folder on PATH; any process of the user can change it, so the copy is checked.
             var onPath = FirstExisting(PathFolders());
             if (onPath != null)
-                return LoadLocked(onPath);
+                return LoadCheckedLocked(onPath);
             return Result<string>.Failure(new ResultInfo(StatusCode.LogicError, 0, NotFoundMessage));
         }
 
@@ -239,7 +244,11 @@ namespace Quaternar.Qaros
         private static Result<string> LoadRequestedInstanceLocked(string instance)
         {
             var library = ResolveInstanceLibrary(instance);
-            return library.IsSuccess ? LoadLocked(library.Value) : library;
+            if (!library.IsSuccess)
+                return library;
+            // "default" is the HKLM installation, which only an administrator can change; any other
+            // name comes from HKCU, which every process of the user can write.
+            return instance == DefaultInstanceName ? LoadLocked(library.Value) : LoadCheckedLocked(library.Value);
         }
 
         /// <summary>
@@ -322,6 +331,361 @@ namespace Quaternar.Qaros
             s_loadedPath = fullPath;
             RegisterResolver();
             return Result<string>.Success(SuccessInfo(), fullPath);
+        }
+
+        /// <summary>
+        /// The name of the assembly metadata (MSBuild property <c>QarosRuntimeSignerPins</c>) holding
+        /// further keys a runtime found in a user-writable folder may be signed with: SHA-256 (hex) of
+        /// their SubjectPublicKeyInfo, separated by commas, semicolons or spaces.
+        /// </summary>
+        internal const string SignerPinsMetadataKey = "QarosRuntimeSignerPins";
+
+        /// <summary>The verdict on a runtime found in a user-writable folder.</summary>
+        internal enum RuntimeTrust
+        {
+            /// <summary>No trusted key exists to compare with: the copy loads unchecked.</summary>
+            NothingToCheck,
+            /// <summary>Intact signature by a trusted key: the copy loads.</summary>
+            Trusted,
+            /// <summary>Unsigned, altered or signed by another key: the copy is not loaded.</summary>
+            Refused,
+        }
+
+        /// <summary>
+        /// Loads a runtime found in a folder any process of the user can name (the HKCU instance
+        /// record, PATH) only when its Authenticode signature is intact (an untrusted root is fine)
+        /// and its signer key is the installed QAROS runtime's (HKLM, admin-only) or compiled in
+        /// (<see cref="SignerPinsMetadataKey"/>). With no trusted key at all there is nothing to
+        /// compare with and it loads unchecked. The file stays open without write, rename or delete
+        /// sharing from the check until it is mapped.
+        /// </summary>
+        private static Result<string> LoadCheckedLocked(string fullPath)
+        {
+            if (!IsWindows() || !File.Exists(fullPath))
+                return LoadLocked(fullPath);
+            FileStream held;
+            try
+            {
+                held = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                return Result<string>.Failure(new ResultInfo(StatusCode.LogicError, 0,
+                    "The QAROS runtime '" + fullPath + "' cannot be opened for its signature check: " + error.Message));
+            }
+            using (held)
+            {
+                var refusal = CheckRuntimeFile(held, fullPath, InstalledRuntimeSignerKey(), CompiledInSignerPins());
+                return refusal ?? LoadLocked(fullPath);
+            }
+        }
+
+        /// <summary>
+        /// Null when the open runtime <paramref name="file"/> may load, given the installed runtime's
+        /// signer key <paramref name="anchor"/> and the compiled-in keys <paramref name="pins"/>;
+        /// otherwise the failure naming why it is refused.
+        /// </summary>
+        internal static Result<string>? CheckRuntimeFile(FileStream file, string fullPath, string? anchor, string[] pins)
+        {
+            var signer = SignerKeyOf(file, fullPath);
+            if (DecideRuntimeTrust(signer, anchor, pins) != RuntimeTrust.Refused)
+                return null;
+            var reason = signer == null
+                ? "it carries no intact Authenticode signature (unsigned, altered or revoked)."
+                : "it is signed by key " + signer + ", which is neither the installed QAROS runtime's signing key nor a key this binding trusts.";
+            return Result<string>.Failure(new ResultInfo(StatusCode.LogicError, 0,
+                "The QAROS runtime '" + fullPath + "' is not loaded: " + reason));
+        }
+
+        /// <summary>
+        /// The verdict for a copy signed by <paramref name="signer"/> (null: no intact signature),
+        /// given the installed runtime's signer key <paramref name="anchor"/> (null: none) and the
+        /// compiled-in keys <paramref name="pins"/>. Keys compare ignoring case.
+        /// </summary>
+        internal static RuntimeTrust DecideRuntimeTrust(string? signer, string? anchor, string[] pins)
+        {
+            var anchored = !string.IsNullOrEmpty(anchor);
+            if (!anchored && pins.Length == 0)
+                return RuntimeTrust.NothingToCheck;
+            if (string.IsNullOrEmpty(signer))
+                return RuntimeTrust.Refused;
+            if (anchored && string.Equals(signer, anchor, StringComparison.OrdinalIgnoreCase))
+                return RuntimeTrust.Trusted;
+            foreach (var pin in pins)
+            {
+                if (string.Equals(signer, pin, StringComparison.OrdinalIgnoreCase))
+                    return RuntimeTrust.Trusted;
+            }
+            return RuntimeTrust.Refused;
+        }
+
+        /// <summary>The keys of <see cref="SignerPinsMetadataKey"/>, split and trimmed.</summary>
+        internal static string[] ParseSignerPins(string? text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return new string[0];
+            return text!.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        private static string[] CompiledInSignerPins()
+        {
+            var attributes = typeof(InstalledRuntime).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false);
+            foreach (System.Reflection.AssemblyMetadataAttribute attribute in attributes)
+            {
+                if (attribute.Key == SignerPinsMetadataKey)
+                    return ParseSignerPins(attribute.Value);
+            }
+            return new string[0];
+        }
+
+        /// <summary>
+        /// The signer key of the installed QAROS runtime (HKLM
+        /// <c>&lt;InstallFolder&gt;\bin\qar-streaming-c.dll</c>), or null when QAROS is not installed
+        /// or its runtime carries no intact signature.
+        /// </summary>
+        internal static string? InstalledRuntimeSignerKey()
+        {
+            var bin = TryGetBinFolder();
+            if (bin == null)
+                return null;
+            var path = Path.Combine(bin, LibraryFileName);
+            if (!File.Exists(path))
+                return null;
+            try
+            {
+                using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                    return SignerKeyOf(file, path);
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// The signer key (SHA-256 of the SubjectPublicKeyInfo, lower-case hex) of the intact
+        /// Authenticode signature of the open <paramref name="file"/>, or null when it is unsigned,
+        /// altered, revoked or cannot be read. Revocation the local cache cannot answer passes; a
+        /// revoked signer does not.
+        /// </summary>
+        internal static string? SignerKeyOf(FileStream file, string fullPath)
+        {
+            if (!IsWindows())
+                return null;
+            string? key;
+            var status = WinTrust.Verify(file, fullPath, true, out key);
+            if (status == WinTrust.CertERevocationFailure || status == WinTrust.CryptERevocationOffline
+                || status == WinTrust.CryptENoRevocationCheck)
+                WinTrust.Verify(file, fullPath, false, out key);
+            return key;
+        }
+
+        /// <summary>
+        /// The DER SubjectPublicKeyInfo of an X.509 certificate: the seventh element of its
+        /// TBSCertificate, counting the optional explicit version. Null when it does not parse.
+        /// </summary>
+        internal static byte[]? SubjectPublicKeyInfo(byte[] certificate)
+        {
+            int contentStart, contentLength;
+            if (!DerElement(certificate, 0, out _, out contentStart, out contentLength))
+                return null;
+            int tbsStart, tbsLength;
+            if (!DerElement(certificate, contentStart, out _, out tbsStart, out tbsLength))
+                return null;
+            var at = tbsStart;
+            var end = tbsStart + tbsLength;
+            // [0] version (optional), serialNumber, signature, issuer, validity, subject.
+            var skip = certificate.Length > at && certificate[at] == 0xA0 ? 6 : 5;
+            for (var index = 0; index < skip; ++index)
+            {
+                int start, length;
+                if (at >= end || !DerElement(certificate, at, out _, out start, out length))
+                    return null;
+                at = start + length;
+            }
+            int keyStart, keyLength;
+            if (at >= end || !DerElement(certificate, at, out _, out keyStart, out keyLength) || certificate[at] != 0x30)
+                return null;
+            var element = new byte[keyStart + keyLength - at];
+            Array.Copy(certificate, at, element, 0, element.Length);
+            return element;
+        }
+
+        // One DER element at `at`: its tag, and where its content starts and how long it is.
+        private static bool DerElement(byte[] data, int at, out byte tag, out int contentStart, out int contentLength)
+        {
+            tag = 0;
+            contentStart = 0;
+            contentLength = 0;
+            if (at + 2 > data.Length)
+                return false;
+            tag = data[at];
+            int first = data[at + 1];
+            var cursor = at + 2;
+            if (first < 0x80)
+            {
+                contentLength = first;
+            }
+            else
+            {
+                var count = first & 0x7F;
+                if (count == 0 || count > 4 || cursor + count > data.Length)
+                    return false;
+                long length = 0;
+                for (var index = 0; index < count; ++index)
+                    length = (length << 8) | data[cursor + index];
+                cursor += count;
+                if (length > int.MaxValue)
+                    return false;
+                contentLength = (int)length;
+            }
+            contentStart = cursor;
+            return contentStart + (long)contentLength <= data.Length;
+        }
+
+        private static string HexLower(byte[] bytes)
+        {
+            var text = new StringBuilder(bytes.Length * 2);
+            foreach (var value in bytes)
+                text.Append(value.ToString("x2", System.Globalization.CultureInfo.InvariantCulture));
+            return text.ToString();
+        }
+
+        // WinVerifyTrust over an open file, and the leaf signer of a verified state.
+        private static class WinTrust
+        {
+            internal const int CertEUntrustedRoot = unchecked((int)0x800B0109);
+            internal const int CertEChaining = unchecked((int)0x800B010A);
+            internal const int CertERevocationFailure = unchecked((int)0x800B010E);
+            internal const int CryptERevocationOffline = unchecked((int)0x80092013);
+            internal const int CryptENoRevocationCheck = unchecked((int)0x80092012);
+
+            private const uint UiNone = 2;
+            private const uint RevokeNone = 0;
+            private const uint RevokeWholeChain = 1;
+            private const uint ChoiceFile = 1;
+            private const uint StateActionVerify = 1;
+            private const uint StateActionClose = 2;
+            private const uint CacheOnlyUrlRetrieval = 0x00001000;
+            private const uint RevocationCheckNone = 0x00000010;
+            private const uint RevocationCheckChain = 0x00000040;
+
+            private static readonly Guid GenericVerifyV2 = new Guid("00AAC56B-CD44-11D0-8CC2-00C04FC295EE");
+
+            [StructLayout(LayoutKind.Sequential)]
+            private struct TrustFileInfo
+            {
+                internal uint Size;
+                internal IntPtr FilePath;
+                internal IntPtr File;
+                internal IntPtr KnownSubject;
+            }
+
+            [StructLayout(LayoutKind.Sequential)]
+            private struct Data
+            {
+                internal uint Size;
+                internal IntPtr PolicyCallbackData;
+                internal IntPtr SipClientData;
+                internal uint UiChoice;
+                internal uint RevocationChecks;
+                internal uint UnionChoice;
+                internal IntPtr File;
+                internal uint StateAction;
+                internal IntPtr StateData;
+                internal IntPtr UrlReference;
+                internal uint ProvFlags;
+                internal uint UiContext;
+                internal IntPtr SignatureSettings;
+            }
+
+            /// <summary>
+            /// One WinVerifyTrust pass; <paramref name="key"/> is the signer key when the signature is
+            /// intact (verified, or verified up to an untrusted root), else null.
+            /// </summary>
+            internal static int Verify(FileStream file, string fullPath, bool checkRevocation, out string? key)
+            {
+                key = null;
+                file.Seek(0, SeekOrigin.Begin);
+                var path = Marshal.StringToHGlobalUni(fullPath);
+                var fileInfo = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(TrustFileInfo)));
+                try
+                {
+                    var info = new TrustFileInfo
+                    {
+                        Size = (uint)Marshal.SizeOf(typeof(TrustFileInfo)),
+                        FilePath = path,
+                        File = file.SafeFileHandle.DangerousGetHandle(),
+                        KnownSubject = IntPtr.Zero,
+                    };
+                    Marshal.StructureToPtr(info, fileInfo, false);
+                    var data = new Data
+                    {
+                        Size = (uint)Marshal.SizeOf(typeof(Data)),
+                        UiChoice = UiNone,
+                        RevocationChecks = checkRevocation ? RevokeWholeChain : RevokeNone,
+                        UnionChoice = ChoiceFile,
+                        File = fileInfo,
+                        StateAction = StateActionVerify,
+                        ProvFlags = CacheOnlyUrlRetrieval | (checkRevocation ? RevocationCheckChain : RevocationCheckNone),
+                    };
+                    var action = GenericVerifyV2;
+                    var status = WinVerifyTrust(new IntPtr(-1), ref action, ref data);
+                    try
+                    {
+                        // The chain is judged only after the file digest and the signer's signature
+                        // verified (an altered file is TRUST_E_BAD_DIGEST): an untrusted root is intact.
+                        if (status == 0 || status == CertEUntrustedRoot || status == CertEChaining)
+                            key = LeafSignerKey(data.StateData);
+                    }
+                    finally
+                    {
+                        data.StateAction = StateActionClose;
+                        WinVerifyTrust(new IntPtr(-1), ref action, ref data);
+                    }
+                    return status;
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(fileInfo);
+                    Marshal.FreeHGlobal(path);
+                    GC.KeepAlive(file);
+                }
+            }
+
+            private static string? LeafSignerKey(IntPtr stateData)
+            {
+                var provider = WTHelperProvDataFromStateData(stateData);
+                var signer = provider != IntPtr.Zero ? WTHelperGetProvSignerFromChain(provider, 0, false, 0) : IntPtr.Zero;
+                var leaf = signer != IntPtr.Zero ? WTHelperGetProvCertFromChain(signer, 0) : IntPtr.Zero;
+                if (leaf == IntPtr.Zero)
+                    return null;
+                // CRYPT_PROVIDER_CERT { DWORD cbStruct; PCCERT_CONTEXT pCert; ... }
+                var context = Marshal.ReadIntPtr(leaf, IntPtr.Size);
+                if (context == IntPtr.Zero)
+                    return null;
+                // CERT_CONTEXT { DWORD dwCertEncodingType; BYTE* pbCertEncoded; DWORD cbCertEncoded; ... }
+                var encoded = Marshal.ReadIntPtr(context, IntPtr.Size);
+                var length = Marshal.ReadInt32(context, 2 * IntPtr.Size);
+                if (encoded == IntPtr.Zero || length <= 0)
+                    return null;
+                var certificate = new byte[length];
+                Marshal.Copy(encoded, certificate, 0, length);
+                var spki = SubjectPublicKeyInfo(certificate);
+                if (spki == null)
+                    return null;
+                using (var sha = System.Security.Cryptography.SHA256.Create())
+                    return HexLower(sha.ComputeHash(spki));
+            }
+
+            [DllImport("wintrust.dll", ExactSpelling = true)]
+            private static extern int WinVerifyTrust(IntPtr window, ref Guid action, ref Data data);
+            [DllImport("wintrust.dll", ExactSpelling = true)]
+            private static extern IntPtr WTHelperProvDataFromStateData(IntPtr stateData);
+            [DllImport("wintrust.dll", ExactSpelling = true)]
+            private static extern IntPtr WTHelperGetProvSignerFromChain(IntPtr providerData, uint signerIndex, [MarshalAs(UnmanagedType.Bool)] bool counterSigner, uint counterSignerIndex);
+            [DllImport("wintrust.dll", ExactSpelling = true)]
+            private static extern IntPtr WTHelperGetProvCertFromChain(IntPtr signer, uint certificateIndex);
         }
 
         // On Windows a bare DllImport name binds to an already-loaded module of the same

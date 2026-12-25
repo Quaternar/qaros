@@ -49,9 +49,21 @@ flowchart TD
 
 - **Never search the current directory.** A library planted there would be loaded.
 - **`QAR_INSTANCE` and its `RuntimeFolder` are per-user settings.** Every process of the user can
-  set the variable and write the `HKCU` record, so step 2 carries the trust of an environment
-  variable naming a folder: read the record only when `QAR_INSTANCE` names that instance. No step
-  verifies the runtime's signature before loading it.
+  set the variable and write the `HKCU` record: read the record only when `QAR_INSTANCE` names that
+  instance.
+- **Check a copy found in a folder the user's processes can name** (step 2 for any name but
+  `default`, step 4) before loading it. It loads only when its Authenticode signature is intact (a
+  certificate Windows does not trust is fine) and its signer is a trusted key: the SHA-256 of the
+  signer certificate's SubjectPublicKeyInfo equals that of the installed runtime
+  (`<InstallFolder>\bin\qar-streaming-c.dll` from `HKLM`, checked the same way), or a key the
+  binding was built with. Otherwise fail with a message naming the file and why. With no trusted key
+  at all (QAROS not installed, none built in) there is nothing to compare with: load it unchecked.
+  The copy beside the binding, the installation and an explicit path are not checked. Linux is
+  not checked either: shared objects carry no signature to verify, there is no installed runtime
+  to compare with, and whoever can set `LD_LIBRARY_PATH` can also set `LD_PRELOAD`.
+- **Hold the checked file** open for reading with read sharing only from the check until it is
+  loaded, so it cannot be replaced in between. Revocation is read from the local cache only; a
+  revoked signer is refused, unknown revocation is not.
 - **Load every candidate from its absolute path.** Resolve its dependencies from the library's own
   folder and System32 only, never from the application's folder:
   `LoadLibraryExW(path, NULL, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32)`.
@@ -86,9 +98,9 @@ flowchart TD
 
 | Binding | Default lookup | Explicit path |
 |---|---|---|
-| C | `qar_library_load(NULL)` in `qar_streaming.h` | `qar_library_load(path)` |
-| C# | `InstalledRuntime.Load()`, called by `Library.Init` | `InstalledRuntime.Load(path)` |
-| Rust | `Library::load_default(&config)` in `qaros`, over `qaros_sys::QarApi::load_default()` | `Library::load(path, &config)`, over `QarApi::load(path)` |
+| C | `qar_library_load(NULL)` in `qar_streaming.h`; keys built in with `QAR_RUNTIME_SIGNER_PINS` | `qar_library_load(path)` |
+| C# | `InstalledRuntime.Load()`, called by `Library.Init`; keys built in with the MSBuild property `QarosRuntimeSignerPins` | `InstalledRuntime.Load(path)` |
+| Rust | `Library::load_default(&config)` in `qaros`, over `qaros_sys::QarApi::load_default()`; keys built in with `QAROS_RUNTIME_SIGNER_PINS` set while `qaros-sys` compiles | `Library::load(path, &config)`, over `QarApi::load(path)` |
 
 The [Vulkan cube example](https://github.com/Quaternar/qaros/tree/main/qar-streaming-c/examples/vulkan_cube/main.cpp)
 shows the application side: it calls `qar_library_load(NULL)` and does no searching of its own.
