@@ -706,6 +706,10 @@ macro_rules! qar_impl_function_list {
                 out_view_poses: *mut QarPose,
                 out_view_fovs: *mut QarFov,
             ) -> QarResult;
+            pub fn qar_impl_render_sender_set_rendering(
+                stream: *mut QarRenderSender,
+                rendering: bool,
+            ) -> QarResult;
             pub fn qar_impl_render_sender_show_frame(
                 stream: *mut QarRenderSender,
                 frame_show: *const QarRenderFrameShow,
@@ -926,6 +930,10 @@ macro_rules! qar_impl_function_list {
             pub fn qar_impl_video_sender_layout(
                 sender: *mut QarVideoSender,
                 out_layout: *mut QarVideoFrameLayout,
+            ) -> QarResult;
+            pub fn qar_impl_video_sender_set_rendering(
+                sender: *mut QarVideoSender,
+                rendering: bool,
             ) -> QarResult;
             pub fn qar_impl_video_sender_show_frame(sender: *mut QarVideoSender) -> QarResult;
             pub fn qar_impl_video_sender_stream_id(

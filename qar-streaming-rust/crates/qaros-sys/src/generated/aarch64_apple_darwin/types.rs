@@ -13,7 +13,10 @@ pub const QAR_ORIENTATION_TRACKED_BIT: u32 = 4;
 pub const QAR_POSITION_TRACKED_BIT: u32 = 8;
 pub const QAR_HAND_JOINT_COUNT: u32 = 26;
 pub const QAR_MAX_APP_VOLUME_GESTURE_MAPPING_RULES: u32 = 16;
+/** @brief Longest app tag in bytes (QarOnboardLocalAppTagExt::app_tag,
+QarRequestInviteInit::app_tag).*/
 pub const QAR_MAX_APP_TAG_LENGTH: u32 = 256;
+/// @brief Longest content bundle name, in bytes, without the terminating NUL.
 pub const QAR_PANEL_CONTENT_BUNDLE_NAME_MAX: u32 = 64;
 pub const QAR_SYMBOL_OPTIONAL_ACTIVE: u32 = 0;
 pub const QAR_SYMBOL_OPTIONAL_DEPRECATED: u32 = 0;
@@ -244,6 +247,12 @@ impl QarStatusCode {
     U+202E, U+2066 to U+2069). The panel keeps its previous name; the
     result's message names the rule.*/
     pub const QAR_STATUS_GUI_PANEL_DISPLAY_NAME_INVALID: QarStatusCode = QarStatusCode(306);
+    /** A GUI panel whose content type is QAR_GUI_PANEL_CONTENT_TYPE_STREAM_ID
+    holds no stream id: the session lists a panel with no content of its
+    own (one closed in an earlier run, read back from an older hub).
+    qar_gui_panel_get_content_stream_id returns it. Give the panel a stream
+    with qar_gui_panels_set_stream, or create it again by its common name.*/
+    pub const QAR_STATUS_GUI_PANEL_CONTENT_NOT_SET: QarStatusCode = QarStatusCode(307);
     /** A content bundle name was refused: empty, longer than 64 bytes,
     starting with '.', or holding a character other than A-Z, a-z, 0-9,
     '.', '_' and '-'.*/
@@ -1984,9 +1993,10 @@ else that asks a peer for its logs, receives them. Nothing here switches that
 on or off: it holds with the console and the file both off. Records go out
 only while someone listens, over reliable messaging at background priority.
 A safety cap of 500 records per second (bursts of 1000) stops a runaway app;
-a record over it is dropped and shows at the receiver as a gap in the sequence.
-Setting the environment variable `QAR_NETWORK_LOGS` to `0` (also `off`,
-`false`, `no`) before qar_library_init() keeps the records off the network.*/
+a record over it is dropped and shows at the receiver as a gap in the
+sequence. Setting the environment variable `QAR_NETWORK_LOGS` to `0` (also
+`off`, `false`, `no`) before qar_library_init() keeps the records off the
+network.*/
 #[repr(C)]
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub struct QarLibraryInit {
