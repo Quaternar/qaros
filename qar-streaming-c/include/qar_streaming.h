@@ -3213,8 +3213,10 @@ static inline void qar_result_log_if_error(QarResult result);
  *
  * @anchor qar_c_subscription_end
  * **Ending a subscription.** Every `qar_*_subscribe_*` function hands its
- * subscription to the cancel token passed to it (where a NULL token is
- * allowed, the subscription is the session's alone). These calls end it:
+ * subscription to the cancel token passed to it, and a NULL token is
+ * rejected. The two GUI panel gesture subscribe functions still accept NULL,
+ * deprecated: the subscription is then the session's alone. These calls end
+ * it:
  * qar_cancel_token_cancel() and qar_cancel_token_handle_destroy() on that
  * token, qar_session_handle_destroy() on its session, qar_library_destroy().
  * When one of them returns:
@@ -5260,9 +5262,14 @@ typedef void (*qar_gui_panel_gesture_event_callback_t)(
  * @param callback Invoked for every gesture event of that kind; must not be
  *                 NULL.
  * @param user_state Opaque pointer passed back to @p callback; may be NULL.
- * @param token Cancel token ending the subscription, or NULL to keep it alive
- *              until the session is destroyed. See
+ * @param token Cancel token ending the subscription; always pass one. See
  *              @ref qar_c_subscription_end "Ending a subscription".
+ *              **Deprecated:** NULL is still accepted and keeps the
+ *              subscription alive until the session is destroyed - destroying
+ *              the panel does not end it - so @p user_state must then outlive
+ *              the session. A NULL token logs a deprecation warning, and a
+ *              later C API generation rejects it, as every other subscribe
+ *              function already does.
  * @return QarResult Success once the subscription is running.
  */
 static inline QarResult qar_gui_panels_subscribe_gesture_events(
@@ -5295,9 +5302,11 @@ static inline QarResult qar_gui_panels_subscribe_gesture_events(
  * @param callback Invoked for every gesture event of every kind; must not be
  *                 NULL.
  * @param user_state Opaque pointer passed back to @p callback; may be NULL.
- * @param token Cancel token ending the subscription, or NULL to keep it alive
- *              until the session is destroyed. See
+ * @param token Cancel token ending the subscription; always pass one. See
  *              @ref qar_c_subscription_end "Ending a subscription".
+ *              **Deprecated:** NULL is accepted with the same meaning and
+ *              warning as in qar_gui_panels_subscribe_gesture_events(), and a
+ *              later C API generation rejects it.
  * @return QarResult Success once the subscription is running.
  */
 static inline QarResult qar_gui_panels_subscribe_all_gesture_events(
