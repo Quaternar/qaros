@@ -51,6 +51,7 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
   these.
 - **Docs:** *Authoring a binding* describes the signer check of a runtime found through a named
   instance's record or `PATH` (intact Authenticode signature, signer key of the installed runtime
-  or built in), and *Troubleshooting* lists the refusal message and what to do.
+  or built in), how a Rust binding builds keys in, why Linux is not checked, and *Troubleshooting*
+  lists the refusal message and what to do.
 
 [Unreleased]: https://github.com/Quaternar/qaros/compare/v0.10.0...HEAD

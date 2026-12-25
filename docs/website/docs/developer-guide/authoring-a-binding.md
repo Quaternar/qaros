@@ -58,7 +58,9 @@ flowchart TD
   (`<InstallFolder>\bin\qar-streaming-c.dll` from `HKLM`, checked the same way), or a key the
   binding was built with. Otherwise fail with a message naming the file and why. With no trusted key
   at all (QAROS not installed, none built in) there is nothing to compare with: load it unchecked.
-  The copy beside the binding, the installation and an explicit path are not checked.
+  The copy beside the binding, the installation and an explicit path are not checked. Linux is
+  not checked either: shared objects carry no signature to verify, there is no installed runtime
+  to compare with, and whoever can set `LD_LIBRARY_PATH` can also set `LD_PRELOAD`.
 - **Hold the checked file** open for reading with read sharing only from the check until it is
   loaded, so it cannot be replaced in between. Revocation is read from the local cache only; a
   revoked signer is refused, unknown revocation is not.
@@ -98,7 +100,7 @@ flowchart TD
 |---|---|---|
 | C | `qar_library_load(NULL)` in `qar_streaming.h`; keys built in with `QAR_RUNTIME_SIGNER_PINS` | `qar_library_load(path)` |
 | C# | `InstalledRuntime.Load()`, called by `Library.Init`; keys built in with the MSBuild property `QarosRuntimeSignerPins` | `InstalledRuntime.Load(path)` |
-| Rust | `Library::load_default(&config)` in `qaros`, over `qaros_sys::QarApi::load_default()` | `Library::load(path, &config)`, over `QarApi::load(path)` |
+| Rust | `Library::load_default(&config)` in `qaros`, over `qaros_sys::QarApi::load_default()`; keys built in with `QAROS_RUNTIME_SIGNER_PINS` set while `qaros-sys` compiles | `Library::load(path, &config)`, over `QarApi::load(path)` |
 
 The [Vulkan cube example](https://github.com/Quaternar/qaros/tree/main/qar-streaming-c/examples/vulkan_cube/main.cpp)
 shows the application side: it calls `qar_library_load(NULL)` and does no searching of its own.
