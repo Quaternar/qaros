@@ -16,8 +16,8 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
   (https://docs.quaternar.com/docs/dev/operator-guide/it-deployment) is for administrators who
   deploy QAROS to many PCs. It covers:
   - every setup switch and exit code, including 10 to 13;
-  - the licence options `/LICENSEKEY=`, `/LICENSEKEYFILE=` and `/LICENSEFILE=`: one key activates
-    one PC, keep the key off command lines, what happens without internet;
+  - the licence options `/ACTIVATIONCODEFILE=` and `/LICENSEFILE=`: one activation code activates
+    one PC, keep the code off command lines, what happens without internet;
   - the update policy under `HKLM\SOFTWARE\Policies\Quaternar\QAROS` (`UpdateMode`,
     `UpdateChannel`);
   - Microsoft Intune and Configuration Manager: commands, a detection rule, return codes;

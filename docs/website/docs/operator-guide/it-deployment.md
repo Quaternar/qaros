@@ -12,7 +12,7 @@ This page is for administrators who install QAROS on many Windows PCs with a dep
 
 | Setup | Licence | Where you get it |
 |---|---|---|
-| `QAROS-Setup-<version>.exe` (QAROS) | one licence per PC: a licence key, or a licence file | the QAROS customer portal, after signing in with your licence key |
+| `QAROS-Setup-<version>.exe` (QAROS) | one licence per PC: an activation code, or a licence file | the QAROS customer portal |
 | `QAROS-Demo-Setup-<version>.exe` (QAROS Demo) | none: the demo refuses every licence option | the demo download page |
 
 - There is one signed setup per release and flavor. The same file installs QAROS, updates an existing installation, and serves as the offline package.
@@ -23,7 +23,7 @@ This page is for administrators who install QAROS on many Windows PCs with a dep
 ## Silent install
 
 ```powershell
-& ".\QAROS-Setup-<version>.exe" /S /AutostartAllUsers /LICENSEKEYFILE="C:\Deploy\licence-key.txt"
+& ".\QAROS-Setup-<version>.exe" /S /AutostartAllUsers /ACTIVATIONCODEFILE="C:\Deploy\activation-code.txt"
 ```
 
 ### Switches
@@ -45,7 +45,7 @@ Switches are not case-sensitive.
 | `/AcceptIntelTerms`, `/AcceptNvidiaTerms` | Accepts that vendor's licence terms on behalf of the PC's users |
 | `/PlatformTools`, `/NoPlatformTools` | Adds or removes Android platform-tools (adb), used to install headset players, where the setup includes it (on by default; an upgrade keeps an earlier "off") |
 | `/NoHandover` | Interactive runs only. The setup installs itself instead of offering the update to the installed QAROS service. Silent setups never hand over |
-| `/LICENSEKEY=`, `/LICENSEKEYFILE=`, `/LICENSEFILE=` | Licence options; see [Licence options](#licence-options). QAROS only |
+| `/ACTIVATIONCODEFILE=`, `/LICENSEFILE=` | Licence options; see [Licence options](#licence-options). QAROS only |
 
 - The QAROS service's updater uses `/SideBySide` and `/RollbackTo=`. Do not pass them yourself.
 - An upgrade is the newer setup run over the installed one with the same switches. Data and settings are kept.
@@ -88,24 +88,22 @@ QAROS (not the demo) applies these after the install. The QAROS service is runni
 
 | Option | What the setup does |
 |---|---|
-| `/LICENSEKEY=<key>` | Activates the key online. It waits up to 30 s, and tries once more 5 s later. Without internet, it writes `activation-request.json` next to the setup and exits 11 |
-| `/LICENSEKEYFILE=<file>` | The same, with the key read from the first line of the file. The setup deletes the file once it has read it (when it may) |
+| `/ACTIVATIONCODEFILE=<file>` | Activates this PC online with the activation code in the file (its full path). `qaros-license` reads the code itself; the setup never reads it and deletes the file afterwards, also when it refuses to run or is cancelled. Without internet, it writes `activation-request.txt` next to the setup and exits 11 |
 | `/LICENSEFILE=<file>` | Imports a `.qaros-licence` file: a grant licence file, or a licence file the customer portal made for this PC |
 
-- **One key, one PC.** A licence key activates one PC. On a second PC the activation is refused (exit 11).
-  - Give each PC its own key, or activate each PC from the tray (**Licence and updates...**, **Licence** tab) after a deployment without a licence option.
+- **One code, one PC.** An activation code is single use: it activates one PC, and a second PC with the same code is refused (exit 11).
+  - Give each PC its own code, or activate each PC from the tray (**Licence and updates...**, **Licence** tab) after a deployment without a licence option.
   - A grant licence file installs on any number of PCs with `/LICENSEFILE=`.
-- **Keep the key off command lines.**
-  - Every local user can read a process's command line, and deployment tools log it.
-  - Prefer `/LICENSEKEYFILE=` with a copy of the key file made for that run: the setup deletes it.
-  - The setup never passes the key on to another program's command line.
+- **Keep the code off command lines.**
+  - Every local user can read a process's command line, and deployment tools log it, so the setup takes the code only as a file.
+  - Give a copy of the code file made for that run: the setup deletes it.
+  - The code never reaches another program's command line.
 - **Values.**
-  - A value runs up to the next ` /` switch, so a key with `/`, `+` or `=` needs no quotes.
+  - A value runs up to the next ` /` switch, so a value with `/`, `+` or `=` needs no quotes.
   - Quote a path with spaces: `/LICENSEFILE="C:\My files\site.qaros-licence"`.
-  - Give `/LICENSEKEY=` or `/LICENSEKEYFILE=`, not both: with both, the file is ignored.
 - **Network.** Online activation and update checks use HTTPS to `portal.quaternar.com` through the Windows proxy settings, with TLS checked against the Windows certificate store.
 - **Without internet.**
-  - Take `activation-request.json` to the customer portal, and load the licence file it returns: double-click it, or run `qaros-license --import <file>`.
+  - Give `activation-request.txt` to your licence custodian, who uploads it in the customer portal, and load the licence file you get back: double-click it, or run `qaros-license --import <file>`. The request holds no secret.
   - Under a deployment tool, the setup's folder is the tool's cache, so the request file may be gone. Activate such PCs from the tray instead.
 - **A reinstalled PC.** If Windows was reinstalled on an activated PC, the PC has a new QAROS key and the activation is refused. Move the licence to it with **Move licence** in the customer portal.
 - **A failed option leaves QAROS installed and unlicensed** (exit 11). Fix the cause, then activate from the tray, or run the setup again with the option.
@@ -127,15 +125,15 @@ errorCode: LicensingServiceUnreachable
 message: <the reason qaros-license gave>
 step: request
 outcome: request-written
-message: C:\Deploy\activation-request.json written for the customer portal
+message: C:\Deploy\activation-request.txt written for the customer portal
 result: not licensed, exit code 11
 ```
 
-- There is one `step` per action: `import` (`/LICENSEFILE=`), `key-file` (reading `/LICENSEKEYFILE=`), `activate`, and `request` (the activation request written without internet).
-- `outcome` is `imported`, `activated`, `request-written` or `failed`.
-- `errorCode` and `message` are what `qaros-license` answered, for example a refused activation on a second PC. A step that failed before `qaros-license` ran (an unreadable key file) has only the setup's own `message`.
+- There is one `step` per action: `import` (`/LICENSEFILE=`), `code-file` (checking and deleting the `/ACTIVATIONCODEFILE=` file), `activate`, and `request` (the activation request written without internet).
+- `outcome` is `imported`, `activated`, `request-written` or `failed`; `not-deleted` when the code file could not be deleted (delete it by hand).
+- `errorCode` and `message` are what `qaros-license` answered, for example a refused activation on a second PC. A step that failed before `qaros-license` ran (an unreadable code file) has only the setup's own `message`.
 - The last line is `result: licensed`, or `result: not licensed, exit code 11`.
-- The licence key is never written to the file.
+- The activation code is never written to the file.
 
 ## Update policy
 
@@ -170,7 +168,7 @@ reg add "HKLM\SOFTWARE\Policies\Quaternar\QAROS" /v UpdateMode /t REG_SZ /d Chec
 
 Deploy the setup as a **Windows app (Win32)**:
 
-1. Package the setup with Microsoft's Win32 Content Prep Tool. Add a key file only for a single PC: one key activates one PC.
+1. Package the setup with Microsoft's Win32 Content Prep Tool. Add a code file only for a single PC: one activation code activates one PC.
 2. **Install command:** `QAROS-Setup-<version>.exe /S /AutostartAllUsers`, plus a licence option if you use one.
 3. **Uninstall command:** `"C:\Program Files\Quaternar\QAROS\uninstall.exe" /S`.
 4. **Install behavior:** System. **Device restart behavior:** no specific action (the setup needs no restart).
@@ -204,7 +202,7 @@ Set the update policy with a Group Policy or a configuration item that writes th
   - `InstallerType: nullsoft`, `Scope: machine`, `ElevationRequirement: elevatesSelf`;
   - silent switch `/S`, plus `/AutostartAllUsers` if you want it;
   - the SHA-256 of the setup you host.
-- Put no licence key into a manifest: everyone who can read the source can read the key. Activate each PC from the tray, or use a grant licence file.
+- Put no activation code into a manifest: everyone who can read the source can read the code. Activate each PC from the tray, or use a grant licence file.
 - Add/Remove Programs shows the version that is installed, also after the QAROS service has updated the PC, so `winget upgrade` sees the real state.
 
 ## See also

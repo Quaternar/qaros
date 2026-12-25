@@ -42,7 +42,7 @@ Silent install, from an elevated PowerShell:
 | `/AllowDowngrade` | lets an older setup replace a newer installation (silent setups refuse otherwise) |
 | `/ANARI`, `/NoANARI` | adds or removes the optional ANARI device; without either an upgrade keeps the previous choice |
 
-These are the common options. Every switch, the exit codes, the licence options (`/LICENSEKEY=`, `/LICENSEKEYFILE=`, `/LICENSEFILE=`), the update policy and deployment with Intune, Configuration Manager or winget are in [IT Deployment](./it-deployment.md).
+These are the common options. Every switch, the exit codes, the licence options (`/ACTIVATIONCODEFILE=`, `/LICENSEFILE=`), the update policy and deployment with Intune, Configuration Manager or winget are in [IT Deployment](./it-deployment.md).
 
 ## Demo and licensed QAROS
 
@@ -55,7 +55,7 @@ These are the common options. Every switch, the exit codes, the licence options 
 
 - A third viewer, or a second headset, is refused with "The demo runs 2 targets at a time. Disconnect one to connect another." Source apps, Hubs and web app sources do not count.
 - The parts the demo leaves out are not in its files at all, not switched off. Files copied from a QAROS installation into a demo are refused: a demo program does not load them, and a QAROS program among demo files does not start.
-- The demo setup refuses licence options (exit code 12). To move from the demo to QAROS, run the QAROS setup (or use **Enter licence key** in the demo's tray) and activate.
+- The demo setup refuses licence options (exit code 12). To move from the demo to QAROS, run the QAROS setup (or use **Enter activation code** in the demo's tray) and activate.
 
 ## What the installer does
 
