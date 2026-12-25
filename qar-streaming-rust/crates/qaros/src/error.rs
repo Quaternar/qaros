@@ -82,6 +82,10 @@ impl StatusCode {
     /// previous name.
     pub const GUI_PANEL_DISPLAY_NAME_INVALID: Self =
         Self(QarStatusCode::QAR_STATUS_GUI_PANEL_DISPLAY_NAME_INVALID);
+    /// A stream panel holds no stream id: the session lists a panel with no content of its own
+    /// (one closed in an earlier run, served by an older hub). Skip it, or give it a stream.
+    pub const GUI_PANEL_CONTENT_NOT_SET: Self =
+        Self(QarStatusCode::QAR_STATUS_GUI_PANEL_CONTENT_NOT_SET);
     pub const PANEL_CONTENT_BUNDLE_REFUSED: Self =
         Self(QarStatusCode::QAR_STATUS_PANEL_CONTENT_BUNDLE_REFUSED);
     pub const PANEL_CONTENT_PATH_REFUSED: Self =
@@ -235,6 +239,7 @@ impl StatusCode {
             Self::ONBOARDING_INVITE_REFUSED => "ONBOARDING_INVITE_REFUSED",
             Self::GUI_PANEL_CHANGE_NOT_PERMITTED => "GUI_PANEL_CHANGE_NOT_PERMITTED",
             Self::GUI_PANEL_DISPLAY_NAME_INVALID => "GUI_PANEL_DISPLAY_NAME_INVALID",
+            Self::GUI_PANEL_CONTENT_NOT_SET => "GUI_PANEL_CONTENT_NOT_SET",
             Self::PANEL_CONTENT_BUNDLE_REFUSED => "PANEL_CONTENT_BUNDLE_REFUSED",
             Self::PANEL_CONTENT_PATH_REFUSED => "PANEL_CONTENT_PATH_REFUSED",
             Self::PANEL_CONTENT_MIME_REFUSED => "PANEL_CONTENT_MIME_REFUSED",

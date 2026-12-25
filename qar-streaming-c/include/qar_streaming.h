@@ -384,6 +384,13 @@ typedef enum QarStatusCode
 	 * U+202E, U+2066 to U+2069). The panel keeps its previous name; the
 	 * result's message names the rule. */
 	QAR_STATUS_GUI_PANEL_DISPLAY_NAME_INVALID = 306,
+	/** A GUI panel whose content type is QAR_GUI_PANEL_CONTENT_TYPE_STREAM_ID
+	 * holds no stream id: the session lists a panel with no content of its
+	 * own (one closed in an earlier run, read back from an older hub).
+	 * qar_gui_panel_get_content_stream_id returns it. Give the panel a stream
+	 * with qar_gui_panels_set_stream, or create it again by its common name.
+	 */
+	QAR_STATUS_GUI_PANEL_CONTENT_NOT_SET = 307,
 	/** A content bundle name was refused: empty, longer than 64 bytes,
 	 * starting with '.', or holding a character other than A-Z, a-z, 0-9,
 	 * '.', '_' and '-'. */
@@ -5462,14 +5469,53 @@ qar_gui_panel_get_pose(QarGuiPanel* handle, QarPose* out_pose);
 static inline QarResult
 qar_gui_panel_get_size(QarGuiPanel* handle, QarGuiPanelSize* out_size);
 
+/**
+ * @brief Copy the URI of a panel whose content type is
+ * QAR_GUI_PANEL_CONTENT_TYPE_WEBSITE_URI into @p out_uri.
+ *
+ * Reads the panel as the handle holds it, in every state, Closed included.
+ *
+ * @param handle Panel handle.
+ * @param out_uri Receives the URI bytes.
+ * @param buffer_size Size of @p out_uri in bytes.
+ * @return Success; QAR_STATUS_GUI_PANEL_INVALID_ID for an invalid handle;
+ * QAR_STATUS_LOGIC_ERROR for a null @p out_uri, another content type or a
+ * buffer shorter than the URI.
+ */
 static inline QarResult qar_gui_panel_get_content_uri(
 	QarGuiPanel* handle, char* out_uri, size_t buffer_size
 );
 
+/**
+ * @brief The panel's content type, fixed when the panel was created.
+ *
+ * Read it first to pick qar_gui_panel_get_content_stream_id,
+ * qar_gui_panel_get_content_uri or qar_gui_panel_get_content_served.
+ *
+ * @param handle Panel handle.
+ * @param out_type Receives the content type.
+ * @return Success; QAR_STATUS_GUI_PANEL_INVALID_ID for an invalid handle.
+ */
 static inline QarResult qar_gui_panel_get_content_type(
 	QarGuiPanel* handle, QarGuiPanelContentType* out_type
 );
 
+/**
+ * @brief The stream id of a panel whose content type is
+ * QAR_GUI_PANEL_CONTENT_TYPE_STREAM_ID.
+ *
+ * Reads the panel as the handle holds it, in every state, Closed included.
+ * A panel listed by qar_query_gui_panels may hold no stream id (one closed in
+ * an earlier run, served by an older hub): it fails with
+ * QAR_STATUS_GUI_PANEL_CONTENT_NOT_SET, and @p out_stream_id is left as it
+ * was. Skip such a panel, or give it a stream (qar_gui_panels_set_stream).
+ *
+ * @param handle Panel handle.
+ * @param out_stream_id Receives the stream id.
+ * @return Success; QAR_STATUS_GUI_PANEL_CONTENT_NOT_SET for a stream panel
+ * with no stream id; QAR_STATUS_GUI_PANEL_INVALID_ID for an invalid handle;
+ * QAR_STATUS_LOGIC_ERROR for a null @p out_stream_id or another content type.
+ */
 static inline QarResult qar_gui_panel_get_content_stream_id(
 	QarGuiPanel* handle, QarStreamId* out_stream_id
 );

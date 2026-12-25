@@ -318,6 +318,7 @@ namespace Quaternar.Qaros.Tests
             Assert.Equal(3605, (int)StatusCode.MemberInvitationPolicyNotProtected);
             Assert.False(Enum.IsDefined(typeof(StatusCode), 601));
             Assert.Equal(306, (int)StatusCode.GuiPanelDisplayNameInvalid);
+            Assert.Equal(307, (int)StatusCode.GuiPanelContentNotSet);
             Assert.Equal(340, (int)StatusCode.PanelContentBundleRefused);
             Assert.Equal(341, (int)StatusCode.PanelContentPathRefused);
             Assert.Equal(342, (int)StatusCode.PanelContentMimeRefused);
@@ -325,7 +326,7 @@ namespace Quaternar.Qaros.Tests
             Assert.Equal(344, (int)StatusCode.PanelContentNotPublisher);
             Assert.Equal(345, (int)StatusCode.PanelContentNotFound);
             Assert.Equal(346, (int)StatusCode.PanelContentMessageRefused);
-            Assert.Equal(72, Enum.GetValues(typeof(StatusCode)).Length);
+            Assert.Equal(73, Enum.GetValues(typeof(StatusCode)).Length);
         }
 
         [Fact]

@@ -33,6 +33,11 @@ namespace Quaternar.Qaros
         /// keeps its previous name.
         /// </summary>
         GuiPanelDisplayNameInvalid = 306,
+        /// <summary>
+        /// A stream panel holds no stream id: the session lists a panel with no content of its own
+        /// (one closed in an earlier run, served by an older hub). Skip it, or give it a stream.
+        /// </summary>
+        GuiPanelContentNotSet = 307,
         /// <summary>A content bundle name was refused: 1 to 64 characters of A-Z, a-z, 0-9, '.', '_' and '-', not starting with '.'.</summary>
         PanelContentBundleRefused = 340,
         /// <summary>A bundle path was refused: not relative, holding '..', a backslash, ':', '%' or a control character, or a link in a published folder.</summary>
