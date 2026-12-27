@@ -6,6 +6,15 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 
 ## [Unreleased]
 
+### Added
+
+- **Docs:** a new *Move the Camera and Read the Scene* Visualizer tutorial
+  (https://docs.quaternar.com/docs/dev/operator-guide/visualizer-tutorials/navigate-and-read-the-scene)
+  covers Settings › Keybindings › **Mouse Navigation**: the schemes (Quaternar, Blender, Autodesk
+  Fusion, Unity, VBS4 editor), orbiting and zooming around the point under the cursor and what
+  happens without depth. It also covers the cursor readout strip under a receiver's view: colour,
+  depth and world point under the cursor, and its copy menu.
+
 ### Changed
 
 - **Docs:** the *Launcher configuration reference* no longer lists `Ogre` as a source app `type`:
