@@ -122,15 +122,24 @@ Run the newer `QAROS-Setup-<version>.exe`. It asks the running Hub to exit and r
 & "C:\Program Files\Quaternar\QAROS\uninstall.exe" /S
 ```
 
-It removes the program files, the service, the firewall rules, the registry key, the autostart entry and the shortcuts. First it asks whether to delete the data folders above (default: keep them; silently, add `/PurgeData` to delete them):
+It removes the program files, the service, the firewall rules, the registry key, the autostart entry and the shortcuts. First it asks what else to delete, with two boxes: **Also delete the QAROS data** and, only together with it, **Also remove this PC's QAROS licence** (off by default; it asks once more before it removes the licence). Silently, `/PurgeData` ticks the first box and `/PurgeData /PurgeLicence` both:
 
 | Choice | What happens |
 |---|---|
 | Keep (default) | Both data folders stay, including the Hub's protected secrets and the machine key that encrypts them. Installing QAROS again finds approved apps, paired devices and the licence as before. |
-| Delete | The QAROS service deletes its machine key first, then the protected secrets, and the uninstaller removes `%ProgramData%\Quaternar\Qaros` and your `%LOCALAPPDATA%\Quaternar\Qaros`. A copy of the old secrets can no longer be decrypted. Other Windows users' `%LOCALAPPDATA%` folders stay. |
+| Delete the data (`/PurgeData`) | The QAROS service deletes approved apps, paired devices, the Hub's certificates and keys and sessions, the uninstaller deletes logs, settings and your `%LOCALAPPDATA%\Quaternar\Qaros`. This PC's licence (with its activation and release history), the update records and the machine key stay in `%ProgramData%\Quaternar\Qaros\secure`, so QAROS installed again is licensed as before. Because the machine key stays, a copy of the old secrets made before the uninstall could still be decrypted on this PC. |
+| Delete the data and the licence (`/PurgeData /PurgeLicence`) | Everything above, the licence and every machine key included: the QAROS service deletes the machine keys first, and the uninstaller removes `%ProgramData%\Quaternar\Qaros`. A copy of the old secrets can no longer be decrypted. Use this before a PC is handed on or retired. |
+
+- Other Windows users' `%LOCALAPPDATA%` folders stay in every case.
+- The uninstaller does not release the licence. To use it on another PC, release it first (in the tray, or in the customer portal), then uninstall.
+- `/PurgeLicence` without `/PurgeData` is refused (exit code 16) and nothing is changed.
+- If deleting the data cannot finish (for example, the QAROS service does not respond), the uninstall stops before anything else is removed (exit code 15): QAROS stays installed, the licence and the data are kept. Run the uninstall again.
+- Uninstallers of QAROS before 0.11.0 delete the licence with `/PurgeData` and ignore `/PurgeLicence`.
+- On Linux, `sudo apt purge qaros` deletes the QAROS data and keeps this PC's licence the same way. To remove the licence too, answer the purge's question with Yes, or set the answer first: `echo "qaros qaros/purge-licence boolean true" | sudo debconf-set-selections`.
 
 ```powershell
-& "C:\Program Files\Quaternar\QAROS\uninstall.exe" /S /PurgeData
+& "C:\Program Files\Quaternar\QAROS\uninstall.exe" /S /PurgeData                # keeps the licence
+& "C:\Program Files\Quaternar\QAROS\uninstall.exe" /S /PurgeData /PurgeLicence  # removes everything
 ```
 
 ## Player apps on devices

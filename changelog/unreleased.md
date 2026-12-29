@@ -8,6 +8,13 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 
 ### Changed
 
+- **Docs:** *Installation* (Uninstall) and *IT Deployment* (Uninstall) say that deleting the QAROS
+  data with `/PurgeData` keeps this PC's licence and its machine key, that `/PurgeData
+  /PurgeLicence` (or the uninstaller's off-by-default licence box) removes everything, that the
+  uninstaller does not release the licence, the uninstaller's exit codes 15 and 16, and how
+  `sudo apt purge qaros` keeps or (with the debconf answer `qaros/purge-licence`) removes the
+  licence on Linux.
+
 - **Docs:** *Compatibility* says that a QAROS release may stop supporting member hubs and devices
   older than a release it states, refusing them with `QAR_STATUS_PEER_RELEASE_UNSUPPORTED` (the
   release needed and the one seen), and that such a floor is raised only with a changelog line.

@@ -79,8 +79,14 @@ Switches are not case-sensitive.
 ```
 
 - The uninstaller is registered as the `QuietUninstallString` of the Add/Remove Programs entry `QAROS`.
-- `/PurgeData` also deletes the QAROS data. Without it, the licence, approved apps and paired devices are kept for a later install ([Installation: Uninstall](./installation.md#uninstall)).
-- It exits 9 while a program holds QAROS files open.
+- Without options it keeps all QAROS data: the licence, approved apps and paired devices are there for a later install ([Installation: Uninstall](./installation.md#uninstall)).
+- `/PurgeData` also deletes the QAROS data but keeps this PC's licence and the machine key that protects it, so a reinstall is licensed as before. From QAROS 0.11.0 on; earlier uninstallers delete the licence with it.
+- `/PurgeData /PurgeLicence` deletes everything, the licence included: use it to decommission a PC or hand it on. It does not release the licence: release it first (tray or customer portal) to use it on another PC.
+- Exit codes: 9 a program holds QAROS files open; 15 deleting the data did not finish, QAROS stays installed with its licence and data (run it again); 16 `/PurgeLicence` was given without `/PurgeData`, nothing changed.
+
+```powershell
+& "C:\Program Files\Quaternar\QAROS\uninstall.exe" /S /PurgeData /PurgeLicence
+```
 
 ## Licence options
 
