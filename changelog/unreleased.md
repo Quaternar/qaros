@@ -20,6 +20,8 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 
 ### Changed
 
+- **Docs:** the *Unity* guide's *The sample scene* section imports the sample from the Package
+  Manager's **Samples** tab instead of opening it inside the package.
 - **Docs:** the *Launcher configuration reference* no longer lists `Ogre` as a source app `type`:
   an entry of that retired kind is skipped with a warning, and Ogre applications stream through
   the Ogre library.

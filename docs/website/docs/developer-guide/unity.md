@@ -16,7 +16,7 @@ player load the runtime of the QAROS installed on the PC, like any other source 
 | `com.quaternar.streaming.mrtk` | `QarStreamingMRTK` | Only in MRTK 3 projects | `com.quaternar.streaming`, Unity Input System `1.7.0`, XR Core Utils `2.2.3`, MRTK Core `4.0.0-pre.1`, MRTK Input `4.0.0-pre.1`, MRTK UX Core `4.0.0-pre.1`, MRTK Standard Assets `3.1.0` |
 
 - **`QarStreaming`** is the integration: the `QarStreaming` and `QarDevice` prefabs, stereo
-  camera capture for the built-in render pipeline and URP, a sample scene and the C# binding in
+  camera capture for the built-in render pipeline and URP, a sample scene to import and the C# binding in
   `lib/windows-x64`.
 - **`QarStreamingMRTK`** extends it, never replaces it: an MRTK XR rig prefab, MRTK
   profile and configuration assets, QAROS hands as an MRTK hand subsystem, the QAROS head pose
@@ -103,7 +103,10 @@ packages.
 
 ## The sample scene
 
-Open `QarSampleScene` from the `QarStreaming` package's `Samples` folder. It has one `QarStreaming`
+In **Window > Package Manager** select **QAROS Streaming**, open its **Samples** tab and click
+**Import** next to **Sample Scene**. Unity copies it into `Assets/Samples/QAROS Streaming/<version>/Sample Scene`;
+open `QarSampleScene` from there. It is a copy: a later package update does not change it, so
+import it again for the new version's sample. It has one `QarStreaming`
 prefab and a **Connect** button that calls `QarMultiUserStreamingBehaviour.Join`.
 
 1. Start QAROS on this machine, and a target: a headset player, or a Visualizer receiver.
