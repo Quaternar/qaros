@@ -3865,6 +3865,13 @@ qar_member_hub_invitation_handle_destroy(QarMemberHubInvitation* invitation);
  *
  * Tears down the active session while keeping persisted state, so a later
  * qar_runtime_rejoin can restore it without onboarding.
+ *
+ * Video senders the session still owns are destroyed as by
+ * qar_video_sender_handle_destroy: their calls in progress on other threads
+ * finish first, and the senders are done with the application's graphics
+ * context, device and callbacks when this returns. The same precondition
+ * applies; called from inside a sender's callbacks, that sender is retired
+ * only when its call ends and an error is logged.
  */
 static inline void qar_session_handle_destroy(QarSession* handle);
 
@@ -4929,7 +4936,27 @@ static inline QarResult qar_render_sender_get_stream_state(
  * @ingroup qar_c_api
  * @{ */
 
-/** Destroy a logical video sender handle. */
+/**
+ * @brief Destroy a logical video sender handle.
+ *
+ * Synchronous: it waits for the calls of this handle in progress on other
+ * threads and for the sender's graphics work, deletes the sender's OpenGL
+ * objects with the context current through its OpenGL callbacks (leaking them,
+ * with an error logged, when the context cannot be made current), and returns
+ * only once the sender touches the application's context, device and callback
+ * state no more. The application may destroy them right after.
+ *
+ * Precondition: call it once, from one owner, outside every callback of this
+ * sender (its OpenGL context callbacks) and outside the library's own threads,
+ * holding no lock those callbacks need. A call that breaks it from inside one
+ * of the sender's callbacks or calls on the same thread, or on the library's
+ * graphics thread, is rejected before the handle is consumed: an error is
+ * logged once, the handle stays live and unchanged, and nothing is closed; a
+ * later destroy from a valid place works. A callback that wants the sender gone
+ * asks its owner to destroy it and returns. A return without the handle having
+ * been destroyed (a rejected call, an unknown or already destroyed handle) is
+ * no completion.
+ */
 static inline void qar_video_sender_handle_destroy(QarVideoSender* handle);
 
 /**
