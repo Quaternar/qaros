@@ -37,8 +37,34 @@ player load the runtime of the QAROS installed on the PC, like any other source 
 
 ## Installation
 
+### From the QAROS installation
+
+The QAROS setup installs both packages with QAROS (section *Unity packages*, on by default), in
+`C:\Program Files\Quaternar\QAROS\unity`:
+
+- `com.quaternar.streaming`
+- `com.quaternar.streaming.mrtk`
+
+Add them from there, as below (*Add package from disk...* or the manifest file), base package
+first. Every QAROS update replaces them, so the project always uses the packages of the QAROS
+installed on the PC; Unity recompiles the project after the update. The folder is read-only:
+Unity reads the packages there and writes nothing into it. Close the Unity Editor before you
+update or uninstall QAROS; the setup lists it among the programs that hold QAROS files.
+
+```json
+{
+  "dependencies": {
+    "com.quaternar.streaming": "file:C:/Program Files/Quaternar/QAROS/unity/com.quaternar.streaming",
+    "com.quaternar.streaming.mrtk": "file:C:/Program Files/Quaternar/QAROS/unity/com.quaternar.streaming.mrtk"
+  }
+}
+```
+
+### From the Unity ZIP
+
 The Unity ZIP (`QAROS Unity <version>.zip`, see [Installation](/docs/operator-guide/installation))
-holds both packages, ready to install, plus a short `INSTALL.md` and the `CHANGELOG.md`.
+holds both packages, ready to install, plus a short `INSTALL.md` and the `CHANGELOG.md`. Use it to
+keep a project on packages of its own, apart from QAROS updates.
 
 1. Unzip it to a location you keep. A package added from disk is referenced, not copied:
    moving or deleting the folder breaks the project.
@@ -48,14 +74,14 @@ holds both packages, ready to install, plus a short `INSTALL.md` and the `CHANGE
    1. `QarStreaming/package.json`
    2. `QarStreamingMRTK/package.json`, only if the project uses MRTK 3
 
-### With the Package Manager
+#### With the Package Manager
 
 1. Open your Unity project.
 2. Open *Window > Package Manager*.
 3. Press **+** and choose **Add package from disk...**.
 4. Select the package's `package.json`.
 
-### With the manifest file
+#### With the manifest file
 
 Alternatively, add the packages to the project's `Packages/manifest.json`. The paths are relative
 to that file. With the unzipped folder next to the Unity project:

@@ -8,6 +8,9 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 
 ### Added
 
+- **Docs:** the *Unity* guide's Installation section starts with the packages the QAROS setup
+  installs in `C:\Program Files\Quaternar\QAROS\unity`: how to add them and that QAROS updates
+  replace them. The Unity ZIP is the second way.
 - **Docs:** a new *Move the Camera and Read the Scene* Visualizer tutorial
   (https://docs.quaternar.com/docs/dev/operator-guide/visualizer-tutorials/navigate-and-read-the-scene)
   covers Settings › Keybindings › **Mouse Navigation**: the schemes (Quaternar, Blender, Autodesk
