@@ -83,7 +83,8 @@ Switches are not case-sensitive.
 - `/PurgeData` also deletes the QAROS data but keeps this PC's licence and the machine key that protects it, so a reinstall is licensed as before. From QAROS 0.11.0 on; earlier uninstallers delete the licence with it.
 - `/PurgeData /PurgeLicence` deletes everything, the licence included: use it to decommission a PC or hand it on. Only an exit code of 0 confirms that everything, the storage keys included, is gone. It does not release the licence: release it first (tray or customer portal) to use it on another PC.
 - Both are read as whole switches in any letter case, each once; a switch with a value or suffix (`/PurgeLicence=false`) is refused.
-- Exit codes: 9 a program holds QAROS files open; 15 deleting the data did not finish: QAROS stays installed, some data may already be gone, with `/PurgeData` alone the licence data is kept (run it again); 16 the purge options were refused (`/PurgeLicence` without `/PurgeData`, repeated, or malformed), nothing changed.
+- Exit codes: 9 a program holds QAROS files open; 15 deleting the data did not finish (see below); 16 the purge options were refused (`/PurgeLicence` without `/PurgeData`, repeated, malformed, or a quote that is not closed), nothing changed.
+- Exit code 15 has two cases, which the uninstall log tells apart. Either the QAROS service could not delete its data: QAROS stays installed (some data may already be gone; with `/PurgeData` alone the licence data is kept), so run the uninstall again. Or a data folder stayed at the very end, after QAROS was removed: delete the folder the log names as an administrator, or install QAROS again and uninstall it with the same options.
 
 ```powershell
 & "C:\Program Files\Quaternar\QAROS\uninstall.exe" /S /PurgeData /PurgeLicence
