@@ -11,7 +11,8 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 - **Docs:** *Installation* (Uninstall) and *IT Deployment* (Uninstall) say that deleting the QAROS
   data with `/PurgeData` keeps this PC's licence and its machine key, that `/PurgeData
   /PurgeLicence` (or the uninstaller's off-by-default licence box) removes everything, that the
-  uninstaller does not release the licence, the uninstaller's exit codes 15 and 16, and how
+  uninstaller does not release the licence, that only exit code 0 confirms a full erase, how the
+  two switches are read, the uninstaller's exit codes 15 and 16, and how
   `sudo apt purge qaros` keeps or (with the debconf answer `qaros/purge-licence`) removes the
   licence on Linux.
 
