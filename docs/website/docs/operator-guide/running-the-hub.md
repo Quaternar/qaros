@@ -69,7 +69,7 @@ Restarting a source app (crash, kill, or **Stop** then **Launch**) is safe: the 
 
 ## Logs
 
-- Every process writes its log files into the Hub's log folder (default `<log root>/qar-launcher-default/<session-id>`, `%TEMP%\quaternar\logs\...` for an installed Hub; see [Installation: Where data and logs live](/docs/operator-guide/installation#where-data-and-logs-live)). Set it with `logFolder` ([Launcher Configuration Reference](/docs/operator-guide/launcher-config-reference#paths)). The default folder is emptied when the Hub starts: copy it **before** restarting if you need it.
+- Every process writes its log files into the Hub's log folder (default `<log root>/qar-launcher-default/<session-id>`, `%TEMP%\quaternar\logs\...` for an installed Hub, `~/.local/state/quaternar/logs/...` on Linux; see [Installation: Where data and logs live](/docs/operator-guide/installation#where-data-and-logs-live)). Set it with `logFolder` ([Launcher Configuration Reference](/docs/operator-guide/launcher-config-reference#paths)). The default folder is emptied when the Hub starts: copy it **before** restarting if you need it.
 - The tray writes its own log and the launcher's console output to `<log root>/qaros-hub-service`.
 - Processes started by the Hub also write `<name>_stdout.log` and `<name>_stderr.log` there.
 - Log files roll over so a Hub that runs for months never fills the disk. The current file keeps its name. Once it is a day old or 256 MB, it is renamed to `<name>.<UTC time>.log`, for example `launcher_stdout.20261009T120000Z.log`, and a new one starts. The oldest of these are deleted so each log file and its rolled-over copies stay under 3 GB together.
@@ -84,7 +84,7 @@ A crashing process writes a pair of files: `<time>_<process>_<pid>.crash.txt` (a
 | Launcher (`qar-runtime-launcher`) started by the tray | `<log root>/qaros-hub-service/crashes` |
 | Processes started by the Hub | Next to that process's logs, in the Hub's log folder |
 | Your application on the C API | `crashes/` under the `log_folder_path` it passes to `qar_library_init` |
-| Anything else | `%TEMP%\quaternar\crashes` |
+| Anything else | `%TEMP%\quaternar\crashes`; on Linux `~/.local/state/quaternar/crashes` (`$XDG_STATE_HOME/quaternar/crashes` when set) |
 
 When reporting a crash, send both files together with the log files next to them. The crash report below collects all of them for you.
 

@@ -8,6 +8,11 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 
 ### Changed
 
+- **Docs:** *Installation* (Where data and logs live) and *Running the Hub* (Logs, Crash dumps) name
+  the Linux log root `~/.local/state/quaternar/logs` and crash folder
+  `~/.local/state/quaternar/crashes` (`$XDG_STATE_HOME` when set), private to each user, and say
+  that a log folder that is a link or another user's is refused.
+
 - **Docs:** *Installation* (Uninstall) and *IT Deployment* (Uninstall) say that deleting the QAROS
   data with `/PurgeData` keeps this PC's licence and its machine key, that `/PurgeData
   /PurgeLicence` (or the uninstaller's off-by-default licence box) removes everything, that the
