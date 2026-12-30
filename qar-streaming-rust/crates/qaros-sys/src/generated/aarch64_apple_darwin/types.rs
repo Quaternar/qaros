@@ -498,6 +498,14 @@ impl QarStatusCode {
     refused until an administrator fixes its permissions.*/
     pub const QAR_STATUS_MEMBER_INVITATION_POLICY_NOT_PROTECTED: QarStatusCode =
         QarStatusCode(3605);
+    /** qar_session_find_render_target was given a host (`holo:<host>`,
+    `headset:<host>`, ...) that several connected target peers publish: a
+    peer that has not left yet, a HoloLens app and a headset at one
+    address, or a peer publishing a copied address. No peer was picked,
+    since a guess could stream to the wrong device. Retry once the stale
+    peer has left, or take the target's peer id from the session's peer
+    list.*/
+    pub const QAR_STATUS_RENDER_TARGET_AMBIGUOUS: QarStatusCode = QarStatusCode(3107);
 }
 #[repr(transparent)]
 /** @brief Status codes exposed by the C API.

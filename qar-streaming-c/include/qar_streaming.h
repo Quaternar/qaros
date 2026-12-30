@@ -599,7 +599,15 @@ typedef enum QarStatusCode
 	/// Member-hub invitation: this PC's member-invitation policy (registry key
 	/// or file) can be written by a non-administrator, so every invitation is
 	/// refused until an administrator fixes its permissions.
-	QAR_STATUS_MEMBER_INVITATION_POLICY_NOT_PROTECTED = 3605
+	QAR_STATUS_MEMBER_INVITATION_POLICY_NOT_PROTECTED = 3605,
+	/** qar_session_find_render_target was given a host (`holo:<host>`,
+	 * `headset:<host>`, ...) that several connected target peers publish: a
+	 * peer that has not left yet, a HoloLens app and a headset at one
+	 * address, or a peer publishing a copied address. No peer was picked,
+	 * since a guess could stream to the wrong device. Retry once the stale
+	 * peer has left, or take the target's peer id from the session's peer
+	 * list. */
+	QAR_STATUS_RENDER_TARGET_AMBIGUOUS = 3107
 } QarStatusCode;
 
 /**
@@ -3869,7 +3877,22 @@ static inline void qar_session_handle_destroy(QarSession* handle);
 static inline QarResult
 qar_session_get_id(const QarSession* session, QarSessionId* out_session_id);
 
-/** @brief Find an already-connected render target from its connection string.
+/**
+ * @brief Find an already-connected render target from its connection string.
+ *
+ * A host connection (`hololens:<host>`, `headset:<host>`, ...) matches the
+ * reachable target app whose peer info publishes that address; a
+ * `visualizer:<index>` connection picks that receiver of this machine's
+ * Visualizer, counted in peer-id order. Targets that have left are skipped.
+ *
+ * @param session Active session handle.
+ * @param connection Connection string, UTF-8.
+ * @param out_peer Receives the target's peer id; the default id on failure.
+ * @return Success, QAR_STATUS_ARGUMENT_NOT_SUPPORTED when no reachable target
+ *   matches, or QAR_STATUS_RENDER_TARGET_AMBIGUOUS when several reachable
+ *   targets publish the host: no peer is picked, since a guess could stream
+ *   to the wrong device. Retry once a stale peer has left, or take the
+ *   target's peer id from the session's peer list.
  */
 static inline QarResult qar_session_find_render_target(
 	const QarSession* session, const char* connection, QarPeerId* out_peer
