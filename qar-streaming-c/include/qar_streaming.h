@@ -4463,7 +4463,8 @@ qar_query_peer_specs_count(QarSession* session, size_t* out_count);
  * this process' own peer; qar_session_get_my_spec() identifies it. Match
  * qar_peer_spec_get_id() against the id qar_session_invite_target_app()
  * returned to find an invited peer, and read qar_peer_spec_get_presence() to
- * see whether it has joined.
+ * see whether it has joined. @p out_handles may be NULL when
+ * @p handles_buffer_size is 0.
  */
 static inline QarResult qar_query_peer_specs(
 	QarSession* session,
@@ -5438,6 +5439,10 @@ static inline QarResult qar_gui_panel_gesture_get_tap_count(
 static inline QarResult
 qar_query_gui_panels_count(QarSession* session, size_t* out_count);
 
+/**
+ * @brief Enumerate GUI panels into provided array of handles. @p out_handles
+ * may be NULL when @p handles_buffer_size is 0.
+ */
 static inline QarResult qar_query_gui_panels(
 	QarSession* session,
 	QarGuiPanel** out_handles,
@@ -5533,7 +5538,8 @@ static inline QarResult qar_gui_panel_get_visible_to_peers_count(
 
 /**
  * @brief The peers the panel is narrowed to. An empty list means the panel is
- * visible to every peer, not to none.
+ * visible to every peer, not to none. @p out_peers may be NULL when
+ * @p peers_buffer_size is 0.
  */
 static inline QarResult qar_gui_panel_get_visible_to_peers(
 	QarGuiPanel* handle,
@@ -6193,7 +6199,10 @@ static inline QarResult qar_app_volume_get_gesture_holder(
 static inline QarResult qar_app_volume_get_used_by_peers_count(
 	QarAppVolume* handle, size_t* out_peer_count
 );
-/** @brief Enumerate peers using the volume into provided buffer. */
+/**
+ * @brief Enumerate peers using the volume into provided buffer. @p out_peers
+ * may be NULL when @p peers_buffer_size is 0.
+ */
 static inline QarResult qar_app_volume_get_used_by_peers(
 	QarAppVolume* handle,
 	QarPeerId* out_peers,
