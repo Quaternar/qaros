@@ -181,6 +181,10 @@ impl StatusCode {
     /// This PC's member-invitation policy can be written by a non-administrator.
     pub const MEMBER_INVITATION_POLICY_NOT_PROTECTED: Self =
         Self(QarStatusCode::QAR_STATUS_MEMBER_INVITATION_POLICY_NOT_PROTECTED);
+    /// Several connected target peers publish the host given to `find_render_target`; none was
+    /// picked.
+    pub const RENDER_TARGET_AMBIGUOUS: Self =
+        Self(QarStatusCode::QAR_STATUS_RENDER_TARGET_AMBIGUOUS);
 
     pub(crate) fn from_raw(raw: QarStatusCode) -> Self {
         Self(raw)
@@ -288,6 +292,7 @@ impl StatusCode {
             Self::MEMBER_INVITATION_POLICY_NOT_PROTECTED => {
                 "MEMBER_INVITATION_POLICY_NOT_PROTECTED"
             }
+            Self::RENDER_TARGET_AMBIGUOUS => "RENDER_TARGET_AMBIGUOUS",
             _ => return None,
         };
         Some(name)

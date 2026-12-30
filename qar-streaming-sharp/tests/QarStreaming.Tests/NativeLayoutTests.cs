@@ -291,6 +291,7 @@ namespace Quaternar.Qaros.Tests
             Assert.Equal(3100, (int)StatusCode.HubTargetAppDeviceNotInvitable);
             Assert.Equal(3101, (int)StatusCode.PeerDeviceCategoryNotAllowed);
             Assert.Equal(3103, (int)StatusCode.HubTargetAppNotHosted);
+            Assert.Equal(3107, (int)StatusCode.RenderTargetAmbiguous);
             Assert.Equal(3300, (int)StatusCode.HubLifecycleOperationRunning);
             Assert.Equal(602, (int)StatusCode.MediaStreamingStreamIsPaused);
             Assert.Equal(3400, (int)StatusCode.MemberJoinPending);
@@ -326,7 +327,7 @@ namespace Quaternar.Qaros.Tests
             Assert.Equal(344, (int)StatusCode.PanelContentNotPublisher);
             Assert.Equal(345, (int)StatusCode.PanelContentNotFound);
             Assert.Equal(346, (int)StatusCode.PanelContentMessageRefused);
-            Assert.Equal(73, Enum.GetValues(typeof(StatusCode)).Length);
+            Assert.Equal(74, Enum.GetValues(typeof(StatusCode)).Length);
         }
 
         [Fact]
