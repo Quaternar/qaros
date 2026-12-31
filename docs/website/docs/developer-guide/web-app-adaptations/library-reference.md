@@ -143,7 +143,13 @@ Canvas takeover for a raw WebGL2 page.
 - Patches `getContext` for every canvas, so it needs no global from the page. Must run
   `preDocument`. State: `window.__qarAdaptationState` (`canvas`, `gl`, `suspendConfinement`).
 - Confines every viewport the page sets to the page region, unless a handler sets
-  `suspendConfinement` while it draws users' eyes.
+  `suspendConfinement` while it draws users' eyes. Other WebGL contexts keep their own viewport.
+- `gl` / `canvas` is the page's own context, from 1.1: the first one whose canvas is in the
+  document, kept while that canvas stays there. A context the page creates later (feature
+  detection, a helper canvas, a call typed in DevTools) never replaces it; an early one on a
+  canvas never attached gives way to the page's canvas once that is attached.
+- To name the context yourself, assign `state.canvas` (or `state.gl`) from a script after this
+  library; that choice then wins.
 
 ## webgl-render-frame-handler@1
 
