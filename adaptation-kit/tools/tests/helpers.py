@@ -19,6 +19,24 @@ if str(TOOLS) not in sys.path:
 
 NODE = shutil.which("node")
 
+
+def _signing_available() -> bool:
+    """Whether the `cryptography` package that signing and verifying need (47 or newer, the first
+    with ML-DSA-87) is installed. Building and checking an unsigned adaptation need none."""
+    try:
+        from cryptography.hazmat.primitives.asymmetric import ec, mldsa  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+SIGNING_AVAILABLE = _signing_available()
+# Signing and verifying tests are skipped, with this reason in the test report, when the interpreter
+# that runs them has no `cryptography`; the unsigned tests still run.
+NEEDS_SIGNING = unittest.skipUnless(
+    SIGNING_AVAILABLE, "signing and verifying need the 'cryptography' package (47 or newer), which this Python does not have"
+)
+
 LIBRARIES = {
     "core@1.js": "// @qaros-library core@1.2\n// @stage afterLoad\n//\n// Core.\nwindow.core = 1;\n",
     "capture@1.js": "// @qaros-library capture@1.0\n// @stage preDocument\n(() => { const w = __PAGE_REGION_WIDTH__; })();\n",

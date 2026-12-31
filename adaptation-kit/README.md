@@ -34,7 +34,8 @@ A profile script names a kit library instead of bundling a copy:
 
 ## The CLI
 
-Python 3, standard library only. From an install: `python -I <kit>/tools/qaros-adaptation.py`; from
+Python 3, standard library only, except signing and verifying signatures, which need the
+`cryptography` package (47 or newer: `python -m pip install "cryptography>=47"`). From an install: `python -I <kit>/tools/qaros-adaptation.py`; from
 the repository: `python -I qaros/adaptation-kit/tools/qaros-adaptation.py`. `--kit <dir>` (before or
 after the command) picks another kit.
 
@@ -43,7 +44,7 @@ after the command) picks another kit.
 | `init <template> <dir> [--name --address --engine --display-name --id]` | a new adaptation from a template; asks for missing values in a terminal |
 | `check <dir> [--ignore CODE] [--strict]` | `profile.json` schema, every `Library` in the kit, `@needs` order, script files; warns on known pitfalls: single-texel depth pack, mean alpha pack, iframe pages, page-region tokens left in own scripts |
 | `test <dir>` | the adaptation's `test/*.test.mjs` and the kit tests of the libraries it uses (`node --test`) |
-| `package <dir> [--out --unpacked --version --sign key.pem --key-vault --key-name --public-key --signer]` | the `.qarapp` (or its unpacked folder): file manifest, optional signature, verified as QAROS imports it |
+| `package <dir> [--out --unpacked --version --sign key.pem --key-vault --key-name --public-key --signer]` | the `.qarapp` (or its unpacked folder): file manifest, optional signature (ES384 with a P-384 key, from a key file or Azure Key Vault; ML-DSA-87 from a key file), verified as QAROS imports it. Signing needs the Python package `cryptography` 47 or newer |
 | `pin <dir> <library>` | replaces a `Library` reference with a copy at `scripts/<name>@<major>.js` |
 | `verify <dir> [--instance --address --host --port --layout-wait]` | against a running web app source (Visualizer MCP endpoint, Developer mode): depth coverage of the coloured pixels, thin-line coverage, alpha coverage, depth pack readback; exit 2 when no render-frame request came, so coverage was not checked |
 | `index <kit> [--version --out --check]` | writes or checks `lib/index.json` |

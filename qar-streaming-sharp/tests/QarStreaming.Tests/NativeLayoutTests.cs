@@ -291,6 +291,7 @@ namespace Quaternar.Qaros.Tests
             Assert.Equal(3100, (int)StatusCode.HubTargetAppDeviceNotInvitable);
             Assert.Equal(3101, (int)StatusCode.PeerDeviceCategoryNotAllowed);
             Assert.Equal(3103, (int)StatusCode.HubTargetAppNotHosted);
+            Assert.Equal(3107, (int)StatusCode.RenderTargetAmbiguous);
             Assert.Equal(3300, (int)StatusCode.HubLifecycleOperationRunning);
             Assert.Equal(602, (int)StatusCode.MediaStreamingStreamIsPaused);
             Assert.Equal(3400, (int)StatusCode.MemberJoinPending);
@@ -318,6 +319,7 @@ namespace Quaternar.Qaros.Tests
             Assert.Equal(3605, (int)StatusCode.MemberInvitationPolicyNotProtected);
             Assert.False(Enum.IsDefined(typeof(StatusCode), 601));
             Assert.Equal(306, (int)StatusCode.GuiPanelDisplayNameInvalid);
+            Assert.Equal(307, (int)StatusCode.GuiPanelContentNotSet);
             Assert.Equal(340, (int)StatusCode.PanelContentBundleRefused);
             Assert.Equal(341, (int)StatusCode.PanelContentPathRefused);
             Assert.Equal(342, (int)StatusCode.PanelContentMimeRefused);
@@ -325,7 +327,7 @@ namespace Quaternar.Qaros.Tests
             Assert.Equal(344, (int)StatusCode.PanelContentNotPublisher);
             Assert.Equal(345, (int)StatusCode.PanelContentNotFound);
             Assert.Equal(346, (int)StatusCode.PanelContentMessageRefused);
-            Assert.Equal(72, Enum.GetValues(typeof(StatusCode)).Length);
+            Assert.Equal(74, Enum.GetValues(typeof(StatusCode)).Length);
         }
 
         [Fact]
@@ -544,6 +546,19 @@ namespace Quaternar.Qaros.Tests
             Assert.Equal(typeof(ResultNative), method!.ReturnType);
             Assert.Equal(
                 new[] { typeof(IntPtr), typeof(bool).MakeByRefType() },
+                Array.ConvertAll(method.GetParameters(), parameter => parameter.ParameterType));
+        }
+
+        [Theory]
+        [InlineData(nameof(NativeMethods.qar_impl_render_sender_set_rendering))]
+        [InlineData(nameof(NativeMethods.qar_impl_video_sender_set_rendering))]
+        public void SetRenderingBindsTheNativeSignature(string name)
+        {
+            var method = typeof(NativeMethods).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(method);
+            Assert.Equal(typeof(ResultNative), method!.ReturnType);
+            Assert.Equal(
+                new[] { typeof(IntPtr), typeof(bool) },
                 Array.ConvertAll(method.GetParameters(), parameter => parameter.ParameterType));
         }
 

@@ -4,12 +4,9 @@
 //
 // - qaros::UseFuture (the default) -> std::future<qaros::Result<V>>
 // - any callable f(Result<V>)      -> called on the library thread
-// - with asio enabled, any asio completion token (use_awaitable, deferred,
-//   use_future, bind_executor(...), a plain handler, ...). The handler runs on
-//   its associated executor, and an asio cancellation signal cancels the call.
 //
-// Init structs are read when the C call starts: with asio::deferred keep them
-// alive until the operation is started.
+// Init structs are read when the C call starts. Cancel through
+// CallOptions::Cancel.
 
 #include <qar_streaming_cpp/Status.hpp>
 

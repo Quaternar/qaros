@@ -45,10 +45,14 @@ function releasedVersions() {
 const DEV_SEGMENT = "dev";
 const LEGACY_DEV_SEGMENT = "next";
 
-// The working copy is what main holds right now, not a planned release: qaros/VERSION
-// keeps naming the last release until the bump, so it would label it as that release.
-function currentLabel() {
-	return "Dev (main)";
+// The working copy is what main holds right now: once qaros/VERSION names a version not released
+// yet (main is bumped right after a release branch is cut), it is labelled as that minor in
+// development, e.g. "0.11 (dev)". While VERSION still names a released version it stays "Dev (main)".
+function currentLabel(released = releasedVersions()) {
+	const planned = plannedVersion();
+	const match = planned && /^(\d+)\.(\d+)\./.exec(planned);
+	if (!match || released.includes(planned)) return "Dev (main)";
+	return `${match[1]}.${match[2]} (dev)`;
 }
 
 // Version options of the working copy, shared by both docs instances.

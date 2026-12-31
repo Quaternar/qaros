@@ -33,6 +33,11 @@ namespace Quaternar.Qaros
         /// keeps its previous name.
         /// </summary>
         GuiPanelDisplayNameInvalid = 306,
+        /// <summary>
+        /// A stream panel holds no stream id: the session lists a panel with no content of its own
+        /// (one closed in an earlier run, served by an older hub). Skip it, or give it a stream.
+        /// </summary>
+        GuiPanelContentNotSet = 307,
         /// <summary>A content bundle name was refused: 1 to 64 characters of A-Z, a-z, 0-9, '.', '_' and '-', not starting with '.'.</summary>
         PanelContentBundleRefused = 340,
         /// <summary>A bundle path was refused: not relative, holding '..', a backslash, ':', '%' or a control character, or a link in a published folder.</summary>
@@ -138,6 +143,13 @@ namespace Quaternar.Qaros
         /// gone. Nothing was changed.
         /// </summary>
         HubTargetAppNotHosted = 3103,
+        /// <summary>
+        /// A render target looked up by host matches several connected target apps: one that has
+        /// not left yet, a HoloLens app and a headset at one address, or a peer publishing a copied
+        /// address. None was picked, since a guess could stream to the wrong device. Retry once the
+        /// stale peer has left, or take the target's peer id from the session's peer list.
+        /// </summary>
+        RenderTargetAmbiguous = 3107,
         /// <summary>The hub is in the middle of another session-wide operation (a session rotation, a member join, a leave). Retry once it has finished.</summary>
         HubLifecycleOperationRunning = 3300,
         /// <summary>Member join: the primary hub has the join request and waits for its operator to allow it. Not a failure; ask again later.</summary>

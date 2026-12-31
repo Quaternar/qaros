@@ -384,6 +384,13 @@ typedef enum QarStatusCode
 	 * U+202E, U+2066 to U+2069). The panel keeps its previous name; the
 	 * result's message names the rule. */
 	QAR_STATUS_GUI_PANEL_DISPLAY_NAME_INVALID = 306,
+	/** A GUI panel whose content type is QAR_GUI_PANEL_CONTENT_TYPE_STREAM_ID
+	 * holds no stream id: the session lists a panel with no content of its
+	 * own (one closed in an earlier run, read back from an older hub).
+	 * qar_gui_panel_get_content_stream_id returns it. Give the panel a stream
+	 * with qar_gui_panels_set_stream, or create it again by its common name.
+	 */
+	QAR_STATUS_GUI_PANEL_CONTENT_NOT_SET = 307,
 	/** A content bundle name was refused: empty, longer than 64 bytes,
 	 * starting with '.', or holding a character other than A-Z, a-z, 0-9,
 	 * '.', '_' and '-'. */
@@ -592,7 +599,15 @@ typedef enum QarStatusCode
 	/// Member-hub invitation: this PC's member-invitation policy (registry key
 	/// or file) can be written by a non-administrator, so every invitation is
 	/// refused until an administrator fixes its permissions.
-	QAR_STATUS_MEMBER_INVITATION_POLICY_NOT_PROTECTED = 3605
+	QAR_STATUS_MEMBER_INVITATION_POLICY_NOT_PROTECTED = 3605,
+	/** qar_session_find_render_target was given a host (`holo:<host>`,
+	 * `headset:<host>`, ...) that several connected target peers publish: a
+	 * peer that has not left yet, a HoloLens app and a headset at one
+	 * address, or a peer publishing a copied address. No peer was picked,
+	 * since a guess could stream to the wrong device. Retry once the stale
+	 * peer has left, or take the target's peer id from the session's peer
+	 * list. */
+	QAR_STATUS_RENDER_TARGET_AMBIGUOUS = 3107
 } QarStatusCode;
 
 /**
@@ -1670,9 +1685,10 @@ typedef enum QarLogSeverity
  * on or off: it holds with the console and the file both off. Records go out
  * only while someone listens, over reliable messaging at background priority.
  * A safety cap of 500 records per second (bursts of 1000) stops a runaway app;
- * a record over it is dropped and shows at the receiver as a gap in the sequence.
- * Setting the environment variable `QAR_NETWORK_LOGS` to `0` (also `off`,
- * `false`, `no`) before qar_library_init() keeps the records off the network.
+ * a record over it is dropped and shows at the receiver as a gap in the
+ * sequence. Setting the environment variable `QAR_NETWORK_LOGS` to `0` (also
+ * `off`, `false`, `no`) before qar_library_init() keeps the records off the
+ * network.
  */
 typedef struct QarLibraryInit
 {
@@ -3212,8 +3228,10 @@ static inline void qar_result_log_if_error(QarResult result);
  *
  * @anchor qar_c_subscription_end
  * **Ending a subscription.** Every `qar_*_subscribe_*` function hands its
- * subscription to the cancel token passed to it (where a NULL token is
- * allowed, the subscription is the session's alone). These calls end it:
+ * subscription to the cancel token passed to it, and a NULL token is
+ * rejected. The two GUI panel gesture subscribe functions still accept NULL,
+ * deprecated: the subscription is then the session's alone. These calls end
+ * it:
  * qar_cancel_token_cancel() and qar_cancel_token_handle_destroy() on that
  * token, qar_session_handle_destroy() on its session, qar_library_destroy().
  * When one of them returns:
@@ -3859,7 +3877,22 @@ static inline void qar_session_handle_destroy(QarSession* handle);
 static inline QarResult
 qar_session_get_id(const QarSession* session, QarSessionId* out_session_id);
 
-/** @brief Find an already-connected render target from its connection string.
+/**
+ * @brief Find an already-connected render target from its connection string.
+ *
+ * A host connection (`hololens:<host>`, `headset:<host>`, ...) matches the
+ * reachable target app whose peer info publishes that address; a
+ * `visualizer:<index>` connection picks that receiver of this machine's
+ * Visualizer, counted in peer-id order. Targets that have left are skipped.
+ *
+ * @param session Active session handle.
+ * @param connection Connection string, UTF-8.
+ * @param out_peer Receives the target's peer id; the default id on failure.
+ * @return Success, QAR_STATUS_ARGUMENT_NOT_SUPPORTED when no reachable target
+ *   matches, or QAR_STATUS_RENDER_TARGET_AMBIGUOUS when several reachable
+ *   targets publish the host: no peer is picked, since a guess could stream
+ *   to the wrong device. Retry once a stale peer has left, or take the
+ *   target's peer id from the session's peer list.
  */
 static inline QarResult qar_session_find_render_target(
 	const QarSession* session, const char* connection, QarPeerId* out_peer
@@ -4453,7 +4486,8 @@ qar_query_peer_specs_count(QarSession* session, size_t* out_count);
  * this process' own peer; qar_session_get_my_spec() identifies it. Match
  * qar_peer_spec_get_id() against the id qar_session_invite_target_app()
  * returned to find an invited peer, and read qar_peer_spec_get_presence() to
- * see whether it has joined.
+ * see whether it has joined. @p out_handles may be NULL when
+ * @p handles_buffer_size is 0.
  */
 static inline QarResult qar_query_peer_specs(
 	QarSession* session,
@@ -4715,6 +4749,13 @@ static inline QarResult qar_render_sender_frame_vulkan(
  * example, its display is not visible): the sender and its stream stay up and
  * the frame begins as soon as the receiver resumes. Cancel @p token to stop
  * waiting; the call then fails.
+ *
+ * Called inside a frame cycle - a begin-frame that
+ * qar_render_sender_show_frame() did not follow - it abandons that cycle
+ * before beginning the next: nothing of the unshown frame is sent, and its
+ * synchronization is not waited on. Only show-frame sends a frame. The same
+ * holds for qar_render_sender_try_begin_frame() and
+ * qar_render_sender_begin_frame_async().
  */
 static inline QarResult qar_render_sender_begin_frame(
 	QarRenderSender* stream,
@@ -4905,6 +4946,28 @@ static inline QarResult qar_render_sender_get_stream_state(
 	QarRenderSender* stream, QarRenderSenderStreamState* out_state
 );
 
+/**
+ * @brief Sets or clears the rendering hint: the application states that it
+ * renders continuously.
+ *
+ * While the hint is set the application keeps asking for frames: a
+ * begin-frame call or poll at least every few seconds, or a begin-frame
+ * waiting. A receiver whose stream stalls and that sees no ask for 10 s then
+ * judges the application hung and reconnects; after 60 s the sender refuses
+ * that receiver for good and its stream fails. Clear the hint before the
+ * application stops rendering on purpose (render on demand, paused or
+ * minimised). Off by default; a sender without it is never judged so.
+ * Setting it again changes nothing.
+ *
+ * Optional symbol: an older runtime returns ::QAR_STATUS_NOT_IMPLEMENTED.
+ *
+ * @param stream The render sender.
+ * @param rendering true to set the hint, false to clear it.
+ * @return Success, or an error for an invalid handle.
+ */
+static inline QarResult
+qar_render_sender_set_rendering(QarRenderSender* stream, bool rendering);
+
 /** @} */ /* end of qar_c_render_sender */
 
 // ============================================================================
@@ -4992,6 +5055,26 @@ qar_video_sender_try_begin_frame(QarVideoSender* sender, bool* out_ready);
 
 /** Show the produced frame to the destinations reserved by try_begin_frame. */
 static inline QarResult qar_video_sender_show_frame(QarVideoSender* sender);
+
+/**
+ * @brief Sets or clears the rendering hint: the application states that it
+ * renders continuously.
+ *
+ * While the hint is set the application keeps calling
+ * qar_video_sender_try_begin_frame(), at least every few seconds. A receiver
+ * whose stream stalls and that sees no such call for 10 s then judges the
+ * application hung and reconnects. Clear the hint before the application
+ * stops sending on purpose. Off by default; a sender without it is
+ * never judged so. Setting it again changes nothing.
+ *
+ * Optional symbol: an older runtime returns ::QAR_STATUS_NOT_IMPLEMENTED.
+ *
+ * @param sender The video sender.
+ * @param rendering true to set the hint, false to clear it.
+ * @return Success, or an error for an invalid handle.
+ */
+static inline QarResult
+qar_video_sender_set_rendering(QarVideoSender* sender, bool rendering);
 
 /** @} */ /* end of qar_c_video_sender */
 
@@ -5217,9 +5300,14 @@ typedef void (*qar_gui_panel_gesture_event_callback_t)(
  * @param callback Invoked for every gesture event of that kind; must not be
  *                 NULL.
  * @param user_state Opaque pointer passed back to @p callback; may be NULL.
- * @param token Cancel token ending the subscription, or NULL to keep it alive
- *              until the session is destroyed. See
+ * @param token Cancel token ending the subscription; always pass one. See
  *              @ref qar_c_subscription_end "Ending a subscription".
+ *              **Deprecated:** NULL is still accepted and keeps the
+ *              subscription alive until the session is destroyed - destroying
+ *              the panel does not end it - so @p user_state must then outlive
+ *              the session. A NULL token logs a deprecation warning, and a
+ *              later C API generation rejects it, as every other subscribe
+ *              function already does.
  * @return QarResult Success once the subscription is running.
  */
 static inline QarResult qar_gui_panels_subscribe_gesture_events(
@@ -5252,9 +5340,11 @@ static inline QarResult qar_gui_panels_subscribe_gesture_events(
  * @param callback Invoked for every gesture event of every kind; must not be
  *                 NULL.
  * @param user_state Opaque pointer passed back to @p callback; may be NULL.
- * @param token Cancel token ending the subscription, or NULL to keep it alive
- *              until the session is destroyed. See
+ * @param token Cancel token ending the subscription; always pass one. See
  *              @ref qar_c_subscription_end "Ending a subscription".
+ *              **Deprecated:** NULL is accepted with the same meaning and
+ *              warning as in qar_gui_panels_subscribe_gesture_events(), and a
+ *              later C API generation rejects it.
  * @return QarResult Success once the subscription is running.
  */
 static inline QarResult qar_gui_panels_subscribe_all_gesture_events(
@@ -5379,6 +5469,10 @@ static inline QarResult qar_gui_panel_gesture_get_tap_count(
 static inline QarResult
 qar_query_gui_panels_count(QarSession* session, size_t* out_count);
 
+/**
+ * @brief Enumerate GUI panels into provided array of handles. @p out_handles
+ * may be NULL when @p handles_buffer_size is 0.
+ */
 static inline QarResult qar_query_gui_panels(
 	QarSession* session,
 	QarGuiPanel** out_handles,
@@ -5410,14 +5504,53 @@ qar_gui_panel_get_pose(QarGuiPanel* handle, QarPose* out_pose);
 static inline QarResult
 qar_gui_panel_get_size(QarGuiPanel* handle, QarGuiPanelSize* out_size);
 
+/**
+ * @brief Copy the URI of a panel whose content type is
+ * QAR_GUI_PANEL_CONTENT_TYPE_WEBSITE_URI into @p out_uri.
+ *
+ * Reads the panel as the handle holds it, in every state, Closed included.
+ *
+ * @param handle Panel handle.
+ * @param out_uri Receives the URI bytes.
+ * @param buffer_size Size of @p out_uri in bytes.
+ * @return Success; QAR_STATUS_GUI_PANEL_INVALID_ID for an invalid handle;
+ * QAR_STATUS_LOGIC_ERROR for a null @p out_uri, another content type or a
+ * buffer shorter than the URI.
+ */
 static inline QarResult qar_gui_panel_get_content_uri(
 	QarGuiPanel* handle, char* out_uri, size_t buffer_size
 );
 
+/**
+ * @brief The panel's content type, fixed when the panel was created.
+ *
+ * Read it first to pick qar_gui_panel_get_content_stream_id,
+ * qar_gui_panel_get_content_uri or qar_gui_panel_get_content_served.
+ *
+ * @param handle Panel handle.
+ * @param out_type Receives the content type.
+ * @return Success; QAR_STATUS_GUI_PANEL_INVALID_ID for an invalid handle.
+ */
 static inline QarResult qar_gui_panel_get_content_type(
 	QarGuiPanel* handle, QarGuiPanelContentType* out_type
 );
 
+/**
+ * @brief The stream id of a panel whose content type is
+ * QAR_GUI_PANEL_CONTENT_TYPE_STREAM_ID.
+ *
+ * Reads the panel as the handle holds it, in every state, Closed included.
+ * A panel listed by qar_query_gui_panels may hold no stream id (one closed in
+ * an earlier run, served by an older hub): it fails with
+ * QAR_STATUS_GUI_PANEL_CONTENT_NOT_SET, and @p out_stream_id is left as it
+ * was. Skip such a panel, or give it a stream (qar_gui_panels_set_stream).
+ *
+ * @param handle Panel handle.
+ * @param out_stream_id Receives the stream id.
+ * @return Success; QAR_STATUS_GUI_PANEL_CONTENT_NOT_SET for a stream panel
+ * with no stream id; QAR_STATUS_GUI_PANEL_INVALID_ID for an invalid handle;
+ * QAR_STATUS_LOGIC_ERROR for a null @p out_stream_id or another content type.
+ */
 static inline QarResult qar_gui_panel_get_content_stream_id(
 	QarGuiPanel* handle, QarStreamId* out_stream_id
 );
@@ -5435,7 +5568,8 @@ static inline QarResult qar_gui_panel_get_visible_to_peers_count(
 
 /**
  * @brief The peers the panel is narrowed to. An empty list means the panel is
- * visible to every peer, not to none.
+ * visible to every peer, not to none. @p out_peers may be NULL when
+ * @p peers_buffer_size is 0.
  */
 static inline QarResult qar_gui_panel_get_visible_to_peers(
 	QarGuiPanel* handle,
@@ -5935,7 +6069,9 @@ static inline QarResult qar_app_volume_gesture_get_points(
  * QAR_GESTURE_DUAL_POINTER_TRANSLATE_DISTANCE is the exception for the
  * translation: it is the change of the distance between the hands as a vector
  * along their separation in the user's head-yaw frame, whose length is that
- * change, and it is not rotated into the volume.
+ * change, and it is not rotated into the volume. Its axis flags are volume
+ * axes, so they never mask its components: with any axis set it is reported
+ * whole, with none it is zero.
  *
  * @p out_was_mapped_to_app_transform belongs with them: it is true when the
  * volume's QarGestureAppTransformMapping already folded this delta into the
@@ -6093,7 +6229,10 @@ static inline QarResult qar_app_volume_get_gesture_holder(
 static inline QarResult qar_app_volume_get_used_by_peers_count(
 	QarAppVolume* handle, size_t* out_peer_count
 );
-/** @brief Enumerate peers using the volume into provided buffer. */
+/**
+ * @brief Enumerate peers using the volume into provided buffer. @p out_peers
+ * may be NULL when @p peers_buffer_size is 0.
+ */
 static inline QarResult qar_app_volume_get_used_by_peers(
 	QarAppVolume* handle,
 	QarPeerId* out_peers,
@@ -8966,7 +9105,12 @@ typedef void (*qar_render_sender_begin_frame_callback_t)(
 	  QarResult,                                                               \
 	  render_sender_get_stream_state,                                          \
 	  (QarRenderSender * stream, QarRenderSenderStreamState * out_state),      \
-	  (stream, out_state))
+	  (stream, out_state))                                                     \
+	X(OPTIONAL_SYMBOL,                                                         \
+	  QarResult,                                                               \
+	  render_sender_set_rendering,                                             \
+	  (QarRenderSender * stream, bool rendering),                              \
+	  (stream, rendering))
 
 #ifdef QAR_ENABLE_D3D11
 #define QAR_RENDER_STREAM_SENDER_FUNCTION_LIST_D3D11(X)                        \
@@ -9324,7 +9468,12 @@ QAR_TARGET_APPS_FUNCTION_LIST(QAR_TARGET_APPS_DECLARE_WRAPPER)
 	  (QarSession * session,                                                   \
 	   const QarVideoSenderInit* init,                                         \
 	   QarVideoSender** out_sender),                                           \
-	  (session, init, out_sender))
+	  (session, init, out_sender))                                             \
+	X(OPTIONAL_SYMBOL,                                                         \
+	  QarResult,                                                               \
+	  video_sender_set_rendering,                                              \
+	  (QarVideoSender * sender, bool rendering),                               \
+	  (sender, rendering))
 
 #ifdef QAR_ENABLE_D3D11
 #define QAR_VIDEO_SENDER_FUNCTION_LIST_D3D11(X)                                \
@@ -9408,6 +9557,11 @@ QAR_VIDEO_SENDER_FUNCTION_LIST(QAR_VIDEO_SENDER_DECLARE_WRAPPER)
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+/* After windows.h: the runtime's signer check (qar_runtime_signer_key_w). */
+#include <wincrypt.h>
+#include <wintrust.h>
+
+#include <string.h>
 
 typedef HMODULE QAR_DLL_HANDLE_TYPE;
 
@@ -9453,28 +9607,46 @@ qar_loadlib(const char* path)
 /// File name of the runtime library the default lookup looks for.
 #define QAR_RUNTIME_LIBRARY_FILE_NAME L"qar-streaming-c.dll"
 
-/// Loads `<folder>\qar-streaming-c.dll` when the file exists there, its
-/// dependencies from that folder and System32 only. NULL when it is not
-/// there, or (with a printed reason) when it is there but fails to load.
-static inline HMODULE
-qar_loadlib_in_folder_w(const wchar_t* folder)
+/// `<folder>\qar-streaming-c.dll` into `out` (MAX_PATH characters). False when
+/// `folder` is empty or the path does not fit.
+static inline bool
+qar_runtime_path_in_folder_w(const wchar_t* folder, wchar_t* out)
 {
-	wchar_t path[MAX_PATH];
 	const size_t length = wcslen(folder);
 	if(length == 0
 	   || length + 1 + wcslen(QAR_RUNTIME_LIBRARY_FILE_NAME) >= MAX_PATH)
 	{
-		return NULL;
+		return false;
 	}
-	wcscpy_s(path, MAX_PATH, folder);
-	if(path[length - 1] != L'\\' && path[length - 1] != L'/')
+	wcscpy_s(out, MAX_PATH, folder);
+	if(out[length - 1] != L'\\' && out[length - 1] != L'/')
 	{
-		wcscat_s(path, MAX_PATH, L"\\");
+		wcscat_s(out, MAX_PATH, L"\\");
 	}
-	wcscat_s(path, MAX_PATH, QAR_RUNTIME_LIBRARY_FILE_NAME);
+	wcscat_s(out, MAX_PATH, QAR_RUNTIME_LIBRARY_FILE_NAME);
+	return true;
+}
+
+/// Whether `path` names an existing file (not a folder).
+static inline bool
+qar_is_existing_file_w(const wchar_t* path)
+{
 	const DWORD attributes = GetFileAttributesW(path);
-	if(attributes == INVALID_FILE_ATTRIBUTES
-	   || (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0)
+	return attributes != INVALID_FILE_ATTRIBUTES
+		   && (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0;
+}
+
+/// Loads `<folder>\qar-streaming-c.dll` when the file exists there, its
+/// dependencies from that folder and System32 only. NULL when it is not
+/// there, or (with a printed reason) when it is there but fails to load. Its
+/// signature is not checked: the steps that read a folder only the user's
+/// own processes can write use qar_loadlib_checked_in_folder_w.
+static inline HMODULE
+qar_loadlib_in_folder_w(const wchar_t* folder)
+{
+	wchar_t path[MAX_PATH];
+	if(!qar_runtime_path_in_folder_w(folder, path)
+	   || !qar_is_existing_file_w(path))
 	{
 		return NULL;
 	}
@@ -9525,8 +9697,12 @@ qar_loadlib_beside_module(void)
 	return qar_loadlib_in_folder_w(folder);
 }
 
-/// Step 4 of the default lookup: every folder on PATH, in order. The current
-/// directory is not searched: a library planted there would be loaded.
+static inline HMODULE qar_loadlib_checked_in_folder_w(const wchar_t* folder);
+
+/// Step 4 of the default lookup: every folder on PATH, in order, each copy
+/// checked by qar_loadlib_checked_in_folder_w (any process of the user can
+/// change PATH). The current directory is not searched: a library planted
+/// there would be loaded.
 static inline HMODULE
 qar_loadlib_on_path(void)
 {
@@ -9555,7 +9731,7 @@ qar_loadlib_on_path(void)
 				entry[length - 1] = L'\0';
 				++entry;
 			}
-			handle = qar_loadlib_in_folder_w(entry);
+			handle = qar_loadlib_checked_in_folder_w(entry);
 		}
 	}
 	free(paths);
@@ -9610,6 +9786,488 @@ qar_installed_bin_folder(char* out, size_t capacity)
 		CP_UTF8, 0, folder, -1, out, (int)capacity, NULL, NULL
 	);
 	return written > 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Signer check of a runtime found in a folder the user's processes can write
+ * (the HKCU instance record, PATH). A copy passes when its Authenticode
+ * signature is intact (an untrusted root is fine: QAROS may be signed with a
+ * certificate Windows does not trust) and its signer's public key is a trusted
+ * key:
+ *   - the signer key of the installed QAROS runtime,
+ *     `<InstallFolder>\bin\qar-streaming-c.dll` from HKLM, which only an
+ *     administrator can replace; a key rotated in a later QAROS release is
+ *     taken from there, so the application needs no rebuild;
+ *   - a key the application compiled in: QAR_RUNTIME_SIGNER_PINS.
+ * With no trusted key at all (QAROS not installed, nothing compiled in) there
+ * is nothing to compare with and the copy loads unchecked.
+ * The file is held open without write, rename or delete sharing from the check
+ * until it is mapped, so it cannot be swapped in between.
+ * ------------------------------------------------------------------------- */
+
+/// Comma-separated SHA-256 (hex, any case) of the SubjectPublicKeyInfo of
+/// further keys a runtime found in a user-writable folder may be signed with,
+/// for an application that loads a runtime no QAROS installation signed (a
+/// development build). Define it before including this header, e.g.
+/// `-DQAR_RUNTIME_SIGNER_PINS="\"<hex>,<hex>\""`. Empty by default.
+#ifndef QAR_RUNTIME_SIGNER_PINS
+#define QAR_RUNTIME_SIGNER_PINS ""
+#endif
+
+/// Characters of a signer key in hex (SHA-256), plus the terminating NUL.
+#define QAR_SIGNER_KEY_BUFFER_CHARS 65
+
+/// The verdict on a runtime found in a user-writable folder.
+typedef enum QarRuntimeTrust
+{
+	/// No trusted key exists to compare with: the copy loads unchecked.
+	QAR_RUNTIME_TRUST_NOTHING_TO_CHECK = 0,
+	/// Intact signature by a trusted key: the copy loads.
+	QAR_RUNTIME_TRUST_TRUSTED = 1,
+	/// Unsigned, tampered or signed by another key: the copy is not loaded.
+	QAR_RUNTIME_TRUST_REFUSED = 2
+} QarRuntimeTrust;
+
+/// Whether two hex keys are equal, ignoring ASCII case. `b` may be a slice
+/// `b_length` characters long.
+static inline bool
+qar_signer_keys_equal(const char* a, const char* b, size_t b_length)
+{
+	size_t index = 0;
+	for(; index < b_length && a[index] != '\0'; ++index)
+	{
+		char x = a[index];
+		char y = b[index];
+		x = (x >= 'A' && x <= 'Z') ? (char)(x - 'A' + 'a') : x;
+		y = (y >= 'A' && y <= 'Z') ? (char)(y - 'A' + 'a') : y;
+		if(x != y)
+		{
+			return false;
+		}
+	}
+	return index == b_length && a[index] == '\0';
+}
+
+/// The next entry of the comma-separated key list at `*cursor`, spaces
+/// trimmed. False at the end of the list.
+static inline bool
+qar_next_signer_pin(const char** cursor, const char** start, size_t* length)
+{
+	const char* at = *cursor;
+	while(*at != '\0')
+	{
+		while(*at == ',' || *at == ' ')
+		{
+			++at;
+		}
+		const char* begin = at;
+		while(*at != '\0' && *at != ',' && *at != ' ')
+		{
+			++at;
+		}
+		if(at != begin)
+		{
+			*start = begin;
+			*length = (size_t)(at - begin);
+			*cursor = at;
+			return true;
+		}
+	}
+	*cursor = at;
+	return false;
+}
+
+/// Whether `key` is in the comma-separated list `pins`.
+static inline bool
+qar_signer_key_listed(const char* key, const char* pins)
+{
+	const char* cursor = pins;
+	const char* start = NULL;
+	size_t length = 0;
+	while(qar_next_signer_pin(&cursor, &start, &length))
+	{
+		if(qar_signer_keys_equal(key, start, length))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+/// The verdict for a copy signed by `signer` (NULL or empty: no intact
+/// signature), given the installed runtime's signer key `anchor` (NULL or
+/// empty: none) and the compiled-in key list `pins`.
+static inline QarRuntimeTrust
+qar_decide_runtime_trust(
+	const char* signer, const char* anchor, const char* pins
+)
+{
+	const bool anchored = anchor != NULL && anchor[0] != '\0';
+	const char* cursor = pins != NULL ? pins : "";
+	const char* start = NULL;
+	size_t length = 0;
+	const bool pinned = qar_next_signer_pin(&cursor, &start, &length);
+	if(!anchored && !pinned)
+	{
+		return QAR_RUNTIME_TRUST_NOTHING_TO_CHECK;
+	}
+	if(signer == NULL || signer[0] == '\0')
+	{
+		return QAR_RUNTIME_TRUST_REFUSED;
+	}
+	if(anchored && qar_signer_keys_equal(signer, anchor, strlen(anchor)))
+	{
+		return QAR_RUNTIME_TRUST_TRUSTED;
+	}
+	return pinned && qar_signer_key_listed(signer, pins)
+			   ? QAR_RUNTIME_TRUST_TRUSTED
+			   : QAR_RUNTIME_TRUST_REFUSED;
+}
+
+typedef LONG(WINAPI* qar_win_verify_trust_fn)(HWND, GUID*, LPVOID);
+typedef CRYPT_PROVIDER_DATA*(WINAPI* qar_wt_provider_data_fn)(HANDLE);
+typedef CRYPT_PROVIDER_SGNR*(WINAPI* qar_wt_provider_signer_fn)(
+	CRYPT_PROVIDER_DATA*, DWORD, BOOL, DWORD
+);
+typedef CRYPT_PROVIDER_CERT*(WINAPI* qar_wt_provider_cert_fn)(
+	CRYPT_PROVIDER_SGNR*, DWORD
+);
+typedef BOOL(WINAPI* qar_crypt_encode_object_fn)(
+	DWORD, LPCSTR, const void*, DWORD, PCRYPT_ENCODE_PARA, void*, DWORD*
+);
+typedef BOOL(WINAPI* qar_crypt_hash_certificate2_fn)(
+	LPCWSTR, DWORD, void*, const BYTE*, DWORD, BYTE*, DWORD*
+);
+
+/// The signature functions, taken from System32 at the time of the check so
+/// an application needs no extra import library.
+typedef struct QarSignatureApi
+{
+	HMODULE wintrust;
+	HMODULE crypt32;
+	qar_win_verify_trust_fn verify_trust;
+	qar_wt_provider_data_fn provider_data;
+	qar_wt_provider_signer_fn provider_signer;
+	qar_wt_provider_cert_fn provider_cert;
+	qar_crypt_encode_object_fn encode_object;
+	qar_crypt_hash_certificate2_fn hash_certificate;
+} QarSignatureApi;
+
+static inline void
+qar_signature_api_close(QarSignatureApi* api)
+{
+	if(api->wintrust != NULL)
+	{
+		FreeLibrary(api->wintrust);
+	}
+	if(api->crypt32 != NULL)
+	{
+		FreeLibrary(api->crypt32);
+	}
+	memset(api, 0, sizeof(*api));
+}
+
+static inline bool
+qar_signature_api_open(QarSignatureApi* api)
+{
+	memset(api, 0, sizeof(*api));
+	api->wintrust =
+		LoadLibraryExW(L"wintrust.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
+	api->crypt32 =
+		LoadLibraryExW(L"crypt32.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
+	if(api->wintrust == NULL || api->crypt32 == NULL)
+	{
+		qar_signature_api_close(api);
+		return false;
+	}
+	api->verify_trust = (qar_win_verify_trust_fn)GetProcAddress(
+		api->wintrust, "WinVerifyTrust"
+	);
+	api->provider_data = (qar_wt_provider_data_fn)GetProcAddress(
+		api->wintrust, "WTHelperProvDataFromStateData"
+	);
+	api->provider_signer = (qar_wt_provider_signer_fn)GetProcAddress(
+		api->wintrust, "WTHelperGetProvSignerFromChain"
+	);
+	api->provider_cert = (qar_wt_provider_cert_fn)GetProcAddress(
+		api->wintrust, "WTHelperGetProvCertFromChain"
+	);
+	api->encode_object = (qar_crypt_encode_object_fn)GetProcAddress(
+		api->crypt32, "CryptEncodeObjectEx"
+	);
+	api->hash_certificate = (qar_crypt_hash_certificate2_fn)GetProcAddress(
+		api->crypt32, "CryptHashCertificate2"
+	);
+	if(api->verify_trust == NULL || api->provider_data == NULL
+	   || api->provider_signer == NULL || api->provider_cert == NULL
+	   || api->encode_object == NULL || api->hash_certificate == NULL)
+	{
+		qar_signature_api_close(api);
+		return false;
+	}
+	return true;
+}
+
+/// SHA-256 (lower-case hex) of the DER SubjectPublicKeyInfo of `certificate`
+/// into `out` (QAR_SIGNER_KEY_BUFFER_CHARS).
+static inline bool
+qar_certificate_key_sha256(
+	const QarSignatureApi* api, PCCERT_CONTEXT certificate, char* out
+)
+{
+	DWORD size = 0;
+	if(!api->encode_object(
+		   X509_ASN_ENCODING,
+		   X509_PUBLIC_KEY_INFO,
+		   &certificate->pCertInfo->SubjectPublicKeyInfo,
+		   0,
+		   NULL,
+		   NULL,
+		   &size
+	   )
+	   || size == 0)
+	{
+		return false;
+	}
+	BYTE* encoded = (BYTE*)malloc(size);
+	if(encoded == NULL)
+	{
+		return false;
+	}
+	BYTE digest[32];
+	DWORD digest_size = (DWORD)sizeof(digest);
+	const bool hashed =
+		api->encode_object(
+			X509_ASN_ENCODING,
+			X509_PUBLIC_KEY_INFO,
+			&certificate->pCertInfo->SubjectPublicKeyInfo,
+			0,
+			NULL,
+			encoded,
+			&size
+		)
+		&& api->hash_certificate(
+			L"SHA256", 0, NULL, encoded, size, digest, &digest_size
+		)
+		&& digest_size == (DWORD)sizeof(digest);
+	free(encoded);
+	if(!hashed)
+	{
+		return false;
+	}
+	const char hex[] = "0123456789abcdef";
+	for(DWORD index = 0; index < digest_size; ++index)
+	{
+		out[index * 2] = hex[digest[index] >> 4];
+		out[index * 2 + 1] = hex[digest[index] & 0x0F];
+	}
+	out[digest_size * 2] = '\0';
+	return true;
+}
+
+/// One WinVerifyTrust pass over the open `file`; revocation is read from the
+/// local cache only. Sets `*has_key` and fills `key` when the signature is
+/// intact (verified, or verified up to an untrusted root).
+static inline LONG
+qar_run_win_verify_trust(
+	const QarSignatureApi* api,
+	HANDLE file,
+	const wchar_t* path,
+	bool check_revocation,
+	char* key,
+	bool* has_key
+)
+{
+	/* WINTRUST_ACTION_GENERIC_VERIFY_V2 (softpub.h). */
+	GUID action = { 0x00aac56b,
+					0xcd44,
+					0x11d0,
+					{ 0x8c, 0xc2, 0x00, 0xc0, 0x4f, 0xc2, 0x95, 0xee } };
+	WINTRUST_FILE_INFO file_info;
+	memset(&file_info, 0, sizeof(file_info));
+	file_info.cbStruct = (DWORD)sizeof(file_info);
+	file_info.pcwszFilePath = path;
+	file_info.hFile = file;
+
+	WINTRUST_DATA data;
+	memset(&data, 0, sizeof(data));
+	data.cbStruct = (DWORD)sizeof(data);
+	data.dwUIChoice = WTD_UI_NONE;
+	data.fdwRevocationChecks =
+		check_revocation ? WTD_REVOKE_WHOLECHAIN : WTD_REVOKE_NONE;
+	data.dwUnionChoice = WTD_CHOICE_FILE;
+	data.pFile = &file_info;
+	data.dwStateAction = WTD_STATEACTION_VERIFY;
+	data.dwProvFlags = WTD_CACHE_ONLY_URL_RETRIEVAL
+					   | (check_revocation ? WTD_REVOCATION_CHECK_CHAIN
+										   : WTD_REVOCATION_CHECK_NONE);
+
+	*has_key = false;
+	SetFilePointer(file, 0, NULL, FILE_BEGIN);
+	const LONG status =
+		api->verify_trust((HWND)INVALID_HANDLE_VALUE, &action, &data);
+	/* WinVerifyTrust judges the chain only after the file digest and the
+	 * signer's signature verified (a tampered file is TRUST_E_BAD_DIGEST), so
+	 * an untrusted root still means an intact signature. */
+	if(status == ERROR_SUCCESS || status == CERT_E_UNTRUSTEDROOT
+	   || status == CERT_E_CHAINING)
+	{
+		CRYPT_PROVIDER_DATA* provider = api->provider_data(data.hWVTStateData);
+		CRYPT_PROVIDER_SGNR* signer =
+			provider != NULL ? api->provider_signer(provider, 0, FALSE, 0)
+							 : NULL;
+		CRYPT_PROVIDER_CERT* leaf =
+			signer != NULL ? api->provider_cert(signer, 0) : NULL;
+		*has_key = leaf != NULL && leaf->pCert != NULL
+				   && qar_certificate_key_sha256(api, leaf->pCert, key);
+	}
+	data.dwStateAction = WTD_STATEACTION_CLOSE;
+	api->verify_trust((HWND)INVALID_HANDLE_VALUE, &action, &data);
+	return status;
+}
+
+/// The signer key (SHA-256 of the SubjectPublicKeyInfo, lower-case hex) of
+/// the intact Authenticode signature of the open `file` at `path`, into `out`
+/// (QAR_SIGNER_KEY_BUFFER_CHARS). False when the file is unsigned, tampered,
+/// revoked, or its signature cannot be read. Revocation that cannot be read
+/// from the local cache passes; a revoked signer does not.
+static inline bool
+qar_runtime_signer_key_w(HANDLE file, const wchar_t* path, char* out)
+{
+	out[0] = '\0';
+	QarSignatureApi api;
+	if(!qar_signature_api_open(&api))
+	{
+		return false;
+	}
+	bool has_key = false;
+	const LONG status =
+		qar_run_win_verify_trust(&api, file, path, true, out, &has_key);
+	if(status == CERT_E_REVOCATION_FAILURE
+	   || status == CRYPT_E_REVOCATION_OFFLINE
+	   || status == CRYPT_E_NO_REVOCATION_CHECK)
+	{
+		qar_run_win_verify_trust(&api, file, path, false, out, &has_key);
+	}
+	qar_signature_api_close(&api);
+	if(!has_key)
+	{
+		out[0] = '\0';
+	}
+	return has_key;
+}
+
+/// Opens `path` for reading with read sharing only: until it is closed the
+/// file cannot be written, renamed or deleted. INVALID_HANDLE_VALUE on
+/// failure.
+static inline HANDLE
+qar_open_runtime_locked_w(const wchar_t* path)
+{
+	return CreateFileW(
+		path,
+		GENERIC_READ,
+		FILE_SHARE_READ,
+		NULL,
+		OPEN_EXISTING,
+		FILE_ATTRIBUTE_NORMAL,
+		NULL
+	);
+}
+
+/// The signer key of the installed QAROS runtime (HKLM
+/// `<InstallFolder>\bin\qar-streaming-c.dll`) into `out`
+/// (QAR_SIGNER_KEY_BUFFER_CHARS). False when QAROS is not installed or its
+/// runtime carries no intact signature.
+static inline bool
+qar_installed_runtime_signer_key(char* out)
+{
+	out[0] = '\0';
+	wchar_t folder[MAX_PATH];
+	wchar_t path[MAX_PATH];
+	if(!qar_installed_bin_folder_w(folder, MAX_PATH)
+	   || !qar_runtime_path_in_folder_w(folder, path))
+	{
+		return false;
+	}
+	const HANDLE file = qar_open_runtime_locked_w(path);
+	if(file == INVALID_HANDLE_VALUE)
+	{
+		return false;
+	}
+	const bool signed_by_key = qar_runtime_signer_key_w(file, path, out);
+	CloseHandle(file);
+	return signed_by_key;
+}
+
+/// Loads `<folder>\qar-streaming-c.dll` like qar_loadlib_in_folder_w, but only
+/// when qar_decide_runtime_trust does not refuse it: for the steps that read a
+/// folder any process of the user can name (the HKCU instance record, PATH).
+/// NULL when it is not there, or (with a printed reason) when it is refused or
+/// fails to load.
+static inline HMODULE
+qar_loadlib_checked_in_folder_w(const wchar_t* folder)
+{
+	wchar_t path[MAX_PATH];
+	if(!qar_runtime_path_in_folder_w(folder, path)
+	   || !qar_is_existing_file_w(path))
+	{
+		return NULL;
+	}
+	const HANDLE lock = qar_open_runtime_locked_w(path);
+	if(lock == INVALID_HANDLE_VALUE)
+	{
+		printf(
+			"The QAROS runtime '%ls' cannot be opened for its signature check: "
+			"Error %lu\n",
+			path,
+			GetLastError()
+		);
+		return NULL;
+	}
+	char signer[QAR_SIGNER_KEY_BUFFER_CHARS];
+	char anchor[QAR_SIGNER_KEY_BUFFER_CHARS];
+	const bool has_signer = qar_runtime_signer_key_w(lock, path, signer);
+	qar_installed_runtime_signer_key(anchor);
+	const QarRuntimeTrust trust = qar_decide_runtime_trust(
+		has_signer ? signer : NULL, anchor, QAR_RUNTIME_SIGNER_PINS
+	);
+	HMODULE handle = NULL;
+	if(trust == QAR_RUNTIME_TRUST_REFUSED && has_signer)
+	{
+		printf(
+			"The QAROS runtime '%ls' is not loaded: it is signed by key %s, "
+			"which is neither the installed QAROS runtime's signing key nor a "
+			"key this application trusts (QAR_RUNTIME_SIGNER_PINS).\n",
+			path,
+			signer
+		);
+	}
+	else if(trust == QAR_RUNTIME_TRUST_REFUSED)
+	{
+		printf(
+			"The QAROS runtime '%ls' is not loaded: it carries no intact "
+			"Authenticode signature (unsigned, altered or revoked).\n",
+			path
+		);
+	}
+	else
+	{
+		handle = LoadLibraryExW(
+			path,
+			NULL,
+			LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32
+		);
+		if(handle == NULL)
+		{
+			printf(
+				"Loading the QAROS runtime '%ls' failed: Error %lu\n",
+				path,
+				GetLastError()
+			);
+		}
+	}
+	CloseHandle(lock);
+	return handle;
 }
 
 /// Environment variable naming the QAROS instance an app belongs to: step 2 of
@@ -9702,10 +10360,9 @@ qar_read_instance_folder_w(
 /// False when the name is not valid or no fully qualified folder is recorded.
 ///
 /// HKCU is writable by every process of the user, like the environment that
-/// QAR_INSTANCE comes from: a per-user record carries the same trust as an
-/// environment variable naming a folder, and is read only when QAR_INSTANCE
-/// names that instance. No step of the lookup checks the runtime's signature
-/// before loading it.
+/// QAR_INSTANCE comes from: a per-user record is read only when QAR_INSTANCE
+/// names that instance, and the runtime found through it loads only when it
+/// passes the signer check (qar_loadlib_checked_in_folder_w).
 static inline bool
 qar_instance_runtime_folder_w(
 	const wchar_t* instance, wchar_t* out, DWORD capacity_chars
@@ -9742,8 +10399,10 @@ qar_instance_runtime_folder_w(
 
 /// Step 2 of the default lookup: the runtime of the instance QAR_INSTANCE
 /// names. NULL, with a printed reason, when the name is not valid, no runtime
-/// folder is recorded for it, or the runtime there does not load; never another
-/// instance's runtime.
+/// folder is recorded for it, or the runtime there is refused by the signer
+/// check or does not load; never another instance's runtime. "default" is the
+/// HKLM installation, which only an administrator can change: it is not
+/// checked, like step 3.
 static inline HMODULE
 qar_loadlib_requested_instance(const wchar_t* instance)
 {
@@ -9781,12 +10440,14 @@ qar_loadlib_requested_instance(const wchar_t* instance)
 		}
 		return NULL;
 	}
-	HMODULE handle = qar_loadlib_in_folder_w(folder);
+	const bool installed = wcscmp(instance, QAR_DEFAULT_INSTANCE_NAME_W) == 0;
+	HMODULE handle = installed ? qar_loadlib_in_folder_w(folder)
+							   : qar_loadlib_checked_in_folder_w(folder);
 	if(handle == NULL)
 	{
 		printf(
-			"QAR_INSTANCE is '%ls', but no loadable qar-streaming-c.dll "
-			"is in its runtime folder '%ls'.\n",
+			"QAR_INSTANCE is '%ls', but no loadable and trusted "
+			"qar-streaming-c.dll is in its runtime folder '%ls'.\n",
 			instance,
 			folder
 		);
@@ -9844,7 +10505,12 @@ qar_loadlib_by_instance(void)
 ///      HKLM; when installed, a copy failing to load there is an error;
 ///   4. every folder on PATH, in order.
 /// Each candidate loads from its absolute path, with its dependencies from its
-/// own folder and System32 only.
+/// own folder and System32 only. A candidate from a folder any process of the
+/// user can name (step 2 for a named instance, step 4) loads only when its
+/// signature is intact and its signer key is the installed runtime's or
+/// compiled in (qar_decide_runtime_trust). The copy beside the module ships
+/// with the application, and the installation is admin-only: neither is
+/// checked.
 static inline HMODULE
 qar_loadlib_default(void)
 {

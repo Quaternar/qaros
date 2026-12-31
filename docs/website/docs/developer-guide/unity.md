@@ -16,7 +16,7 @@ player load the runtime of the QAROS installed on the PC, like any other source 
 | `com.quaternar.streaming.mrtk` | `QarStreamingMRTK` | Only in MRTK 3 projects | `com.quaternar.streaming`, Unity Input System `1.7.0`, XR Core Utils `2.2.3`, MRTK Core `4.0.0-pre.1`, MRTK Input `4.0.0-pre.1`, MRTK UX Core `4.0.0-pre.1`, MRTK Standard Assets `3.1.0` |
 
 - **`QarStreaming`** is the integration: the `QarStreaming` and `QarDevice` prefabs, stereo
-  camera capture for the built-in render pipeline and URP, a sample scene and the C# binding in
+  camera capture for the built-in render pipeline and URP, a sample scene to import and the C# binding in
   `lib/windows-x64`.
 - **`QarStreamingMRTK`** extends it, never replaces it: an MRTK XR rig prefab, MRTK
   profile and configuration assets, QAROS hands as an MRTK hand subsystem, the QAROS head pose
@@ -37,8 +37,34 @@ player load the runtime of the QAROS installed on the PC, like any other source 
 
 ## Installation
 
+### From the QAROS installation
+
+The QAROS setup installs both packages with QAROS (section *Unity packages*, on by default), in
+`C:\Program Files\Quaternar\QAROS\unity`:
+
+- `com.quaternar.streaming`
+- `com.quaternar.streaming.mrtk`
+
+Add them from there, as below (*Add package from disk...* or the manifest file), base package
+first. Every QAROS update replaces them, so the project always uses the packages of the QAROS
+installed on the PC; Unity recompiles the project after the update. The folder is read-only:
+Unity reads the packages there and writes nothing into it. Close the Unity Editor before you
+update or uninstall QAROS; the setup lists it among the programs that hold QAROS files.
+
+```json
+{
+  "dependencies": {
+    "com.quaternar.streaming": "file:C:/Program Files/Quaternar/QAROS/unity/com.quaternar.streaming",
+    "com.quaternar.streaming.mrtk": "file:C:/Program Files/Quaternar/QAROS/unity/com.quaternar.streaming.mrtk"
+  }
+}
+```
+
+### From the Unity ZIP
+
 The Unity ZIP (`QAROS Unity <version>.zip`, see [Installation](/docs/operator-guide/installation))
-holds both packages, ready to install, plus a short `INSTALL.md` and the `CHANGELOG.md`.
+holds both packages, ready to install, plus a short `INSTALL.md` and the `CHANGELOG.md`. Use it to
+keep a project on packages of its own, apart from QAROS updates.
 
 1. Unzip it to a location you keep. A package added from disk is referenced, not copied:
    moving or deleting the folder breaks the project.
@@ -48,14 +74,14 @@ holds both packages, ready to install, plus a short `INSTALL.md` and the `CHANGE
    1. `QarStreaming/package.json`
    2. `QarStreamingMRTK/package.json`, only if the project uses MRTK 3
 
-### With the Package Manager
+#### With the Package Manager
 
 1. Open your Unity project.
 2. Open *Window > Package Manager*.
 3. Press **+** and choose **Add package from disk...**.
 4. Select the package's `package.json`.
 
-### With the manifest file
+#### With the manifest file
 
 Alternatively, add the packages to the project's `Packages/manifest.json`. The paths are relative
 to that file. With the unzipped folder next to the Unity project:
@@ -77,7 +103,10 @@ packages.
 
 ## The sample scene
 
-Open `QarSampleScene` from the `QarStreaming` package's `Samples` folder. It has one `QarStreaming`
+In **Window > Package Manager** select **QAROS Streaming**, open its **Samples** tab and click
+**Import** next to **Sample Scene**. Unity copies it into `Assets/Samples/QAROS Streaming/<version>/Sample Scene`;
+open `QarSampleScene` from there. It is a copy: a later package update does not change it, so
+import it again for the new version's sample. It has one `QarStreaming`
 prefab and a **Connect** button that calls `QarMultiUserStreamingBehaviour.Join`.
 
 1. Start QAROS on this machine, and a target: a headset player, or a Visualizer receiver.
@@ -272,13 +301,19 @@ The package streams under Direct3D 11 and under Vulkan, in the Editor and in pla
   for sharing frames. Keep **Load on startup** set in its import settings. Without it a Vulkan
   player cannot stream, and the runtime refuses to start with a `NotSupportedException` that says
   why.
-- **Under Vulkan, cap the frame rate instead of using VSync.** A Vulkan frame is shown only after
-  Unity's render thread has handed it over. **Show Vulkan Frames On Worker**, on `QarDevice` and
-  on by default, waits for that hand-off on a worker thread instead of the next frame.
-  - In our measurements a Vulkan player capped at 60 fps with `Application.targetFrameRate` streamed
-    at the Direct3D 11 rate, with frames within 2 ms as fresh.
-  - Under VSync it streamed a little over half the Direct3D 11 rate (46 against 79 per second on a
-    165 Hz display), so set `QualitySettings.vSyncCount` to 0 and cap with `targetFrameRate`.
+- **Vulkan streams fastest with a frame-rate cap; VSync costs about a tenth.** A Vulkan frame is
+  shown only after Unity's render thread has handed it over. **Show Vulkan Frames On Worker**, on
+  `QarDevice` and on by default, waits for that hand-off on a worker thread instead of the next
+  frame.
+  - In our measurements a Vulkan player capped with `Application.targetFrameRate` streamed at the
+    Direct3D 11 rate, with frames as fresh.
+  - Under VSync, Unity's queued frames wait for the display and hold each streamed frame back. While
+    an endpoint streams under Vulkan with VSync, the package therefore sets
+    `QualitySettings.maxQueuedFrames` to 1 and restores your value when streaming stops; that
+    reached 90% of the Direct3D 11 rate, against about 60% without it.
+  - **Limit Vulkan Queued Frames Under Vsync**, on `QarDevice` and on by default, controls this.
+    Turn it off to keep your project's value, for example in a GPU-bound application that needs
+    more frames queued.
   - Turning the option off shows every frame from the main thread, which streams about half as many
     frames at a cap. Leave it on unless you need that fallback.
   - With the option on, the package can move the eye cameras, hands and headset model just before

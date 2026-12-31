@@ -63,6 +63,31 @@ namespace Quaternar.Qaros
             return info.IsSuccess ? Result<bool>.Success(info, ready) : Result<bool>.Failure(info);
         }
 
+        /// <summary>
+        /// Sets (<c>true</c>) or clears (<c>false</c>) the rendering hint: the application states
+        /// that it sends continuously, so it calls <see cref="TryBeginFrame"/> at least every few
+        /// seconds until it clears the hint.
+        /// </summary>
+        /// <remarks>
+        /// A receiver whose stream stalls and that sees no call for 10 s judges the application
+        /// hung and reconnects. Off by default. Fails with <see cref="StatusCode.NotImplemented"/>
+        /// with a runtime older than this call.
+        /// </remarks>
+        public Result<Unit> SetRendering(bool rendering)
+        {
+            ThrowIfDisposed();
+            using var sender = _owner.Borrow();
+            try
+            {
+                return Results.FromNative(NativeMethods.qar_impl_video_sender_set_rendering(sender.Handle, rendering));
+            }
+            catch (EntryPointNotFoundException)
+            {
+                return Result<Unit>.Failure(new ResultInfo(
+                    StatusCode.NotImplemented, 0, "The QAROS runtime is older than PrimarylessVideoSender.SetRendering; update QAROS."));
+            }
+        }
+
         public Result<VideoFrameLayout> GetLayout()
         {
             ThrowIfDisposed();

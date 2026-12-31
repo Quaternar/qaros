@@ -1,4 +1,4 @@
-// @qaros-library render-frame-core@1.1
+// @qaros-library render-frame-core@1.2
 // @stage afterLoad
 //
 // Engine-agnostic core every render-frame handler builds on: nothing in this file mentions
@@ -12,7 +12,9 @@
 //   `RenderRate` frames per second (`detail.renderRate`, 1 to 120), 30 when it sets none (since
 //   1.1; 1.0 drew up to 60);
 // - since 1.1: one handler per page out of several listed (`addRenderFrameHandler`), and the
-//   stream surface a handler that keeps the page untouched publishes its atlas to (`streamSurface`).
+//   stream surface a handler that keeps the page untouched publishes its atlas to (`streamSurface`);
+// - since 1.2: a tagged frame is acknowledged as tagged, so native code waits for the paint carrying
+//   its tag even on the first request, never for a paint count the page's own painting can win.
 //
 // Inject it before any handler script.
 (() => {
@@ -25,10 +27,10 @@
 	///
 	/// When `work` returns true it has tagged its frame (`writeRenderFrameTag`): native code then
 	/// recognises the exact paint carrying this request by its tag, so the request is acknowledged
-	/// at once instead of after two animation frames.
+	/// at once, as tagged, instead of after two animation frames.
 	function withRenderFrameAcknowledgement(detail, work) {
 		function complete(tagged) {
-			if (tagged === true) window.qaros.completeRenderFrame(detail.requestId);
+			if (tagged === true) window.qaros.completeRenderFrame(detail.requestId, { tagged: true });
 			else requestAnimationFrame(() => requestAnimationFrame(() => window.qaros.completeRenderFrame(detail.requestId)));
 			return true;
 		}

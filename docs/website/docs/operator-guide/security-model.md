@@ -16,9 +16,9 @@ QAROS deployments often run on factory floors, in hospitals, and on corporate ne
 
 Devices find the Hub with zero configuration: the Hub broadcasts a beacon on the local network (UDP multicast `239.77.77.77:7445`) and answers discovery requests on its onboarding TCP port, which it claims from its port range and names in the beacon. This layer is deliberately unauthenticated and carries **no secrets** — only coordination metadata (device name, invitation nonce, server ID, where to reach the pairing service). A forged beacon can at worst redirect a *connection attempt*; pairing still fails without the correct code.
 
-### Layer 1 — Pairing (EC-JPAKE)
+### Layer 1 — Pairing (password-authenticated key exchange)
 
-The Hub issues short-lived pairing **codes** (8 digits). The code travels out-of-band — over the USB cable, as a QR code the device scans, or, for the code a headset shows, typed by the operator into the Visualizer. Device and Hub then run **EC-JPAKE** (a password-authenticated key exchange on P-256): each side proves it knows the code *without ever transmitting it*. What actually protects the deployment is not code length but code handling:
+The Hub issues short-lived pairing **codes** (8 digits). The code travels out-of-band — over the USB cable, as a QR code the device scans, or, for the code a headset shows, typed by the operator into the Visualizer. Device and Hub then run a **password-authenticated key exchange** (SPAKE2 combined with the post-quantum ML-KEM-1024): each side proves it knows the code *without ever transmitting it*, and a recorded pairing stays unreadable even to a future quantum computer. What actually protects the deployment is not code length but code handling:
 
 - every code is **single-use** — consumed on success *and* on failure,
 - codes expire after **10 seconds** (the Hub mints a fresh one every few seconds),
@@ -97,4 +97,4 @@ Treat the QAROS PC and the signed-in user's account as the trust boundary.
 
 ## Going deeper
 
-For the protocol details, certificate contents, storage layout, assumptions and the current known limitations, see the auditor-level [Security Deep Dive](./security-deep-dive.md).
+For the protocol details, certificate contents, storage layout, assumptions and the current known limitations, see the auditor-level [Security Deep Dive](./security-deep-dive.md). Algorithms, FIPS 140-3 and CNSA status are in [Cryptography and Compliance](./cryptography-and-compliance.md).

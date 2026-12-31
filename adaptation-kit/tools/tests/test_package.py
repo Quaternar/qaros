@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 
-from .helpers import Scratch, adaptation_profile, make_adaptation, make_kit, run_cli
+from .helpers import NEEDS_SIGNING, Scratch, adaptation_profile, make_adaptation, make_kit, run_cli
 
 from qaros_adaptation import kit as kitlib  # noqa: E402
 from qaros_adaptation import packaging, qarapp  # noqa: E402
@@ -24,10 +24,13 @@ class PackageTests(Scratch):
             "test/site.test.mjs": "// authoring only\n",
             "README.md": "# Basic\n",
         })
-        # A throwaway key, made for this run only; no key is ever committed.
+
+    def make_key(self) -> None:
+        """A throwaway key, made for this run only; no key is ever committed. Only the signing tests
+        make one, so the unsigned tests need no `cryptography`."""
         self.key = qarapp.keygen()
         self.key_pem = self.dir / "key.pem"
-        self.key_pem.write_text(qarapp.private_key_pem(self.key.scalar), encoding="ascii")
+        self.key_pem.write_text(qarapp.private_key_pem(self.key), encoding="ascii")
         self.public_pem = self.dir / "key.pub.pem"
         self.public_pem.write_text(qarapp.public_key_pem(self.key.public_der), encoding="ascii")
 
@@ -46,7 +49,9 @@ class PackageTests(Scratch):
         self.assertIn("__PAGE_REGION_WIDTH__", (self.source / "scripts/site.js").read_text(encoding="utf-8"), "the source is never written")
         self.assertNotIn("Files", json.loads((self.source / "profile.json").read_text(encoding="utf-8")))
 
+    @NEEDS_SIGNING
     def test_signed_package_is_deterministic_and_verifies(self) -> None:
+        self.make_key()
         signing = packaging.signing_options(self.key_pem)
         first = packaging.build_package(self.source, self.dir / "a" / "first.qarapp", signing=signing, kit=self.kit)
         second = packaging.build_package(self.source, self.dir / "b" / "second.qarapp", signing=signing, kit=self.kit)
@@ -87,17 +92,20 @@ class PackageTests(Scratch):
         with self.assertRaisesRegex(packaging.BuildError, "'2.0' is not a version"):
             packaging.build_package(self.source, self.dir / "out", version="2.0", kit=self.kit)
 
-    def test_command_line(self) -> None:
+    def test_command_line_unpacked(self) -> None:
+        unpacked = self.dir / "cli-unpacked"
+        self.assertRuns(run_cli("--kit", self.kit_dir, "package", self.source, "--unpacked", "--out", unpacked, "--version", "0.11.0"))
+        self.assertEqual(json.loads((unpacked / "profile.json").read_text(encoding="utf-8"))["Version"], "0.11.0")
+
+    @NEEDS_SIGNING
+    def test_command_line_signed(self) -> None:
+        self.make_key()
         out = self.dir / "cli-out"
         completed = run_cli("package", self.source, "--kit", self.kit_dir, "--out", out, "--sign", self.key_pem, "--public-key", self.public_pem)
         self.assertRuns(completed)
         self.assertIn("signed by Quaternar", completed.stdout)
         package = out / "com.example.basic-1.0.0.qarapp"
         self.assertTrue(qarapp.read_package(package, [("Quaternar", self.key.public_der)]).verification.signed)
-
-        unpacked = self.dir / "cli-unpacked"
-        self.assertRuns(run_cli("--kit", self.kit_dir, "package", self.source, "--unpacked", "--out", unpacked, "--version", "0.11.0"))
-        self.assertEqual(json.loads((unpacked / "profile.json").read_text(encoding="utf-8"))["Version"], "0.11.0")
 
         wrong = qarapp.keygen()
         wrong_pub = self.dir / "wrong.pub.pem"

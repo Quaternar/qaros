@@ -82,6 +82,10 @@ impl StatusCode {
     /// previous name.
     pub const GUI_PANEL_DISPLAY_NAME_INVALID: Self =
         Self(QarStatusCode::QAR_STATUS_GUI_PANEL_DISPLAY_NAME_INVALID);
+    /// A stream panel holds no stream id: the session lists a panel with no content of its own
+    /// (one closed in an earlier run, served by an older hub). Skip it, or give it a stream.
+    pub const GUI_PANEL_CONTENT_NOT_SET: Self =
+        Self(QarStatusCode::QAR_STATUS_GUI_PANEL_CONTENT_NOT_SET);
     pub const PANEL_CONTENT_BUNDLE_REFUSED: Self =
         Self(QarStatusCode::QAR_STATUS_PANEL_CONTENT_BUNDLE_REFUSED);
     pub const PANEL_CONTENT_PATH_REFUSED: Self =
@@ -177,6 +181,10 @@ impl StatusCode {
     /// This PC's member-invitation policy can be written by a non-administrator.
     pub const MEMBER_INVITATION_POLICY_NOT_PROTECTED: Self =
         Self(QarStatusCode::QAR_STATUS_MEMBER_INVITATION_POLICY_NOT_PROTECTED);
+    /// Several connected target peers publish the host given to `find_render_target`; none was
+    /// picked.
+    pub const RENDER_TARGET_AMBIGUOUS: Self =
+        Self(QarStatusCode::QAR_STATUS_RENDER_TARGET_AMBIGUOUS);
 
     pub(crate) fn from_raw(raw: QarStatusCode) -> Self {
         Self(raw)
@@ -235,6 +243,7 @@ impl StatusCode {
             Self::ONBOARDING_INVITE_REFUSED => "ONBOARDING_INVITE_REFUSED",
             Self::GUI_PANEL_CHANGE_NOT_PERMITTED => "GUI_PANEL_CHANGE_NOT_PERMITTED",
             Self::GUI_PANEL_DISPLAY_NAME_INVALID => "GUI_PANEL_DISPLAY_NAME_INVALID",
+            Self::GUI_PANEL_CONTENT_NOT_SET => "GUI_PANEL_CONTENT_NOT_SET",
             Self::PANEL_CONTENT_BUNDLE_REFUSED => "PANEL_CONTENT_BUNDLE_REFUSED",
             Self::PANEL_CONTENT_PATH_REFUSED => "PANEL_CONTENT_PATH_REFUSED",
             Self::PANEL_CONTENT_MIME_REFUSED => "PANEL_CONTENT_MIME_REFUSED",
@@ -283,6 +292,7 @@ impl StatusCode {
             Self::MEMBER_INVITATION_POLICY_NOT_PROTECTED => {
                 "MEMBER_INVITATION_POLICY_NOT_PROTECTED"
             }
+            Self::RENDER_TARGET_AMBIGUOUS => "RENDER_TARGET_AMBIGUOUS",
             _ => return None,
         };
         Some(name)
@@ -296,7 +306,7 @@ impl StatusCode {
                 "the app was denied in the QAROS hub, or its approval was revoked; allow it in the hub, then start the app again"
             }
             Self::ONBOARDING_APPROVAL_TIMEOUT => {
-                "nobody answered the approval prompt in the QAROS hub in time; answer the prompt on the hub's PC and retry"
+                "nobody answered the approval prompt in time; on the hub's PC, answer the QAROS tray's \"Allow ... to join QAROS?\" prompt or Approve the app under Waiting for approval in the Visualizer's Source Applications panel, then retry"
             }
             Self::ONBOARDING_HUB_NOT_AUTHENTIC => {
                 "the process serving the enrollment pipe is not the installed QAROS hub; check which hub runs on this PC, do not retry blindly"

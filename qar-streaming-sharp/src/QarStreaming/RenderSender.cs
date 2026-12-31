@@ -286,6 +286,41 @@ namespace Quaternar.Qaros
         }
 
         /// <summary>
+        /// Sets (<c>true</c>) or clears (<c>false</c>) the rendering hint: the application states
+        /// that it renders continuously.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// While the hint is set the application keeps asking for frames: a
+        /// <see cref="BeginFrame"/>, <see cref="TryBeginFrame"/> or
+        /// <see cref="IsReadyForNextFrame"/> at least every few seconds, or a begin-frame waiting.
+        /// A receiver whose stream stalls and that sees no ask for 10 s judges the application
+        /// hung and reconnects; after 60 s the sender refuses that receiver for good and its stream
+        /// fails. Without the hint, an application hung before it begins a frame looks exactly
+        /// like one with nothing to draw.
+        /// </para>
+        /// <para>
+        /// Clear it before rendering stops on purpose: render on demand, a paused or minimised
+        /// application. Off by default. Fails with <see cref="StatusCode.NotImplemented"/> with a
+        /// runtime older than this call.
+        /// </para>
+        /// </remarks>
+        public Result<Unit> SetRendering(bool rendering)
+        {
+            ThrowIfDisposed();
+            using var sender = _owner.Borrow();
+            try
+            {
+                return Results.FromNative(NativeMethods.qar_impl_render_sender_set_rendering(sender.Handle, rendering));
+            }
+            catch (EntryPointNotFoundException)
+            {
+                return Result<Unit>.Failure(new ResultInfo(
+                    StatusCode.NotImplemented, 0, "The QAROS runtime is older than RenderSender.SetRendering; update QAROS."));
+            }
+        }
+
+        /// <summary>
         /// OpenGL-backed frame access; requires a library built with
         /// QAR_ENABLE_OPENGL (otherwise <see cref="EntryPointNotFoundException"/>).
         /// Readable before the first begin-frame, writable only inside a frame cycle.
