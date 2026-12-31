@@ -4749,6 +4749,13 @@ static inline QarResult qar_render_sender_frame_vulkan(
  * example, its display is not visible): the sender and its stream stay up and
  * the frame begins as soon as the receiver resumes. Cancel @p token to stop
  * waiting; the call then fails.
+ *
+ * Called inside a frame cycle - a begin-frame that
+ * qar_render_sender_show_frame() did not follow - it abandons that cycle
+ * before beginning the next: nothing of the unshown frame is sent, and its
+ * synchronization is not waited on. Only show-frame sends a frame. The same
+ * holds for qar_render_sender_try_begin_frame() and
+ * qar_render_sender_begin_frame_async().
  */
 static inline QarResult qar_render_sender_begin_frame(
 	QarRenderSender* stream,
