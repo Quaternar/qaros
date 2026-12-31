@@ -18,7 +18,7 @@ This page takes you from a clean Windows PC to a rotating cube streamed into QAR
 | 3 | build the cube | several minutes the first time |
 | 4 | run it; it asks QAROS to join, with no code | seconds |
 | 5 | click **Allow** in QAROS, once | seconds |
-| 6 | see the cube on the Visualizer or a headset | |
+| 6 | add a receiver in the Visualizer (or start a headset) and see the cube | seconds |
 | 7 | run it again: no prompt | seconds |
 
 ## What you need
@@ -81,7 +81,9 @@ The console shows `Joined QAROS as peer <id>`, names the GPU (`Rendering on ...`
 
 ## 6. See it
 
-- **On this PC:** the Visualizer opens when QAROS starts; if you closed it, left-click the QAROS tray icon. The console shows `Rendering for target ...`, and the cube streams into its own app volume, 1.5 m in front of the room origin.
+The cube renders only for a viewer: a receiver in the Visualizer or a paired headset. A fresh QAROS has neither, so the cube waits at `Connected. Waiting for rendering targets.` until you add one.
+
+- **On this PC:** the Visualizer opens when QAROS starts; if you closed it, left-click the QAROS tray icon. In the **Receivers** strip at the bottom of the **Stream Graph**, click **+ Add receiver** ([Start QAROS and Add a Receiver](/docs/user-guide/supported-apps/start-qaros-and-add-a-receiver)). The console shows `Rendering for target ...`, and the cube streams into its own app volume, 1.5 m in front of the room origin; the receiver's tab (**Display Receiver 1**) shows it. QAROS keeps the receiver, so you add it only once.
 - **On a headset:** install the QAROS player on the device ([Player Installation](/docs/operator-guide/player-installation-to-device)) and pair it once from the Visualizer: over USB, with a QR code or by the code the headset shows ([Pair a Headset](/docs/operator-guide/visualizer-tutorials/pair-a-headset)). Every viewer gets its own camera of the cube.
 
 Stop the cube with **Ctrl+C**.

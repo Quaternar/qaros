@@ -8,6 +8,11 @@ entries are written by hand, under `Unreleased` in `unreleased.md`.
 
 ### Changed
 
+- **Docs:** *Getting Started* step 6 says that the cube renders only for a viewer and that a fresh
+  QAROS has none: add a Display Receiver in the Visualizer (**+ Add receiver** in the Stream
+  Graph's Receivers strip) or start a paired headset; until then the cube waits at
+  `Connected. Waiting for rendering targets.`
+
 - **Docs:** *Installation* (Where data and logs live) and *Running the Hub* (Logs, Crash dumps) name
   the Linux log root `~/.local/state/quaternar/logs` and crash folder
   `~/.local/state/quaternar/crashes` (`$XDG_STATE_HOME` when set), private to each user, and say
